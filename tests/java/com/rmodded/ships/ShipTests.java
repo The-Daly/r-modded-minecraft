@@ -68,6 +68,10 @@ public class ShipTests {
                 deck.container(i).setItem(slot,new ItemStack(Items.EMERALD,i+slot+1));
             deck.tick();
             h.assertTrue(Math.abs(deck.speed()-0.8)<0.001,"Full load penalty");
+            h.assertTrue(deck.install(player,new ItemStack(Items.LANTERN)),"Unable to install lantern");
+            h.assertTrue(Math.abs(deck.speed()-0.8)<0.001,"Fitting reset cargo penalty");
+            h.assertTrue(deck.remove(player,Deck.LIGHT),"Unable to remove lantern");
+            h.assertTrue(Math.abs(deck.speed()-0.8)<0.001,"Removal reset cargo penalty");
             var copy=type.create(h.getLevel());
             copy.load(boat.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
             var saved=((Deck.Vessel)copy).deck();
@@ -103,6 +107,11 @@ public class ShipTests {
         h.assertTrue(deck.furnace.getItem(2).is(Items.IRON_INGOT) && deck.furnace.getItem(0).isEmpty(),"Smelt failed");
         deck.furnace.clearContent();
         h.assertTrue(!deck.remove(p,Deck.OVEN),"Detached hot furnace");
+        deck.heat.set(0,0);
+        deck.furnace.startOpen(p);
+        h.assertTrue(!deck.remove(p,Deck.OVEN),"Detached open furnace");
+        deck.furnace.stopOpen(p);
+        h.assertTrue(deck.remove(p,Deck.OVEN),"Unable to detach empty cooled closed furnace");
         h.succeed();
     }
     @GameTest(template="empty",templateNamespace="rmodded")
