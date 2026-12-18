@@ -54,6 +54,22 @@ jobs:
           echo '0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f  run/mods/Patchouli-1.21.1-93-NEOFORGE.jar' | sha512sum -c -
       - name: Run NeoForge server GameTests
         run: gradle --no-daemon -I tests/check.gradle runEconomyTest
+      - name: Install pinned world generation mods
+        run: |
+          python - <<'PY'
+          import json, hashlib, subprocess
+          from pathlib import Path
+          wanted = {'biomes-o-plenty', 'terrablender', 'glitchcore', 'terralith', 'tectonic', 'lithostitched'}
+          entries = {x['slug']: x for x in json.loads(Path('modpack/verified.json').read_text())}
+          for slug in sorted(wanted):
+              entry = entries[slug]
+              target = Path('run/mods') / entry['file']
+              subprocess.run(['curl', '--fail', '--location', '--retry', '3', '-o', str(target), entry['download']], check=True)
+              if hashlib.sha512(target.read_bytes()).hexdigest() != entry['sha512']:
+                  raise RuntimeError('Checksum mismatch: ' + slug)
+          PY
+      - name: Run GameTests with world generation stack
+        run: gradle --no-daemon -I tests/check.gradle runEconomyTest
       - name: Upload validated build
         uses: actions/upload-artifact@v4
         with:
