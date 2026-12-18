@@ -1,15 +1,6 @@
 {
   "type": "rmodded:town",
-  "biomes": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains",
-    "minecraft:savanna",
-    "minecraft:meadow",
-    "minecraft:forest",
-    "minecraft:birch_forest",
-    "minecraft:taiga",
-    "minecraft:snowy_plains"
-  ],
+  "biomes": "#rmodded:has_town",
   "step": "surface_structures",
   "spawn_overrides": {}
 }
