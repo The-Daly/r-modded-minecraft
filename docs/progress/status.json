@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Military and Guns now tracked separately. Verify the new uniforms and weapons on both clients.",
+  "task": "Baseline: 32/32 GameTests passed at c7760d7. Next: cross-mod world generation compatibility, then modern weapons recovery and validation. Two-player testing pending.",
   "groups": {
     "Peppers": [
       [
@@ -209,12 +209,48 @@
         3,
         "Craft together and check ammo consumption"
       ]
+    ],
+    "World compatibility": [
+      [
+        "Biome selector audit",
+        0,
+        "Audit vanilla-only selectors and shared biome tags"
+      ],
+      [
+        "Structures and habitats",
+        0,
+        "Verify towns, camps, forts, volcanoes, creatures and resources in suitable modded biomes"
+      ],
+      [
+        "Full worldgen integration",
+        0,
+        "Test Biomes O' Plenty, Terralith and Tectonic on fresh seeds"
+      ]
+    ],
+    "Modern weapons expansion": [
+      [
+        "Modern arsenal",
+        0,
+        "Recover unpublished development and verify shared Guns module integration"
+      ],
+      [
+        "Ammunition and rockets",
+        0,
+        "Verify in-game ammo categories and distinct rocket behavior"
+      ],
+      [
+        "Assets and NPC integration",
+        0,
+        "Verify original assets, recipes and military equipment"
+      ]
     ]
   },
   "release": [
     "Resolve dependencies and separate client-only files",
     "Test terrain and structure spacing on fresh seeds",
     "Verify both clients, backups and world reloads",
-    "Verify published GitHub revision and two-player playtest results"
+    "Verify published GitHub revision and two-player playtest results",
+    "Verify full modpack compatibility and Weather2 interaction",
+    "Verify backup, migration, rollback and multiplayer inventory integrity"
   ]
 }
