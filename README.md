@@ -1,5 +1,7 @@
 # R Modded Minecraft
 
+**Canonical universe:** [Project REMMY](docs/PROJECT_REMMY.md). All future content follows the fictional 2026 setting and progressive integration roadmap; preserve gameplay and existing validation.
+
 A Hexxit-style modded Minecraft pack for **Sam** and **Sean**, with our own custom mod, **R Modded Extras**.
 
 - Minecraft **1.21.1**, **NeoForge 21.1.268**
