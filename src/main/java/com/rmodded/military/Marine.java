@@ -31,6 +31,15 @@ final class Marine extends PathfinderMob {
     private ResourceLocation faction=AMERICAN;
     private MarineRole role=MarineRole.legacyKit(0);
     MarineRole role() { return role; }
+
+    @Override
+    public void die(net.minecraft.world.damagesource.DamageSource source) {
+        super.die(source);
+        if(isDeadOrDying() && role==MarineRole.OFFICER && mood==Mood.HOSTILE
+            && level() instanceof net.minecraft.server.level.ServerLevel server) {
+            EncounterStorage.get(server).officerDefeated(squad,getUUID());
+        }
+    }
     ResourceLocation faction() { return faction; }
     void setFaction(ResourceLocation identity) { faction=java.util.Objects.requireNonNull(identity); }
     private BlockPos exit;
