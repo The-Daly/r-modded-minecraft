@@ -29,6 +29,8 @@ final class Marine extends PathfinderMob {
     private Mood mood=Mood.FRIENDLY;
     static final ResourceLocation AMERICAN=ResourceLocation.parse("rmodded:american");
     private ResourceLocation faction=AMERICAN;
+    private MarineRole role=MarineRole.legacyKit(0);
+    MarineRole role() { return role; }
     ResourceLocation faction() { return faction; }
     void setFaction(ResourceLocation identity) { faction=java.util.Objects.requireNonNull(identity); }
     private BlockPos exit;
@@ -82,6 +84,7 @@ final class Marine extends PathfinderMob {
     }
     void deploy(UUID id,Mood attitude,BlockPos goal,long until,int role) {
         squad=id; mood=attitude; exit=goal; expires=until;
+        this.role=MarineRole.legacyKit(role);
         getEntityData().set(LOOK,mood.ordinal()*4+role);
         var weapon=new ItemStack(factionLoadout(faction,mood,role));
         if(role==0 || role==2) {
@@ -105,6 +108,7 @@ final class Marine extends PathfinderMob {
         tag.putUUID("Squad",squad);
         tag.putString("Mood",mood.name());
         tag.putString("Faction",faction.toString());
+        tag.putString("Role",role.id);
         tag.putLong("Until",expires);
         if(post!=null) tag.putLong("Post",post.asLong());
         if(exit!=null) tag.putLong("Exit",exit.asLong());
@@ -119,6 +123,7 @@ final class Marine extends PathfinderMob {
         var savedFaction=ResourceLocation.tryParse(tag.getString("Faction"));
         faction=tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction;
         getEntityData().set(LOOK,mood.ordinal()*4+(tag.getInt("Kit")&3));
+        role=MarineRole.fromId(tag.getString("Role"),MarineRole.legacyKit(kit()));
         expires=tag.getLong("Until");
         if(tag.contains("Post")) guard(BlockPos.of(tag.getLong("Post")));
         if(tag.contains("Exit")) exit=BlockPos.of(tag.getLong("Exit"));
