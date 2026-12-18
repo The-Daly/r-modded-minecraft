@@ -24,13 +24,15 @@ public final class ShipsModule {
     public static void init(IEventBus bus, ModContainer container) {
         TYPES.register(bus);
         ITEMS.register(bus);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Equipment::fish);
     }
 
+    private static double drag(Boat boat) { return 0.9+0.1*((Deck.Vessel)boat).deck().speed(); }
     static void sail(Boat boat,double boost) {
         if(!boat.isControlledByLocalInstance() || !boat.isInWater() ||
             !boat.getPaddleState(0) || !boat.getPaddleState(1)) return;
         var heading=Vec3.directionFromRotation(0,boat.getYRot());
         if(boat.getDeltaMovement().dot(heading)>0)
-            boat.setDeltaMovement(boat.getDeltaMovement().add(heading.scale(boost)));
+            boat.setDeltaMovement(boat.getDeltaMovement().add(heading.scale(boost)).multiply(drag(boat),1,drag(boat)));
     }
 }

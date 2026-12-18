@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Sailing build passed 15 server tests. Visual and two-player checks remain open.",
+  "task": "Deck upgrades passed 18 server tests. Visual and two-player checks remain open.",
   "groups": {
     "Peppers": [
       [
@@ -77,12 +77,12 @@
       [
         "Sloop",
         3,
-        "Check steering, sail visibility and riders together"
+        "Check both deck chests, fittings and rider visibility together"
       ],
       [
         "Galleon",
         3,
-        "Test the 27-slot hold across reconnects with two players"
+        "Check 162 slots, loaded handling and cannon aim together"
       ]
     ],
     "Weather": [

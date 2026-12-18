@@ -54,4 +54,70 @@ public class ShipTests {
             h.assertTrue(h.getLevel().getRecipeManager().byKey(RModded.id(name)).isPresent(),"Missing recipe "+name);
         h.succeed();
     }
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void deckStorage(GameTestHelper h) {
+        var player=h.makeMockPlayer(GameType.SURVIVAL);
+        for(var type:java.util.List.of(ShipsModule.SLOOP.get(),ShipsModule.GALLEON.get())) {
+            var boat=type.create(h.getLevel());
+            var deck=((Deck.Vessel)boat).deck();
+            int total=boat instanceof Sloop?2:6;
+            var chests=new ItemStack(Items.CHEST,total+1);
+            for(int i=deck.first;i<total;i++) h.assertTrue(deck.install(player,chests),"Rejected chest "+i);
+            h.assertTrue(!deck.install(player,chests) && chests.getCount()==deck.first+1,"Wrong upgrade cost or limit");
+            for(int i=0;i<total;i++) for(int slot=0;slot<27;slot++)
+                deck.container(i).setItem(slot,new ItemStack(Items.EMERALD,i+slot+1));
+            deck.tick();
+            h.assertTrue(Math.abs(deck.speed()-0.8)<0.001,"Full load penalty");
+            var copy=type.create(h.getLevel());
+            copy.load(boat.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            var saved=((Deck.Vessel)copy).deck();
+            for(int i=0;i<total;i++) {
+                h.assertTrue(saved.has(i) && !saved.remove(player,i),"Removed loaded chest");
+                for(int slot=0;slot<27;slot++)
+                    h.assertTrue(saved.container(i).getItem(slot).getCount()==i+slot+1,"Lost or mixed cargo");
+            }
+            var hold=saved.holds[total-1];
+            hold.clearContent();
+            hold.startOpen(player);
+            h.assertTrue(!saved.remove(player,total-1),"Removed open chest");
+            hold.stopOpen(player);
+            h.assertTrue(saved.remove(player,total-1),"Unable to detach chest");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void deckEquipment(GameTestHelper h) {
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var deck=ShipsModule.SLOOP.get().create(h.getLevel()).deck();
+        for(int i=Deck.BENCH;i<Deck.GEAR.length;i++)
+            h.assertTrue(deck.install(p,new ItemStack(i==Deck.FLAG?Items.BLUE_BANNER:Deck.GEAR[i])),"Missing fitting "+i);
+        deck.furnace.setItem(0,new ItemStack(Items.RAW_IRON));
+        deck.furnace.setItem(1,new ItemStack(Items.COAL));
+        for(int i=0;i<100;i++) Equipment.cook(deck);
+        var copy=ShipsModule.SLOOP.get().create(h.getLevel());
+        copy.load(deck.ship.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        deck=copy.deck();
+        h.assertTrue(deck.flag().is(Items.BLUE_BANNER),"Banner color lost");
+        for(int i=0;i<100;i++) Equipment.cook(deck);
+        h.assertTrue(deck.furnace.getItem(2).is(Items.IRON_INGOT) && deck.furnace.getItem(0).isEmpty(),"Smelt failed");
+        deck.furnace.clearContent();
+        h.assertTrue(!deck.remove(p,Deck.OVEN),"Detached hot furnace");
+        h.succeed();
+    }
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void wreck(GameTestHelper h) {
+        var ship=ShipsModule.GALLEON.get().create(h.getLevel());
+        ship.setPos(h.absoluteVec(new Vec3(1,1,1)));
+        var deck=ship.deck();
+        deck.install(h.makeMockPlayer(GameType.SURVIVAL),new ItemStack(Items.CHEST));
+        ship.setItem(0,new ItemStack(Items.DIAMOND,2));
+        deck.holds[1].setItem(26,new ItemStack(Items.DIAMOND,3));
+        ship.discard();
+        deck.release();
+        var drops=h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,ship.getBoundingBox().inflate(2));
+        h.assertTrue(drops.stream().filter(e->e.getItem().is(Items.DIAMOND)).mapToInt(e->e.getItem().getCount()).sum()==5,"Missing or duplicated loot");
+        h.assertTrue(drops.stream().filter(e->e.getItem().is(Items.CHEST)).count()==1,"Incorrect chest drop");
+        h.succeed();
+    }
 }

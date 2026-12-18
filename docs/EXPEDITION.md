@@ -22,3 +22,19 @@ Both players should visit the same newly generated volcano, climb to the rim, tr
 Gather wool to unlock the Sloop. Obtain a Sloop to learn the Galleon recipe, which also needs a chest, two Cinderite ingots, wool, planks and a stick. Place each vessel in open water. Sneak and use the Galleon to open its cargo hold.
 
 Check the helm from both clients. Trade driver and passenger roles, cross chunk boundaries and reconnect. Verify that the sails face forward, the deck stays dry, riders have a clear view and the last cargo slot retains its contents. Compare speed with a vanilla boat on the same straight course. Record these results before treating either ship as multiplayer verified.
+
+## Ship equipment
+
+Hold Shift and right-click the hull with a chest. A Sloop takes two chests (54 slots). A Galleon starts with one permanent hold and takes five more (162 slots). Filled slots slow forward travel.
+
+Stand beside the ship. Right-click a chest empty-handed, or Shift-use a stick on the hull to cycle through installed gear. Shift-use an empty hand to operate your selection. Shift-use an axe to recover it. Empty and close chests first.
+
+Shift-use a crafting table or furnace to install it. Select it like a chest. Furnace progress saves with the ship. Empty it and let the fuel burn out before removal. A lantern gives riders night vision after dark.
+
+Fit a banner to fly your colors. An iron block halves incoming hull damage again. Install a fishing rod for a one-in-four chance of extra cod when fishing aboard.
+
+Fit a dispenser as a forward cannon. Shift-use gunpowder with an iron nugget in inventory. It fires straight ahead up to 32 blocks, hits one non-player creature and reloads in four seconds. Keep pets clear.
+
+Fit a cartography table. Shift-use an empty map to chart nearby buried treasure once per minute in the Overworld. Failed searches keep the map.
+
+Fit a bed. At night, all non-spectator players in the Overworld must gather by the ship and use its selected bed within 15 seconds to skip to dawn. This leaves your respawn point alone.

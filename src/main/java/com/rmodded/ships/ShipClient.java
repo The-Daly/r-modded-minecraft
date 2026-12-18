@@ -39,6 +39,28 @@ public final class ShipClient {
         @Override public ResourceLocation getTextureLocation(T ship) { return texture; }
         @Override public void render(T ship,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light) {
             pose.pushPose();
+            var deck=((Deck.Vessel)ship).deck();
+            pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+            for(int i=0;i<Deck.GEAR.length;i++) if(deck.has(i)) {
+                pose.pushPose();
+                if(i<6) {
+                    var pos=deck.seat(i);
+                    pose.translate(pos.x,pos.y,pos.z);
+                    pose.scale(0.65F,0.65F,0.65F);
+                } else {
+                    if(i==Deck.FLAG) pose.translate(0,deck.first==1?3.4:2.7,0);
+                    else pose.translate((i%2==0?-1:1)*0.42,0.68,(i-10)*0.19);
+                    float scale=i==Deck.FLAG?1.15F:0.32F;
+                    pose.scale(scale,scale,scale);
+                }
+                var item=i==Deck.FLAG?deck.flag():Deck.GEAR[i].getDefaultInstance();
+                net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(item,
+                    net.minecraft.world.item.ItemDisplayContext.FIXED,i==Deck.LIGHT?LightTexture.FULL_BRIGHT:light,
+                    OverlayTexture.NO_OVERLAY,pose,buffers,ship.level(),ship.getId());
+                pose.popPose();
+            }
+            pose.popPose();
+            pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180F-yaw));
             pose.translate(0,1.5,0);
             pose.scale(-1,-1,1);
