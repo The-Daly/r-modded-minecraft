@@ -47,6 +47,22 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void encounterBudget(GameTestHelper h) {
+        var budget=new EncounterBudget(20);
+        h.assertTrue(budget.reserve(6)==6 && budget.remaining()==14,"Incorrect reservation");
+        h.assertTrue(budget.reserve(-1)==0 && budget.remaining()==14,"Negative reservation changed budget");
+        budget=EncounterBudget.load(budget.save());
+        h.assertTrue(budget.remaining()==14 && !budget.completed(),"Budget failed round trip");
+        h.assertTrue(budget.reserve(30)==14 && budget.reserve(1)==0,"Budget exceeded");
+        var completed=new EncounterBudget(20);
+        completed.complete();
+        completed=EncounterBudget.load(completed.save());
+        h.assertTrue(completed.completed() && completed.remaining()==0 && completed.reserve(1)==0,"Completion failed round trip");
+        h.assertTrue(new EncounterBudget(-5).remaining()==0 && new EncounterBudget(100).remaining()==40,"Invalid bounds");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void patrolPlacement(GameTestHelper h) {
         var origin=new net.minecraft.core.BlockPos(0,64,0);
         for(var axis:net.minecraft.core.Direction.Plane.HORIZONTAL) {
