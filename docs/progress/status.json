@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Modern arsenal initial implementation and ammo recipes pushed. Worldgen stack workflow passed at 7179634. Next validate modern tests, add weapon recipes, unique assets and repair integration.",
+  "task": "Modern core and crafting resources validated; repair and recipe-output tests pending. Audit gameplay assumptions and worldgen placement before release.",
   "groups": {
     "Peppers": [
       [
@@ -223,20 +223,20 @@
       ],
       [
         "Full worldgen integration",
-        0,
-        "Test Biomes O' Plenty, Terralith and Tectonic on fresh seeds"
+        1,
+        "Pinned worldgen stack passed automated suite; fresh-seed structure placement and full pack still unverified"
       ]
     ],
     "Modern weapons expansion": [
       [
         "Modern arsenal",
         1,
-        "Nine weapon items, names and temporary custom models committed; crafting, unique art and validation pending"
+        "Nine items and crafting resources validated; temporary art, controls and actual combat balance remain open"
       ],
       [
         "Ammunition and rockets",
         1,
-        "Three ammo tiers and Minecraft recipes committed; new tests pending; rockets not implemented"
+        "Three ammo tiers validated in initial tests; expanded recipe output checks pending; rockets not implemented"
       ],
       [
         "Assets and NPC integration",
@@ -280,6 +280,7 @@
     "Verify both clients, backups and world reloads",
     "Verify published GitHub revision and two-player playtest results",
     "Verify full modpack compatibility and Weather2 interaction",
-    "Verify backup, migration, rollback and multiplayer inventory integrity"
+    "Verify backup, migration, rollback and multiplayer inventory integrity",
+    "Check actual anvil repair, item visibility, damage immunity interactions and creative/survival behavior on both clients"
   ]
 }
