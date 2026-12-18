@@ -63,6 +63,9 @@ public final class Arsenal {
             this.ammo=ammo;
             this.range=range; this.power=power; this.delay=delay; this.pellets=pellets;
         }
+        @Override public boolean isValidRepairItem(ItemStack stack,ItemStack material) {
+            return stack.isDamageableItem() && material.is(Items.IRON_INGOT);
+        }
         @Override public InteractionResultHolder<ItemStack> use(Level world,Player p,InteractionHand hand) {
             var gun=p.getItemInHand(hand);
             if(world instanceof ServerLevel level) {
