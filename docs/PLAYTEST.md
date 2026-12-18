@@ -1,28 +1,21 @@
-# Sam and Sean's first test world
+# Project REMMY playtest
 
-This branch adds the first pepper prototype to e2f07d3. The remaining gameplay modules are placeholders. Existing model layers are art assets. There are no spawnable custom mobs or ships yet.
+Use a new CurseForge custom profile for Minecraft Java 1.21.1, NeoForge 21.1.268 and Java 21. Keep your usual profile and saves separate. This kit covers the custom mod and the companion versions used by CI. It does not install Minecraft, the loader or a dedicated server.
 
-## Before starting
+## Windows setup
 
-1. Run `python tools/check_peppers.py` with Pillow installed. Use Java 21 and Gradle 8.14 to run `gradle clean build`.
-2. Start a disposable Minecraft 1.21.1 world with NeoForge 21.1.268 and the resulting rmodded JAR on the dedicated server and both clients. Keep your main save separate.
-3. Combine beetroot seeds with one ingredient anywhere in the crafting grid. These temporary recipes make testing possible before merchant and loot integration.
+1. Extract the entire remmy-playtest ZIP to an empty folder. Open that folder in File Explorer, type powershell in its address bar and press Enter.
+2. Review Stage.ps1, then run `.\Stage.ps1`. This downloads the eight pinned dependencies from their publishers and verifies SHA-512. It creates a new folder here and never edits a game profile. For a smaller separate baseline without terrain mods use `.\Stage.ps1 -CoreOnly`.
+3. If scripts are blocked, keep your security settings. Use the links in dependencies.json to download each listed file manually and compare with `Get-FileHash .\filename.jar -Algorithm SHA512`. Include the custom JAR from this ZIP.
+4. In CurseForge use Open Folder on the new profile. Copy the JAR files from the staged mods folder directly into the empty profile mods folder. Expect nine JARs for terrain or three for core. Never combine both sets or stack old copies. Use the same set and kit revision on both PCs and the test server.
+5. Start the game. Check the Mods screen for R Modded Extras. Create a fresh Creative world with commands enabled, Normal difficulty and seed 170126. Use a separate save for each set. The seed is a test input. Distances vary.
 
-| Ingredient | Pepper | Effect | Seconds |
-|---|---|---|---:|
-| Red dye | Bell | Regeneration | 6 |
-| Lime dye | Jalapeño | Speed | 25 |
-| Snowball | Frost | Water breathing | 30 |
-| Phantom membrane | Ghost | Invisibility | 15 |
-| Magma cream | Volcano | Fire resistance | 30 |
+## First 15 minutes
 
-4. Plant each seed on hydrated farmland under daylight. Check all four stages with bone meal. Both players should see identical growth. Breaking an immature plant should return one seed. A ripe plant should also give one pepper.
-5. Convert one fruit into two seeds. Eat another at full hunger and verify the effect and duration. Reconnect and check that remaining plants persist. Review server and client logs for missing textures, loot or recipe errors.
+- Check for the field guide on first join. Read Controls and survival, then Letters left behind. Reconnect and check that you did not receive a second guide.
+- Run `/locate structure rmodded:town`. Use the coordinates to travel in Creative. Check the stalls, roofs, roads and chests. Repeat with `/locate structure rmodded:outpost` and `/locate structure rmodded:volcano`. Watch for floating buildings, buried doors, missing textures or severe lag.
+- For a quick journal check run `/loot give @s loot rmodded:chests/archive` with inventory space. Repeat as needed. A book is random. Read both pages and hand it to Sean. The other tables are orchard, timber, forge, field_supplies and naval_armory. This command creates supplies, so keep it in the test save.
+- Use the creative search for peppers, a Sloop and a Galleon. Plant seeds, board on open water and load a named item into cargo. Leave the world, reload and verify the item and passengers' ability to reboard.
+- Try survival trading and ordinary patrols together. Keep expanded patrols and reinforcements off for the first run. For a separate officer test see docs/DEVELOPMENT.md in the repository. Back up the closed world before changing server configuration.
 
-## Pack rollout
-
-Open `docs/progress/index.html` locally. Picks stay in that browser. Export the selection to share it. It is a planning list, not a launcher import. Resolve required dependencies recursively and verify file versions and sides before installing. The original scan can report network failures as unavailable projects.
-
-Start with JEI, Jade and Lootr plus required libraries. Check that both players can loot the same dungeon chest independently. Pick terrain and structure mods on disposable seeds before creating a permanent world. Test Small Ships, Superb Warfare and Weather2 separately before combining them with custom ships, military and weather. Verify storms and weapons around a test build.
-
-See [the expedition checklist](EXPEDITION.md) for current progress stages and test instructions.
+If a launch fails, keep logs/latest.log and the newest crash report. Record the revision from revision.txt, profile, seed, coordinates and what both players were doing. Try the core setup in a fresh profile. Never reopen the terrain save with missing mods. Client rendering, performance and multiplayer still need hands-on checks.
