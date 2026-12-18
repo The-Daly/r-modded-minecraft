@@ -11,5 +11,17 @@
   "item.rmodded.smoke_bomb": "Smoke Bomb",
   "item.rmodded.fleet_round": "Fleet Round",
   "guns.rmodded.empty": "You need a Fleet Round.",
-  "entity.rmodded.fleet_charge": "Thrown Charge"
+  "entity.rmodded.fleet_charge": "Thrown Charge",
+  "item.rmodded.glock": "Glock",
+  "item.rmodded.desert_eagle": "Desert Eagle",
+  "item.rmodded.ump45": "UMP45",
+  "item.rmodded.ak74u": "AK74U",
+  "item.rmodded.ak47": "AK47",
+  "item.rmodded.m16": "M16",
+  "item.rmodded.m14": "M14",
+  "item.rmodded.m249": "M249",
+  "item.rmodded.m60": "M60",
+  "item.rmodded.light_round": "Light Round",
+  "item.rmodded.medium_round": "Medium Round",
+  "item.rmodded.heavy_round": "Heavy Round"
 }
