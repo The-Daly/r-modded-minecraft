@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "rmodded:ghost_pepper"
+    }
+  ],
+  "result": {
+    "id": "rmodded:ghost_pepper_seeds",
+    "count": 2
+  }
+}

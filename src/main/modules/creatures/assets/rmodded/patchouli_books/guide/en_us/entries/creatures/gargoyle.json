@@ -1,0 +1,12 @@
+{
+  "name": "Gargoyle",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:stone_bricks",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "In open daylight this flying hunter settles into a stone pose. Darkness or overhead shelter wakes it. Leave room to retreat before the sun goes down."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Gremlin",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:bread",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A successful hit can cost you one piece of food. The thief flees with it and cannot steal another while carrying it. Defeat the thief to recover your snack under normal loot rules."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "slug": "more-creeps-and-weirdos-revival",
+    "title": "More Creeps and Weirdos Revival",
+    "cat": "requested",
+    "why": "Shared Money for pepper trades. NeoForge 1.21.1 beta.",
+    "version": "1.0.1",
+    "file": "morecreeps-1.0.1.jar",
+    "id": "curseforge:7326453",
+    "url": "https://www.curseforge.com/minecraft/mc-mods/more-creeps-and-weirdos-revival/files/7326453",
+    "download": "https://edge.forgecdn.net/files/7326/453/morecreeps-1.0.1.jar",
+    "sha512": "0db2f8c4fed3c6045dea42192c7c48b2de230147f4f13a3a34b8bd5a28a8bb938efb379252885f5560206488897843440de2812cbf7b112bfaa2028fb68c9bd5",
+    "deps": [],
+    "client": "required",
+    "server": "required",
+    "downloads": 0,
+    "ok": true
+  }
+]

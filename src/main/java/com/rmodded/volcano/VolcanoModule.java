@@ -1,12 +1,37 @@
 package com.rmodded.volcano;
 
+import com.rmodded.RModded;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.registries.*;
 
 public final class VolcanoModule {
     private VolcanoModule() {}
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(RModded.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(RModded.MODID);
+    private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, RModded.MODID);
+    private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
+    static final DeferredHolder<StructureType<?>, StructureType<Volcano>> TYPE =
+            TYPES.register("volcano", () -> () -> Volcano.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE =
+            PIECES.register("cone", () -> (context, tag) -> new Cone(tag));
+    static final DeferredBlock<Block> ORE = BLOCKS.register("cinderite_ore", () ->
+            new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).lightLevel(state -> 5)));
 
-    /** Register this module's DeferredRegisters and configs here. */
     public static void init(IEventBus modBus, ModContainer container) {
+        ITEMS.registerSimpleBlockItem(ORE);
+        ITEMS.register("cinderite_ingot", () -> new Item(new Item.Properties().fireResistant()));
+        ITEMS.register("cinderite_pickaxe", () -> new PickaxeItem(Tiers.DIAMOND, new Item.Properties()
+                .fireResistant().attributes(PickaxeItem.createAttributes(Tiers.DIAMOND, 1F, -2.8F))));
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        TYPES.register(modBus);
+        PIECES.register(modBus);
     }
 }

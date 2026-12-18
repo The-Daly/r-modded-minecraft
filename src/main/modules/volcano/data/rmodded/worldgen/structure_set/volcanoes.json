@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "rmodded:volcano",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 24,
+    "salt": 75620971
+  }
+}

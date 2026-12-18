@@ -1,3 +1,5 @@
+> See [the expedition checklist](docs/EXPEDITION.md) for the latest build. The roadmap tracks 32 features across eight modules. Thirteen automated server tests pass. All seven creature types and their guide entries are included. Real two-player verification remains open.
+
 # R Modded Extras: handoff notes (paused)
 
 The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player server that runs on the owner's PC.
@@ -36,7 +38,7 @@ The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player
 3. **Ships**: Sloop (extends `Boat`, 3 seats, faster) and Galleon (extends `ChestBoat`, 5 seats, 27-slot hold, needs Cinderite to craft).
    Both get extra forward speed, never break from falling, and take less damage. The renderer uses the same transform as living entities (front is -Z) plus a water-mask patch.
 4. **Peppers**: Bell, Jalapeño, Frost, Ghost and Volcano, as 4-stage crops (like beetroot). Each has its own eating effect. Seeds come from grass through a global loot modifier, from mobs, and from the merchant.
-5. **Pepper Merchant**: an `AbstractVillager` that doesn't move, standing in a generated booth structure. He buys peppers for **Creep Coins** and sells seeds, a Volcano map, ships and other items.
+5. **Pepper Merchant**: an `AbstractVillager` that doesn't move, standing in a generated booth structure. He buys peppers for **Money (morecreeps:money)** and sells seeds, a Volcano map, ships and other items.
 6. **Twisters and waterspouts**: a rare, build-safe entity that spawns in thunderstorms (waterspouts also spawn in rain over water). It's visual particles only and never touches blocks.
    It lifts and spins entities. It gives players Slow Falling. Vanilla boats only get lifted about 2.5 blocks, so they don't break. **Important:** it must apply forces on the *client* for the
    local player and their boat, because those are client-authoritative.
@@ -51,7 +53,7 @@ Weather Storms & Tornadoes (Weather2, configured with block grabbing OFF, player
 Steve's Carts (`creeperhost-presents-steves-carts`), Tropicraft, BiblioCraft Legacy (+ Bibliowoods), Pam's HarvestCraft 2 Trees,
 CC: Tweaked (mining turtles), Patchouli, and a quarry mod (`quarry` or `additional-enchanted-miner`, still to choose).
 Shaders: Complementary Reimagined (with the low preset), plus MakeUp Ultra Fast as the light option.
-More Creeps and Weirdos isn't available for 1.21.1; the custom mobs replace it.
+More Creeps and Weirdos Revival 1.0.1 beta supports NeoForge 1.21.1. Use morecreeps:money for every pepper trade.
 
 ## New requests from Sam and Sean (queued, not started)
 The players are **Sam** and **Sean**.
@@ -84,7 +86,7 @@ Requests:
 Three developer + artist pairs, each pair in its own git worktree and branch, merged into `main` by the coordinator:
 - **Pair A: Volcanoes & Creatures** (`volcano`, `creatures`, spec `creatures.py`)
 - **Pair B: Ships, Weather & Military** (`ships`, `weather`, `military`, spec `ships.py`): ships, twisters and waterspouts, easy guns, an enemy navy with battleships
-- **Pair C: Peppers, Towns & Guides** (`peppers`, `towns`, `guide`, spec `npcs.py`): peppers, Creep Coins, the merchant booth,
+- **Pair C: Peppers, Towns & Guides** (`peppers`, `towns`, `guide`, spec `npcs.py`): peppers, Money (morecreeps:money), the merchant booth,
   towns with quest and friend NPCs, traveling merchants, and the Patchouli guide for every module
 - **Coordinator:** the progress page, the selectable mod list (80–260 mods), merging, and the server pack.
 - **User request:** show the progress bars every 2 minutes while work is running.

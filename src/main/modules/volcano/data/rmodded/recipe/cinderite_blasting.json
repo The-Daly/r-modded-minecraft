@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "rmodded:cinderite_ore"
+  },
+  "result": {
+    "id": "rmodded:cinderite_ingot"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

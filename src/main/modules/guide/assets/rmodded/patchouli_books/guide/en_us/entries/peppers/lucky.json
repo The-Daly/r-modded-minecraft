@@ -1,0 +1,17 @@
+{
+  "name": "Lucky Pepper",
+  "category": "rmodded:peppers",
+  "icon": "rmodded:lucky_pepper",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "rmodded:lucky_pepper",
+      "text": "Every ripe pepper plant has a 2.15% chance to drop a Lucky Pepper instead of its usual fruit. You still get the original seed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Eat even at full hunger for Regeneration II for 5 seconds and Absorption I for 2 minutes. This golden pepper has the food value of a regular golden apple."
+    }
+  ]
+}

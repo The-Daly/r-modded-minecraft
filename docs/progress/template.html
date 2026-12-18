@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R Modded progress</title>
 <meta name="claude:search" content="Progress tracker and mod picker for a Hexxit-style modded Minecraft pack on 1.21.1 NeoForge. Shows build progress bars for each custom feature and lets you tick which mods go in the pack, split into requested, recommended and extra mods with a running count. Dark volcanic look with lava-orange bars, like a game launcher or XP bar.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#16130f;--band:#211b15;--card:#2a221a;--line:#3d3226;--ink:#f3ece2;--dim:#b9ab98;--lava:#ff7a1a;--lava2:#ffb347;--moss:#7cc04b;--sky:#5fb3e8}
 :root[data-theme=light]{color-scheme:dark}
@@ -30,7 +28,7 @@ a{color:var(--lava2)}
 .upd{color:var(--dim);font-size:14px;margin-top:8px}
 .rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px 28px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center}
-.row .bar{grid-column:1/-1;height:12px;background:#0e0b08;border:1px solid #000;border-radius:2px;overflow:hidden}
+.feat> .row{font-size:20px;color:#ffc56c}.feat> .row .bar{height:15px}.feat div div .bar{height:7px}.row .bar{grid-column:1/-1;height:12px;background:#0e0b08;border:1px solid #000;border-radius:2px;overflow:hidden}
 .row .bar i{display:block;height:100%;background:var(--lava)}
 .row.done .bar i{background:var(--moss)}
 .row b{font-weight:500}.row span{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -82,7 +80,7 @@ details li{margin:2px 0}
   </svg>
   <div class="wrap">
     <h1>R Modded progress</h1>
-    <p class="sub">Sam and Sean's Hexxit-style pack · Minecraft 1.21.1 · NeoForge. Six agents are building the custom mod in three developer + artist pairs.</p>
+    <p class="sub">Sam and Sean's Hexxit-style pack · Minecraft 1.21.1 · NeoForge. Development branch · <span id="live">Saved snapshot</span></p>
     <div class="overall">
       <div class="lbl"><span>Overall</span><span id="ovp">0%</span></div>
       <div class="xp"><i id="ovb" style="width:0%"></i></div>
@@ -93,16 +91,16 @@ details li{margin:2px 0}
 
 <section class="band">
   <div class="wrap">
-    <h2>Build progress</h2>
-    <div class="rows" id="rows"></div>
+    <h2>Development roadmap</h2>
+    <p>Each feature moves from assets or data (25%) through code (50%), a successful build (75%) and a two-player test (100%). Each module averages its features. Overall progress gives each module equal weight.</p>
+    <div class="rows"  id="rows"></div>
   </div>
 </section>
 
 <section class="band alt">
   <div class="wrap">
-    <h2>Mods we're building</h2>
+    <h2>Pack release checklist</h2>
     <div class="feats" id="feats"></div>
-    <p class="note">A = Volcanoes &amp; Creatures pair · B = Ships, Weather &amp; Military pair · C = Peppers, Towns &amp; Guides pair. Names are placeholders until Sam and Sean rename them.</p>
   </div>
 </section>
 
@@ -110,7 +108,7 @@ details li{margin:2px 0}
   <div class="wrap">
     <div class="pickhead">
       <h2>Pick the modpack</h2>
-      <div class="count"><span id="cnt">0</span> mods selected<small>Target 80–260, plus the custom mod. Every mod here has a 1.21.1 NeoForge version.</small>
+      <div class="count"><span id="cnt">0</span> mods selected<small>Target 80–260, plus the custom mod. From the saved 1.21.1 NeoForge catalog. Selections are plans only.</small>
         <div class="target"><i id="tb" style="width:0%"></i><em style="left:30.8%"></em><em style="left:100%;transform:translateX(-2px)"></em></div>
       </div>
     </div>
@@ -121,10 +119,12 @@ details li{margin:2px 0}
       <button id="f-recommended" aria-pressed="false">Recommended</button>
       <button id="f-extras" aria-pressed="false">Extras</button>
       <button id="f-on" aria-pressed="false">Selected only</button>
+      <button id="export">Export selection</button>
     </div>
+    <details><summary id="audit"></summary><p id="warnings"></p></details>
     <div class="status" id="sync">Your ticks save automatically once the page connects.</div>
     <div class="list" id="list"></div>
-    <details id="miss"><summary>Checked but not available for 1.21.1 NeoForge on Modrinth</summary><ul id="missl"></ul></details>
+    <details id="miss"><summary>Unconfirmed candidates from the saved check</summary><ul id="missl"></ul></details>
   </div>
 </section>
 
@@ -135,26 +135,26 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
 const label = {requested:'asked for', recommended:'recommended', extras:'extra'};
-const picks = {};            // slug -> bool overrides from db
-let filter = 'all', db = null;
+const picks = {};            // slug -> bool overrides from browser storage
+let filter = 'all';
 
 const isOn = m => m.s in picks ? picks[m.s] : m.c !== 'extras';
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? Math.round(n/1e3)+'k' : String(n);
 
 function drawProgress(p){
-  const items = (p && p.items) || [];
-  const ov = Math.max(0, Math.min(100, Number(p && p.overall) || 0));
-  $('ovp').textContent = ov + '%';
-  $('ovb').style.width = ov + '%';
-  $('upd').textContent = p && p.updated ? 'Last update: ' + p.updated + (p.note ? ' · ' + p.note : '') : 'Showing the starting snapshot.';
-  $('rows').innerHTML = items.map(it => {
-    const v = Math.max(0, Math.min(100, Number(it.p) || 0));
-    return `<div class="row${v >= 100 ? ' done' : ''}"><b>${esc(it.n)}</b><span>${v}%</span><div class="bar"><i style="width:${v}%"></i></div></div>`;
-  }).join('');
+  const groups = Object.entries(p.groups);
+  const scores = groups.map(([,rows])=>rows.reduce((sum,r)=>sum+r[1]*25,0)/rows.length);
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0)*10/scores.length)/10;
+  $('ovp').textContent = avg+'%';
+  $('ovb').style.width = avg+'%';
+  $('upd').textContent = p.updated+' · '+scores.filter(v=>v===100).length+' of 8 modules verified in multiplayer · '+p.task;
+  const bar = (name,score)=>`<div class="row${score===100?' done':''}"><b>${esc(name)}</b><span>${Math.round(score)}%</span><div class="bar"><i style="width:${score}%"></i></div></div>`;
+  const html = groups.map(([name,rows],i)=>`<article class="feat">${bar(name,scores[i])}
+    ${rows.map(([feature,stage,next])=>`<div style="margin-top:18px">${bar(feature,stage*25)}<p>${esc(next)}</p></div>`).join('')}</article>`).join('');
+  if ($('rows').innerHTML!==html) $('rows').innerHTML=html;
+  $('feats').innerHTML=p.release.map((goal,i)=>`<div class="feat">${i+1}. ${esc(goal)}</div>`).join('');
 }
-
 function drawFeats(){
-  $('feats').innerHTML = D.building.map(([n, d, p]) => `<div class="feat"><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="pair">Pair ${esc(p)}</span></div>`).join('');
   $('missl').innerHTML = D.missing.map(m => `<li>${esc(m.s)}: ${esc(m.w)} (${esc(m.r)})</li>`).join('');
 }
 
@@ -169,12 +169,22 @@ function drawList(){
     <input type="checkbox" id="pk-${esc(m.s)}" ${isOn(m) ? 'checked' : ''}>
     <span class="t">${esc(m.t)}<span class="tag ${esc(m.c)}">${esc(label[m.c])}</span></span>
     <span class="w">${esc(m.w)}</span>
-    <span class="m">${fmt(m.d)} downloads · ${esc(m.side)} · <a href="${esc(m.u)}">Modrinth</a></span></label>`).join('');
+    <span class="m">${m.d ? fmt(m.d)+" downloads" : "Beta"} · ${esc(m.side)} · <a href="${esc(m.u)}">${m.id.startsWith("curseforge:") ? "CurseForge" : "Modrinth"}</a></span></label>`).join('');
   drawCount();
 }
 
 function drawCount(){
-  const n = D.mods.filter(isOn).length;
+  const selected = D.mods.filter(isOn);
+  const n = selected.length;
+  const ids = new Set(selected.map(m => m.id));
+  const missing = new Set(selected.flatMap(m => m.deps).filter(id => !ids.has(id)));
+  const client = selected.filter(m => m.server === 'unsupported');
+  $('audit').textContent = missing.size + ' required project IDs outside selection · ' + client.length + ' marked unsupported on servers';
+  $('warnings').textContent = 'Keep off server: ' + (client.map(m => m.t).join(', ') || 'none') +
+    '. Dependencies to check by parent mod: ' + (selected.map(m => {
+      const deps = m.deps.filter(id => missing.has(id));
+      return deps.length ? m.t + ' (' + deps.join(', ') + ')' : '';
+    }).filter(Boolean).join(' · ') || 'none') + '. Direct dependencies only. Version conflicts and transitive dependencies have not been checked.';
   $('cnt').textContent = n;
   $('tb').style.width = Math.min(100, n / 260 * 100) + '%';
 }
@@ -183,31 +193,41 @@ $('list').addEventListener('change', async e => {
   const box = e.target.closest('input[type=checkbox]'); if (!box) return;
   const card = box.closest('.mod'); const s = card.dataset.s;
   picks[s] = box.checked; card.classList.toggle('on', box.checked); drawCount();
-  if (!db) { $('sync').textContent = 'Not connected: this tick only lasts until you reload.'; return; }
-  try { await db.doc('picks/' + s).set({on: box.checked}); $('sync').textContent = 'Saved.'; }
-  catch (err) { $('sync').textContent = 'Couldn\u2019t save that tick: ' + (err && err.message || 'unknown error'); }
+  if (filter === 'on') drawList();
+  try {
+    localStorage.setItem('rmodded-picks-v1', JSON.stringify(picks));
+    $('sync').textContent = 'Saved in this browser only.';
+  } catch { $('sync').textContent = 'Storage unavailable. Export before closing.'; }
 });
 for (const f of ['all','requested','recommended','extras','on']) $('f-' + f).addEventListener('click', () => {
   filter = f; for (const g of ['all','requested','recommended','extras','on']) $('f-' + g).setAttribute('aria-pressed', String(g === f)); drawList();
 });
 $('q').addEventListener('input', drawList);
 
-addEventListener('claude:export', e => e.detail.setRows('#list', D.mods.map(m => ({Mod: m.t, Group: label[m.c], Selected: isOn(m) ? 'yes' : 'no', Why: m.w, Link: m.u}))));
-
+$('export').onclick = () => {
+  const link = document.createElement('a');
+  link.download = 'rmodded-selection.json';
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(D.mods.filter(isOn), null, 2)], {type:'application/json'}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+try {
+  Object.assign(picks, JSON.parse(localStorage.getItem('rmodded-picks-v1') || '{}'));
+  $('sync').textContent = 'Saved locally in this browser. Export a list to share with your cousin.';
+} catch { $('sync').textContent = 'Export before closing. Local storage unavailable.'; }
 drawProgress(D.progress); drawFeats(); drawList();
-
-(async () => {
+const local = location.protocol.startsWith('http');
+const endpoint = local ? 'status.json' : 'https://raw.githubusercontent.com/The-Daly/r-modded-minecraft/main/docs/progress/status.json';
+async function refresh(){
   try {
-    db = await (window.claude && window.claude.use ? window.claude.use('db') : null);
-  } catch (_) { db = null; }
-  if (!db) { $('sync').textContent = 'Not connected to saving right now: ticks last until you reload.'; return; }
-  $('sync').textContent = 'Connected: your ticks save for Sam, Sean and Claude to see.';
-  db.collection('picks').onSnapshot(snap => {
-    for (const d of snap.docs) { const v = d.data(); if (typeof v.on === 'boolean') picks[d.id] = v.on; }
-    drawList();
-  }, () => { $('sync').textContent = 'Couldn\u2019t load saved ticks.'; });
-  db.doc('status/current').onSnapshot(s => { if (s.exists) drawProgress(s.data()); }, () => {});
-})();
+    const res = await fetch(endpoint, {cache:'no-store',signal:AbortSignal.timeout(4500)});
+    if (!res.ok) throw Error();
+    const status = await res.json();
+    drawProgress(status);
+    $('live').textContent = (local ? 'Live · checked ' : 'GitHub main · checked ')+new Date().toLocaleTimeString();
+  } catch { $('live').textContent = local ? 'Offline · showing last known progress' : 'Saved snapshot · awaiting GitHub status'; }
+}
+refresh(); setInterval(refresh,local ? 5000 : 60000);
 }
 </script>
 </body>

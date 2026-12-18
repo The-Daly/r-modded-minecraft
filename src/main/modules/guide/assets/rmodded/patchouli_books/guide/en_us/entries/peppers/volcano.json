@@ -1,0 +1,18 @@
+{
+  "name": "Volcano Pepper",
+  "icon": "rmodded:volcano_pepper",
+  "category": "rmodded:peppers",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Plant on moist farmland and wait for stage four. A ripe plant drops a seed and a pepper. Restores the same hunger and saturation as bread. Eat for Fire Resistance for 30 seconds.$(br2)With Revival installed, farmers and wandering traders buy 2 peppers for 1 Money. A seed costs 8 Money before discounts."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:volcano_pepper_seeds",
+      "recipe2": "rmodded:volcano_pepper_seeds_from_fruit",
+      "text": "For a chance at seeds, try this. Hunt blazes."
+    }
+  ]
+}

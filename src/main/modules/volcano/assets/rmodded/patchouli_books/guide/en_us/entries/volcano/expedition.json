@@ -1,0 +1,24 @@
+{
+  "name": "Into the crater",
+  "category": "rmodded:volcano",
+  "icon": "rmodded:cinderite_pickaxe",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Look for smoke above blackstone on dry land. Enter from east or west and follow the inner ledge up. Watch for magma and the exposed lake. Bring an iron pickaxe or better for glowing Cinderite in the lower walls and floor."
+    },
+    {
+      "type": "patchouli:smelting",
+      "recipe": "rmodded:cinderite_smelting"
+    },
+    {
+      "type": "patchouli:blasting",
+      "recipe": "rmodded:cinderite_blasting"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:cinderite_pickaxe",
+      "text": "The ingot and pickaxe survive lava as dropped items. The pickaxe mines at diamond tier. It does not protect you from fire."
+    }
+  ]
+}

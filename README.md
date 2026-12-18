@@ -13,3 +13,7 @@ Needs Java 21.
 gradle build
 ```
 The mod jar ends up in `build/libs/`.
+
+## Current test build
+
+See [expedition checks](docs/EXPEDITION.md) and [market setup](docs/MARKET.md) for test dependencies and commands. Run `python tools/live.py` and open http://127.0.0.1:8765/ for the roadmap and pack picker. The release JAR contains all custom modules. Replace older versions instead of stacking them.

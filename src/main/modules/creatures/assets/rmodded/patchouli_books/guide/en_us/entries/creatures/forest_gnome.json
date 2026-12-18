@@ -1,0 +1,12 @@
+{
+  "name": "Forest Gnome",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:flint",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Leave forest gnomes alone and they leave you alone. If attacked, they defend themselves with thrown flint. Take cover behind a tree."
+    }
+  ]
+}

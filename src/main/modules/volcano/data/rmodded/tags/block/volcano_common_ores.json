@@ -1,0 +1,16 @@
+{
+  "values": [
+    "minecraft:iron_ore",
+    "minecraft:copper_ore",
+    "minecraft:coal_ore",
+    "minecraft:redstone_ore",
+    {
+      "id": "#c:ores/zinc",
+      "required": false
+    },
+    {
+      "id": "#c:ores/tin",
+      "required": false
+    }
+  ]
+}

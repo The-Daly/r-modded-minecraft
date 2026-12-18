@@ -1,12 +1,40 @@
 package com.rmodded.guide;
 
+import com.rmodded.RModded;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public final class GuideModule {
     private GuideModule() {}
 
-    /** Register this module's DeferredRegisters and configs here. */
     public static void init(IEventBus modBus, ModContainer container) {
+        NeoForge.EVENT_BUS.addListener(GuideModule::join);
+    }
+
+    private static void join(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        String item = "patchouli:guide_book";
+        if (!BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(item))) return;
+        CompoundTag data = player.getPersistentData();
+        CompoundTag saved = data.getCompound(Player.PERSISTED_NBT_TAG);
+        if (saved.getBoolean("rmodded_guide")) return;
+        CompoundTag tag = new CompoundTag(), components = new CompoundTag();
+        tag.putString("id", item);
+        tag.putInt("count", 1);
+        components.putString("patchouli:book", "rmodded:guide");
+        tag.put("components", components);
+        ItemStack.parse(player.registryAccess(), tag).ifPresent(stack -> {
+            if (!player.addItem(stack)) return; // retry next login if full
+            saved.putBoolean("rmodded_guide", true);
+            data.put(Player.PERSISTED_NBT_TAG, saved);
+        });
     }
 }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "rmodded:block/jalapeno_pepper_crop0"
+    },
+    "age=1": {
+      "model": "rmodded:block/jalapeno_pepper_crop1"
+    },
+    "age=2": {
+      "model": "rmodded:block/jalapeno_pepper_crop2"
+    },
+    "age=3": {
+      "model": "rmodded:block/jalapeno_pepper_crop3"
+    }
+  }
+}

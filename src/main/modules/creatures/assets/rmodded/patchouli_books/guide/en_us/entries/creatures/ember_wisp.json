@@ -1,0 +1,12 @@
+{
+  "name": "Ember Wisp",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:glowstone_dust",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A flying volcano hunter. Its burning shots can reach you from above. Use the inner ledge as cover and bring a ranged weapon."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    "minecraft:gold_ore",
+    "minecraft:diamond_ore",
+    "minecraft:emerald_ore",
+    "rmodded:cinderite_ore",
+    {
+      "id": "#c:ores/silver",
+      "required": false
+    }
+  ]
+}
