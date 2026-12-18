@@ -22,10 +22,15 @@ final class EncounterBudget {
         return granted;
     }
 
+    int availableWave(int requested,int availableSlots,long now) {
+        if(completed || now<0 || now<nextWaveAt) return 0;
+        return Math.max(0,Math.min(remaining,Math.min(requested,availableSlots)));
+    }
+
     /** Reserve a bounded game wave only when its persisted cooldown permits. */
     int reserveWave(int requested,int availableSlots,long now,int cooldownTicks) {
-        if(now<0 || now<nextWaveAt || cooldownTicks<=0 || availableSlots<=0) return 0;
-        int granted=reserve(Math.min(requested,availableSlots));
+        if(cooldownTicks<=0) return 0;
+        int granted=reserve(availableWave(requested,availableSlots,now));
         if(granted>0) nextWaveAt=now>Long.MAX_VALUE-cooldownTicks
             ? Long.MAX_VALUE : now+cooldownTicks;
         return granted;

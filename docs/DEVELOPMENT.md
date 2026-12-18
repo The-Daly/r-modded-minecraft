@@ -105,3 +105,13 @@ Rare large original Minecraft compound with distinctive silhouette, command buil
 ### Optional roaming patrol officers
 
 Not every roaming patrol has an officer. Officer presence should visibly signal a more challenging Minecraft encounter. Ordinary patrols can roam without officers; officer-led patrols are a distinct, less common variant with bounded reinforcement eligibility. Preserve friendly and toll behavior, and make officer probability configurable independently of population. Fixed headquarters may require officers. Planned only; supersedes any earlier mandatory patrol officer composition.
+
+## Project REMMY command patrol playtest
+
+Use a disposable Overworld save. Enable both `expandedPatrols` and `reinforcementsEnabled` for newly generated hostile command patrols. Both default off. Keep normal mob and patrol spawning enabled.
+
+1. Compare a regular patrol, a toll squad and a hostile officer squad. Only the hostile officer with a visible eligible target should summon help. Blind the officer or break sight to interrupt calls.
+2. Sam and Sean engage from opposite sides. Check for a shared allowance of eight arrivals, up to four per call and at least 600 ticks between successful calls. The first call can occur immediately on a 40-tick AI check.
+3. Check the 64-block local box radius and cap of 24 living soldiers including stationed units. Block available ground or crowd the area. Failed placements should cost nothing. New arrivals must stay at least 24 blocks from both players.
+4. Reload during cooldown. Confirm the remaining allowance and timer persist. Defeat the officer and verify calls stop while existing troops remain until their normal departure. Check that permanent HQ records survive roaming cleanup.
+5. Restore both defaults. Verify legacy patrols, shared tolls and marching still work.

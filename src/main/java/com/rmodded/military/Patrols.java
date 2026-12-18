@@ -51,6 +51,47 @@ final class Patrols {
         }
     }
 
+    static void reinforce(ServerLevel level,Marine officer,UUID squad,BlockPos exit,long expires) {
+        if(level.dimension()!=Level.OVERWORLD || level.getDifficulty()==Difficulty.PEACEFUL ||
+           !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
+           !level.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) return;
+        var storage=EncounterStorage.get(level);
+        long now=level.getGameTime();
+        int cap=MilitaryModule.LOCAL_CAP.get();
+        int wanted=storage.roamingWave(squad,officer.getUUID(),MilitaryModule.WAVE_SIZE.get(),cap,now);
+        if(wanted==0) return;
+        int nearby=level.getEntitiesOfClass(Marine.class,officer.getBoundingBox().inflate(64),Marine::isAlive).size();
+        int limit=Math.min(wanted,cap-nearby);
+        if(limit<=0) return;
+
+        var added=new ArrayList<Marine>();
+        int start=level.random.nextInt(4);
+        var origin=officer.blockPosition();
+        for(int side=0;side<4 && added.size()<limit;side++) {
+            var axis=Direction.from2DDataValue((start+side)%4);
+            var from=origin.relative(axis,26);
+            for(int i=0;i<8 && added.size()<limit;i++) {
+                var pos=surface(level,placementColumn(from,axis,i,true));
+                if(pos==null || Math.abs(pos.getY()-origin.getY())>8 ||
+                    level.players().stream().anyMatch(p->p.distanceToSqr(pos.getCenter())<24*24)) continue;
+                var unit=MilitaryModule.MARINE.get().create(level);
+                if(unit==null) continue;
+                unit.setPos(pos.getBottomCenter());
+                if(!level.noCollision(unit) || !level.getEntities(unit,unit.getBoundingBox()).isEmpty()) continue;
+                unit.deployClass(squad,officer.faction(),Marine.Mood.HOSTILE,exit,expires,
+                    added.size()==2?MarineRole.MARKSMAN:MarineRole.RIFLEMAN,level.random.nextInt(4));
+                if(level.addFreshEntity(unit)) added.add(unit);
+                else unit.discard();
+            }
+        }
+        // Join events can invalidate the commander. Recheck before charging successful arrivals.
+        int count=added.size();
+        if(count==0) return;
+        if(!officer.isAlive() || storage.roamingWave(squad,officer.getUUID(),count,count,now)!=count ||
+            storage.reserveWave(squad,officer.getUUID(),count,count,now,MilitaryModule.WAVE_COOLDOWN.get())!=count)
+            added.forEach(Marine::discard);
+    }
+
     static BlockPos surface(ServerLevel level,BlockPos col) {
         if(!level.hasChunkAt(col) || !level.getWorldBorder().isWithinBounds(col)) return null;
         var p=level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,col);
@@ -104,7 +145,8 @@ final class Patrols {
         if(roster!=null && mood==Marine.Mood.HOSTILE) {
             for(var marine:spawned) {
                 if(marine.role()==MarineRole.OFFICER) {
-                    EncounterStorage.get(level).register(id,marine.getUUID(),0,false,level.getGameTime()+6000);
+                    EncounterStorage.get(level).register(id,marine.getUUID(),
+                        MilitaryModule.REINFORCEMENTS.get()?MilitaryModule.COMMAND_BUDGET.get():0,false,level.getGameTime()+6000);
                     break;
                 }
             }

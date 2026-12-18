@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Continue automatic roaming encounter expiration after retention tests; preserve permanent records. Project REMMY canon remains governing design.",
+  "task": "Validate opt-in command patrol waves with two players. Check terrain, population limits, officer defeat and reloads before enabling by default.",
   "groups": {
     "Peppers": [
       [
@@ -158,7 +158,7 @@
       [
         "Officer reinforcements",
         1,
-        "Officer death integration build 50395012484 passed; transient cleanup, permanent retention and serialization tests committed through d769e267; latest CI pending. Automatic expiration and waves remain disabled."
+        "Baseline run #232 passed. Added opt-in combat waves, partial arrival accounting and reload tests. New CI and multiplayer checks pending."
       ],
       [
         "Headquarters",

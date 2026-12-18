@@ -32,7 +32,7 @@ public final class MilitaryModule {
     static final ModConfigSpec.BooleanValue EXPANDED_PATROLS=CONFIG.define("expandedPatrols",false);
     static final ModConfigSpec.IntValue COMMAND_PERCENT=CONFIG.defineInRange("commandPatrolPercent",10,0,100);
 
-    // Reserved for the reinforcement scheduler; live spawning remains disconnected.
+    // Only newly registered expanded hostile command patrols receive a budget.
     static final ModConfigSpec.BooleanValue REINFORCEMENTS=CONFIG.define("reinforcementsEnabled",false);
     static final ModConfigSpec.IntValue COMMAND_BUDGET=CONFIG.defineInRange("commandReinforcementBudget",8,0,40);
     static final ModConfigSpec.IntValue WAVE_SIZE=CONFIG.defineInRange("reinforcementWaveSize",4,1,8);

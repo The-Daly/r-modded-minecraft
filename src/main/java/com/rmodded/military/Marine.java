@@ -256,6 +256,10 @@ final class Marine extends PathfinderMob {
             setTarget(attack);
         }
         if(attack!=null) {
+            if(role==MarineRole.OFFICER && mood==Mood.HOSTILE && !stationed()
+                && exit!=null && expires>0 && tickCount%40==0 && isAlive()
+                && MilitaryModule.EXPANDED_PATROLS.get() && MilitaryModule.REINFORCEMENTS.get())
+                Patrols.reinforce(level,this,squad,exit,expires);
             double distance=distanceTo(attack);
             var aim=attack.getEyePosition().subtract(getEyePosition()).normalize();
             if(getMainHandItem().getItem() instanceof Arsenal.Gun gun && distance>2 && distance<=gun.range) {

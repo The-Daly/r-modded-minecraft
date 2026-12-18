@@ -60,6 +60,14 @@ final class EncounterStorage extends SavedData {
         return granted;
     }
 
+    // Preview only. Terrain checks and rejected spawns must not spend a wave.
+    int roamingWave(UUID id,UUID officer,int requested,int slots,long now) {
+        var record=records.get(id);
+        if(record==null || record.permanent() || !record.officer().equals(officer)
+            || record.expired(now)) return 0;
+        return record.budget().availableWave(requested,slots,now);
+    }
+
     int reserveWave(UUID id,UUID officer,int requested,int availableSlots,long now,int cooldownTicks) {
         var record=records.get(id);
         if(record==null || !record.officer().equals(officer) || record.expired(now)) return 0;

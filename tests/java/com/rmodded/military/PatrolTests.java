@@ -93,4 +93,38 @@ public class PatrolTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void partialWaveReload(GameTestHelper h) {
+        var store=new EncounterStorage();
+        var squad=UUID.randomUUID();
+        var officer=UUID.randomUUID();
+        store.register(squad,officer,5,false,1000);
+        h.assertTrue(store.roamingWave(squad,officer,4,2,10)==2,"Ignored local slots");
+        h.assertTrue(store.roamingWave(squad,officer,4,4,10)==4,"Preview spent budget");
+        h.assertTrue(store.reserveWave(squad,officer,1,4,10,600)==1,"Partial arrival failed");
+        var registries=h.getLevel().registryAccess();
+        store=EncounterStorage.load(store.save(new CompoundTag(),registries),registries);
+        h.assertTrue(store.roamingWave(squad,officer,8,8,609)==0,"Cooldown lost on reload");
+        h.assertTrue(store.roamingWave(squad,officer,8,8,610)==4,"Incorrect remaining budget");
+        store.officerDefeated(squad,officer);
+        h.assertTrue(store.roamingWave(squad,officer,8,8,611)==0,"Defeated officer called backup");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void roamingWaveIsolation(GameTestHelper h) {
+        var store=new EncounterStorage();
+        var squad=UUID.randomUUID();
+        var officer=UUID.randomUUID();
+        var hq=UUID.randomUUID();
+        store.register(squad,officer,8,false,200);
+        store.register(hq,officer,8,true,200);
+        h.assertTrue(store.roamingWave(hq,officer,4,4,100)==0,"HQ spent roaming budget");
+        h.assertTrue(store.roamingWave(squad,UUID.randomUUID(),4,4,100)==0,"Wrong officer");
+        h.assertTrue(store.roamingWave(squad,officer,4,0,100)==0,"Full population");
+        h.assertTrue(store.roamingWave(squad,officer,4,4,200)==0,"Expired patrol");
+        h.assertTrue(store.pruneExpired(200)==1 && store.reserve(hq,8)==8,"HQ budget lost");
+        h.succeed();
+    }
 }
