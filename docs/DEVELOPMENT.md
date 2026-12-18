@@ -4,6 +4,27 @@
 
 Updated December 18, 2026. R Modded Extras targets Minecraft 1.21.1, NeoForge 21.1.268 and Java 21 for Sam and Sean's two-player Hexxit-style pack.
 
+## Branch organization — December 18, 2026
+
+- `main`: stable releases only, after exact-revision CI and two-player acceptance. Do not merge without Sam's approval.
+- `develop`: integrated development baseline at the validated `ab2b0af5ad9ca99086eee7a55eba3e0c61af2a5f` (all 144 PR #4 commits preserved). Push and PR validation runs [233](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50402632969) and [234](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50402639020) each passed 50/50 required GameTests with companion mods and 50/50 with the world generation stack.
+- `sam/sailing-v1`: preserved historical integration snapshot; PR #4 remains open and unmerged for reference. Do not continue general development there.
+- Future work branches from current `develop`, uses narrowly scoped commits and PRs targeting `develop`, and passes the same resource, build and both GameTest stages. Synchronize with develop before integrating; do not merge separate feature branches directly into main.
+
+### Ownership and dependency audit
+The 144 commits form a linear chain from main; these are integrated history, not safely separable feature-only branches. No cherry-picks, rebases or removals are needed. Feature branches start from the same combined baseline and should diverge only through new work.
+
+| Branch | Ownership / shared dependencies |
+| --- | --- |
+| `feature/sailing` | Ships, cargo, equipment, controls, ship assets and ShipTests; coordinate guide and storms. |
+| `feature/military-factions` | Patrols, camps, role profiles, saved encounter and officer waves, military assets and tests; coordinate with Guns, shared currency and biome tags. |
+| `feature/modern-weapons` | Shared Arsenal, in-game ammunition, assets, recipes and ArsenalTests; coordinate changes with MilitaryModule registration, Marine AI, FactionEquipment and MilitaryClient. |
+| `feature/towns-economy` | Towns, markets, pepper trading, Revival Money, MarketTests and TownTests. |
+| `feature/worldgen-weather` | Shared biome integration, placement, volcanoes, creature habitats and storms; coordinate with owners of affected structures and ships. |
+| `feature/remmy-lore` | Canonical lore, guide integration and conceptual roadmap; coordinate gameplay changes with corresponding owners. |
+
+Create boss/dungeon, mutated-wildlife and other branches when implementation begins. Shared registration, guides, progress tracker, validation configuration and save formats require cross-feature review. Compatibility and visual acceptance remain open. Keep all existing tests and workflow stages; branch-trigger expansions are additive only.
+
 ## Verified baseline
 Commit c7760d7efe5d896c7c597f5a11dcf9d063cc326d passed all 32 required server GameTests, resource checks and production packaging in [run 50326677449](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50326677449). This is not evidence of full-pack compatibility or client playtesting. Keep PR #4 open until acceptance criteria are satisfied.
 

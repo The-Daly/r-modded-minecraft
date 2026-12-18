@@ -1,9 +1,9 @@
 name: Mod validation
 on:
   push:
-    branches: [main, 'sam/**']
+    branches: [main, develop, 'feature/**', 'sam/**']
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 permissions:
   contents: read
