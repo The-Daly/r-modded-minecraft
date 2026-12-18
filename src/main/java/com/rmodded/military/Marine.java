@@ -60,6 +60,11 @@ final class Marine extends PathfinderMob {
         };
     }
 
+    // Faction-specific equipment entry point; preserve legacy kits until original assets are ready.
+    static Item factionLoadout(ResourceLocation identity,Mood mood,int role) {
+        return loadout(mood,role);
+    }
+
     void guard(BlockPos home) {
         post=home;
         setPersistenceRequired();
@@ -78,7 +83,7 @@ final class Marine extends PathfinderMob {
     void deploy(UUID id,Mood attitude,BlockPos goal,long until,int role) {
         squad=id; mood=attitude; exit=goal; expires=until;
         getEntityData().set(LOOK,mood.ordinal()*4+role);
-        var weapon=new ItemStack(loadout(mood,role));
+        var weapon=new ItemStack(factionLoadout(faction,mood,role));
         if(role==0 || role==2) {
             setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(role==0?Arsenal.SMOKE.get():Arsenal.FRAG.get()));
             setDropChance(EquipmentSlot.OFFHAND,0.25F);
