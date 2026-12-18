@@ -37,3 +37,16 @@ Run python tools/live.py and open http://127.0.0.1:8765/ on that computer. The d
 Every fully grown pepper crop rolls once for its fruit. The two weights are 43 for a Lucky Pepper and 1,957 for the ordinary fruit, giving exactly 2.15% per harvest. The seed drops separately. Immature plants never award a Lucky Pepper. Each harvest is independent.
 
 This rare golden fruit uses the vanilla regular golden apple food properties, including Regeneration II for 5 seconds and Absorption I for 2 minutes. It has no seed, crafting recipe or merchant offer.
+
+## Town shops
+
+With Revival installed, each newly generated town has two stationary vendors at opposite ends of the main street. The lime-striped booth buys all five crops for `morecreeps:money` and sells seeds. The blue-striped booth takes the same item for all purchases. Ordinary villagers retain their usual trades. Stock is shared per booth. Each new Minecraft day, reopening the booth resets stock and selects that day's named special.
+
+| Blue stall | One Money buys | Imports | Enchanted books | Alternating specials |
+|---|---|---|---|---|
+| Orchard | 4 bread | Mangrove and bamboo | Feather Falling III (10) | Dewstep Boots (18), Orchard Pruner (16) |
+| Timber | 16 arrows | Cherry and jungle logs | Power IV (12) | Briar Volley (28), Foxfire Bow (24) |
+| Foundry | 9 iron nuggets | Blackstone and red nether bricks | Protection IV (16) | Cinderfang (44), Bastion Plate (48) |
+| Archive | 6 lapis | Prismarine and quartz | Fortune III (20), Mending (32) | Stormcaller (56), Skybreaker (64) |
+
+For the two-player check, have the first player sell six Bell Peppers and give the resulting Money to the second. Purchase the first blue offer. Buy the named special, then confirm the other player sees it sold out after reconnecting. Reopen the shop after dawn and compare the replacement against the field guide. Check access from the street in each orientation. These stalls generate only in new town chunks. Back up your world before updating.

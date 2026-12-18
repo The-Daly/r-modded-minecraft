@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public final class TownsModule {
-    private static final ResourceLocation MONEY = ResourceLocation.parse("morecreeps:money");
+    static final ResourceLocation MONEY = ResourceLocation.parse("morecreeps:money");
     private TownsModule() {}
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, RModded.MODID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
@@ -36,6 +36,7 @@ public final class TownsModule {
 
     private static void interact(PlayerInteractEvent.EntityInteract event) {
         if (event.getLevel().isClientSide() || event.getEntity().isSecondaryUseActive()) return;
+        if (event.getTarget() instanceof Villager vendor && Market.refresh(vendor, event.getLevel().getDayTime())) return;
         if (event.getTarget() instanceof Villager v && !v.isBaby()
                 && v.getVillagerData().getProfession() == VillagerProfession.FARMER) {
             addTrades(v.getOffers());

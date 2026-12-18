@@ -1,0 +1,14 @@
+{
+  "name": "Market day",
+  "category": "rmodded:towns",
+  "icon": "minecraft:gold_ingot",
+  "pages": [
+    {"type":"patchouli:text","text":"Look at opposite ends of the main street. Use $(k:use) on the vendor under green stripes to sell peppers or buy seeds. Take your More Creeps and Weirdos Revival Money to the blue stall. These markets require Revival."},
+    {"type":"patchouli:text","text":"The blue stall sells local supplies, imports, enchanted books and a daily special. Every price below is in Money. Stock is shared. Regular offers have 12 uses, books have two and the special has one. Reopen after dawn to restock."},
+    {"type":"patchouli:text","text":"Orchard Provisioner$(br2)Bread, honey, pies, cake, golden carrots, mangrove logs, bamboo mosaic, flowering azaleas and pink petals. Feather Falling III costs 10. Specials alternate between Dewstep Boots (18) with Frost Walker II and an Efficiency IV axe (16)."},
+    {"type":"patchouli:text","text":"Timber Outfitter$(br2)Arrows, bows, rabbit, cherry and jungle logs, lanterns, paintings and scaffolding. Power IV costs 12. Briar Volley (28) combines Multishot and Quick Charge III. Foxfire Bow (24) has Power IV and Flame."},
+    {"type":"patchouli:text","text":"Foundry Quartermaster$(br2)Nuggets, shields, iron armor, steak, blackstone bricks, red nether bricks, chains, soul lanterns and anvils. Protection IV costs 16. Cinderfang (44) has Sharpness V and Fire Aspect II. Bastion Plate (48) has Protection IV and Thorns II."},
+    {"type":"patchouli:text","text":"Archive Curator$(br2)Lapis, maps, XP bottles, golden carrots, prismarine, quartz, sea lanterns and bookshelves. Fortune III costs 20 and Mending costs 32. Stormcaller (56) has Loyalty III and Channeling. Skybreaker (64) has Density V and Wind Burst II."},
+    {"type":"patchouli:text","text":"Every named special also has Unbreaking III. Each shop alternates between its two specials every Minecraft day. Apply enchanted books at an anvil with your gear on the left and the book on the right. Bring experience levels."}
+  ]
+}

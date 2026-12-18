@@ -44,6 +44,9 @@ public class TownTests {
                 var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
                 saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
             }
+            var vendors=level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class,
+                new net.minecraft.world.phys.AABB(center).inflate(17,3,17),v->v.isNoAi() && v.hasCustomName());
+            h.assertTrue(vendors.size()==2,"Expected two market stalls "+style+" got "+vendors.size());
             int caches=0;
             for(int x=-17;x<=17;x++) for(int z=-17;z<=17;z++) {
                 var p=center.offset(x,1,z);

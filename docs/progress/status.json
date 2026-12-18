@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Four town styles with weighted loot and guide pages. Client and two-player checks remain open.",
+  "task": "23 server tests passed. Town markets use Revival Money for 40 regular offers and eight alternating specials. Two-player checks remain.",
   "groups": {
     "Peppers": [
       [
@@ -105,8 +105,8 @@
       ],
       [
         "Merchant booth",
-        1,
-        "Spawn the merchant and stock a booth"
+        3,
+        "Trade pepper earnings at both stalls and verify shared daily stock together"
       ],
       [
         "Town generation",

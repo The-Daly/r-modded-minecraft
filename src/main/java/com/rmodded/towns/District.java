@@ -113,6 +113,31 @@ final class District extends StructurePiece {
                 world.addFreshEntity(villager);
             }
         }
+        void booth(int side,Block stripe) {
+            int x=side*15;
+            for(int a=-1;a<=1;a++) for(int b=-2;b<=2;b++) {
+                put(x+a,3,b,b%2==0?stripe:WHITE_WOOL);
+                if(Math.abs(b)==2 && a!=0) column(x+a,b,1,2,style.post);
+            }
+            for(int b=-1;b<=1;b++) {
+                put(x-side,1,b,style.wall);
+                put(x+side,1,b,style.post);
+            }
+            put(x-side,2,-1,LANTERN);
+            put(x+side,2,0,side<0?COMPOSTER:style.station);
+            for(int b:new int[]{-1,1}) put(x,1,b,OAK_FENCE);
+            var spawn=pos(x,1,0);
+            if(!clip.isInside(spawn)) return;
+            var vendor=EntityType.VILLAGER.create(world.getLevel());
+            Market.assign(vendor,style,side<0);
+            var facing=pos(x-side,1,0).subtract(spawn);
+            float yaw=(float)Math.toDegrees(Math.atan2(-facing.getX(),facing.getZ()));
+            vendor.moveTo(spawn.getX()+0.5,spawn.getY(),spawn.getZ()+0.5,yaw,0);
+            vendor.setYHeadRot(yaw);
+            vendor.setYBodyRot(yaw);
+            world.addFreshEntity(vendor);
+        }
+
         void place() {
             for(int x=-17;x<=17;x++) for(int z=-17;z<=17;z++) {
                 if(!clip.isInside(pos(x,0,z))) continue;
@@ -124,6 +149,10 @@ final class District extends StructurePiece {
                 boolean road=Math.abs(z)<=2 || Math.abs(x)<=1 || Math.abs(x)<=5 && Math.abs(z)<=5;
                 put(x,0,z,road?style.road:GRASS_BLOCK);
                 column(x,z,1,14,AIR);
+            }
+            if(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(TownsModule.MONEY)) {
+                booth(-1,LIME_WOOL);
+                booth(1,BLUE_WOOL);
             }
             boolean busy=(variant&8)!=0;
             boolean tall=(variant&16)!=0;
