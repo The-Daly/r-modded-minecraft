@@ -58,7 +58,7 @@ public class VolcanoTests {
         h.succeed();
     }
 
-    @GameTest(template="empty",templateNamespace="rmodded")
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
     public static void overworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
@@ -69,18 +69,20 @@ public class VolcanoTests {
                 Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
         var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
         var generator=new NoiseBasedChunkGenerator(biomes,settings);
-        long seed=170126L;
+        for(long seed:new long[]{170126L,824913L,419207L}) {
+        boolean found=false;
         var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
-        for(int x=-6;x<=6;x++) for(int z=-6;z<=6;z++) {
+        for(int x=-6;x<=6 && !found;x++) for(int z=-6;z<=6 && !found;z++) {
             var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
             var start=volcano.generate(registry,generator,biomes,random,level.getStructureManager(),
                     seed,chunk,0,level,volcano.biomes()::contains);
             if(start.isValid()) {
                 System.out.println("Volcano natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
-                h.succeed();
-                return;
+                found=true;
             }
         }
-        h.fail("No valid Overworld volcano candidate");
+        h.assertTrue(found,"No valid Overworld volcano candidate for seed "+seed);
+        }
+        h.succeed();
     }
 }
