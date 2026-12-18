@@ -47,6 +47,22 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void encounterRecord(GameTestHelper h) {
+        var id=java.util.UUID.randomUUID();
+        var officer=java.util.UUID.randomUUID();
+        var record=new EncounterRecord(id,officer,new EncounterBudget(20));
+        record.budget().reserve(5);
+        record=EncounterRecord.load(record.save());
+        h.assertTrue(record.id().equals(id) && record.officer().equals(officer),"Encounter identity lost");
+        h.assertTrue(record.budget().remaining()==15,"Budget lost");
+        h.assertTrue(!record.officerDefeated(id) && !record.budget().completed(),"Unrelated entity completed encounter");
+        h.assertTrue(record.officerDefeated(officer),"Officer not recognized");
+        record=EncounterRecord.load(record.save());
+        h.assertTrue(record.budget().completed() && record.budget().reserve(1)==0,"Completed record reopened");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void encounterBudget(GameTestHelper h) {
         var budget=new EncounterBudget(20);
         h.assertTrue(budget.reserve(6)==6 && budget.remaining()==14,"Incorrect reservation");
