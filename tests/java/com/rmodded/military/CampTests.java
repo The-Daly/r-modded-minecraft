@@ -47,6 +47,23 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void patrolVariants(GameTestHelper h) {
+        int standard=0,heavy=0,command=0;
+        for(int roll=0;roll<100;roll++) {
+            var variant=PatrolVariant.choose(roll);
+            h.assertTrue(variant.minimum<=variant.maximum,"Invalid population bounds");
+            h.assertTrue(variant.officer==(variant==PatrolVariant.COMMAND),"Unexpected officer");
+            switch(variant) {
+                case STANDARD -> standard++;
+                case HEAVY -> heavy++;
+                case COMMAND -> command++;
+            }
+        }
+        h.assertTrue(standard==65 && heavy==25 && command==10,"Unexpected patrol distribution");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void classDeployment(GameTestHelper h) {
         for(var role:MarineRole.values()) {
             var marine=MilitaryModule.MARINE.get().create(h.getLevel());
