@@ -1,8 +1,9 @@
 package com.rmodded.military;
 
 import java.util.UUID;
+import com.rmodded.guns.*;
+import static com.rmodded.guns.Arsenal.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +29,39 @@ final class Marine extends PathfinderMob {
     private Mood mood=Mood.FRIENDLY;
     private BlockPos exit;
     private long expires;
+    private BlockPos post;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK=
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(LOOK,0);
+    }
+    int kit() { return getEntityData().get(LOOK)%4; }
+    int trim() { return switch(getEntityData().get(LOOK)/4) {
+        case 1 -> 0xffe9383d;
+        case 2 -> 0xffffbe29;
+        default -> 0xff35dabb;
+    }; }
+    private int cooldown=30;
+    static Item loadout(Mood mood,int role) {
+        return switch(role) {
+            case 0 -> mood==Mood.TOLL?BRASS.get():BOWIE.get();
+            case 1 -> switch(mood) {
+                case FRIENDLY -> MUSKET.get();
+                case HOSTILE -> SNIPER.get();
+                case TOLL -> PISTOL.get();
+            };
+            case 2 -> mood==Mood.TOLL?BOWIE.get():BRASS.get();
+            default -> switch(mood) { case HOSTILE -> SCATTER.get(); case FRIENDLY -> RIFLE.get(); case TOLL -> SIDEARM.get(); };
+        };
+    }
+
+    void guard(BlockPos home) {
+        post=home;
+        setPersistenceRequired();
+    }
+    boolean stationed() { return post!=null; }
+
 
     Marine(EntityType<? extends Marine> type,Level level) { super(type,level); }
 
@@ -36,25 +69,19 @@ final class Marine extends PathfinderMob {
         return roll<40?Mood.FRIENDLY:roll<70?Mood.HOSTILE:money?Mood.TOLL:Mood.FRIENDLY;
     }
     void deploy(UUID id,Mood attitude,BlockPos goal,long until) {
-        squad=id; mood=attitude; exit=goal; expires=until;
-        int trim=switch(mood) {
-            case FRIENDLY -> 0x36c8a1;
-            case HOSTILE -> 0xd63235;
-            case TOLL -> 0xf5b932;
-        };
-        uniform(EquipmentSlot.HEAD,Items.LEATHER_HELMET,trim);
-        uniform(EquipmentSlot.CHEST,Items.LEATHER_CHESTPLATE,0x172a52);
-        uniform(EquipmentSlot.LEGS,Items.LEATHER_LEGGINGS,0x26334b);
-        uniform(EquipmentSlot.FEET,Items.LEATHER_BOOTS,0x372721);
-        setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.STONE_SWORD));
-        setDropChance(EquipmentSlot.MAINHAND,0);
-        setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
+        deploy(id,attitude,goal,until,random.nextInt(4));
     }
-    private void uniform(EquipmentSlot slot,Item item,int color) {
-        var stack=new ItemStack(item);
-        stack.set(DataComponents.DYED_COLOR,new DyedItemColor(color,false));
-        setItemSlot(slot,stack);
-        setDropChance(slot,0);
+    void deploy(UUID id,Mood attitude,BlockPos goal,long until,int role) {
+        squad=id; mood=attitude; exit=goal; expires=until;
+        getEntityData().set(LOOK,mood.ordinal()*4+role);
+        var weapon=new ItemStack(loadout(mood,role));
+        if(role==0 || role==2) {
+            setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(role==0?Arsenal.SMOKE.get():Arsenal.FRAG.get()));
+            setDropChance(EquipmentSlot.OFFHAND,0.25F);
+        }
+        setItemSlot(EquipmentSlot.MAINHAND,weapon);
+        setDropChance(EquipmentSlot.MAINHAND,mood==Mood.FRIENDLY?0:0.12F);
+        setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
     }
     @Override protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));
@@ -65,16 +92,20 @@ final class Marine extends PathfinderMob {
     @Override public boolean removeWhenFarAway(double d) { return d>128*128; }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putInt("Kit",kit());
         tag.putUUID("Squad",squad);
         tag.putString("Mood",mood.name());
         tag.putLong("Until",expires);
+        if(post!=null) tag.putLong("Post",post.asLong());
         if(exit!=null) tag.putLong("Exit",exit.asLong());
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if(tag.hasUUID("Squad")) squad=tag.getUUID("Squad");
         if(tag.contains("Mood")) mood=Mood.valueOf(tag.getString("Mood"));
+        getEntityData().set(LOOK,mood.ordinal()*4+(tag.getInt("Kit")&3));
         expires=tag.getLong("Until");
+        if(tag.contains("Post")) guard(BlockPos.of(tag.getLong("Post")));
         if(tag.contains("Exit")) exit=BlockPos.of(tag.getLong("Exit"));
     }
 
@@ -161,12 +192,19 @@ final class Marine extends PathfinderMob {
         super.customServerAiStep();
         var level=(ServerLevel)level();
         if(expires>0 && level.getGameTime()>=expires) { discard(); return; }
+        if(cooldown>0) cooldown--;
         if(tickCount%5!=0) return;
+        if(hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)) {
+            setTarget(null);
+            getNavigation().stop();
+            return;
+        }
         Player attack=null;
         boolean waiting=false;
         for(var p:level.players()) {
             double d=distanceToSqr(p);
-            if(!eligible(p) || d>24*24 || !hasLineOfSight(p)) continue;
+            int sight=getMainHandItem().is(Arsenal.SNIPER.get())?36:24;
+            if(!eligible(p) || d>sight*sight || !hasLineOfSight(p)) continue;
             if(mood!=Mood.HOSTILE && state(p)!=ANGRY && d>12*12) continue;
             if(challenge(p)) {
                 if(attack==null || d<distanceToSqr(attack)) attack=p;
@@ -176,9 +214,32 @@ final class Marine extends PathfinderMob {
             getNavigation().stop();
             setTarget(attack);
         }
-        if(attack!=null) return;
+        if(attack!=null) {
+            double distance=distanceTo(attack);
+            var aim=attack.getEyePosition().subtract(getEyePosition()).normalize();
+            if(getMainHandItem().getItem() instanceof Arsenal.Gun gun && distance>2 && distance<=gun.range) {
+                getNavigation().stop();
+                getLookControl().setLookAt(attack,35,35);
+                if(cooldown==0) {
+                    gun.fire(level,this,aim,attack);
+                    swing(InteractionHand.MAIN_HAND);
+                    cooldown=gun.delay+24;
+                }
+            } else if(cooldown==0 && distance>=5 && distance<=15 && getOffhandItem().getItem() instanceof Arsenal.Bomb) {
+                Charge.launch(level,this,getOffhandItem(),aim);
+                setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
+                swing(InteractionHand.OFF_HAND);
+                cooldown=60;
+            }
+            return;
+        }
         if(waiting) { getNavigation().stop(); return; }
-        if(exit==null || tickCount%20!=0) return;
+        if(tickCount%20!=0) return;
+        if(post!=null) {
+            if(!blockPosition().closerThan(post,3)) getNavigation().moveTo(post.getX()+0.5,post.getY(),post.getZ()+0.5,0.78);
+            return;
+        }
+        if(exit==null) return;
         var delta=Vec3.atBottomCenterOf(exit).subtract(position()).multiply(1,0,1);
         if(delta.lengthSqr()<9) { discard(); return; }
         var next=BlockPos.containing(position().add(delta.normalize().scale(Math.min(10,delta.length()))));

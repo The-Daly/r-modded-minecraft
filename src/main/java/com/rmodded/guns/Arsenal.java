@@ -1,0 +1,106 @@
+package com.rmodded.guns;
+
+import net.minecraft.core.registries.Registries;
+
+import com.rmodded.RModded;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.*;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.*;
+import net.minecraft.world.phys.*;
+import net.neoforged.neoforge.registries.*;
+
+public final class Arsenal {
+    private static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,RModded.MODID);
+    public static final DeferredHolder<EntityType<?>,EntityType<Charge>> CHARGE=TYPES.register("fleet_charge",()->
+        EntityType.Builder.<Charge>of(Charge::new,MobCategory.MISC).sized(0.25F,0.25F).clientTrackingRange(6).build("rmodded:fleet_charge"));
+    public static void init(net.neoforged.bus.api.IEventBus bus) {
+        TYPES.register(bus);
+        ITEMS.register(bus);
+    }
+    static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
+    public static final DeferredItem<Item> ROUND=ITEMS.register("fleet_round",()->new Item(new Item.Properties()));
+    public static final DeferredItem<SwordItem> BOWIE=blade("bowie",4,-2.1F), BRASS=blade("brass_knuckles",2,-1.3F);
+    public static final DeferredItem<Gun> PISTOL=gun("flintlock",22,8,28,1), MUSKET=gun("musket",42,12,50,1),
+        SCATTER=gun("blunderbuss",12,14,56,7), SNIPER=gun("longwatch",72,18,80,1),
+        SIDEARM=gun("harrier",26,6,12,1), RIFLE=gun("sentinel",48,9,20,1);
+    public static final DeferredItem<Bomb> FRAG=ITEMS.register("burst_grenade",Bomb::new),
+        SMOKE=ITEMS.register("smoke_bomb",Bomb::new);
+
+    private static DeferredItem<SwordItem> blade(String id,int power,float speed) {
+        return ITEMS.register(id,()->new SwordItem(Tiers.IRON,new Item.Properties()
+            .attributes(SwordItem.createAttributes(Tiers.IRON,power,speed))));
+    }
+    private static DeferredItem<Gun> gun(String id,int range,int power,int delay,int pellets) {
+        return ITEMS.register(id,()->new Gun(range,power,delay,pellets));
+    }
+    public static final class Gun extends Item {
+        public final int range,power,delay,pellets;
+        Gun(int range,int power,int delay,int pellets) {
+            super(new Properties().stacksTo(1));
+            this.range=range; this.power=power; this.delay=delay; this.pellets=pellets;
+        }
+        @Override public InteractionResultHolder<ItemStack> use(Level world,Player p,InteractionHand hand) {
+            var gun=p.getItemInHand(hand);
+            if(world instanceof ServerLevel level) {
+                var rounds=p.getInventory().items.stream().filter(s->s.is(ROUND.get())).findFirst();
+                if(rounds.isEmpty() && !p.isCreative()) {
+                    p.displayClientMessage(Component.translatable("guns.rmodded.empty"),true);
+                    return InteractionResultHolder.fail(gun);
+                }
+                rounds.ifPresent(s->s.consume(1,p));
+                fire(level,p,p.getLookAngle(),null);
+                for(var type:new Gun[]{PISTOL.get(),MUSKET.get(),SCATTER.get(),SNIPER.get(),SIDEARM.get(),RIFLE.get()})
+                    p.getCooldowns().addCooldown(type,delay);
+            }
+            return InteractionResultHolder.sidedSuccess(gun,world.isClientSide);
+        }
+        public void fire(ServerLevel level,LivingEntity shooter,Vec3 direction,Player intended) {
+            var start=shooter.getEyePosition();
+            level.playSound(null,shooter.blockPosition(),SoundEvents.FIREWORK_ROCKET_BLAST,
+                SoundSource.PLAYERS,1.3F,range>40?0.55F:0.9F);
+            var damage=new java.util.HashMap<LivingEntity,Float>();
+            for(int i=0;i<pellets;i++) {
+                var rng=shooter.getRandom();
+                var dir=i==0?direction:direction.add(rng.nextGaussian()*0.12,rng.nextGaussian()*0.09,rng.nextGaussian()*0.12).normalize();
+                var end=level.clip(new ClipContext(start,start.add(dir.scale(range)),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,shooter)).getLocation();
+                LivingEntity nearest=null;
+                double best=start.distanceToSqr(end);
+                for(var victim:level.getEntitiesOfClass(LivingEntity.class,new AABB(start,end).inflate(1))) {
+                    if(victim==shooter || !victim.isAlive() || victim.isSpectator()) continue;
+                    var hit=victim.getBoundingBox().clip(start,end);
+                    if(hit.isPresent() && start.distanceToSqr(hit.get())<best) {
+                        nearest=victim;
+                        best=start.distanceToSqr(hit.get());
+                    }
+                }
+                if(nearest!=null && (intended==null || nearest==intended)
+                    && (!(shooter instanceof Player a && nearest instanceof Player b) || a.canHarmPlayer(b)))
+                    damage.merge(nearest,(float)power/pellets,Float::sum);
+                if(i==0) for(double dist=1;dist<Math.sqrt(best);dist+=1.5) {
+                    var point=start.add(dir.scale(dist));
+                    level.sendParticles(ParticleTypes.SMOKE,point.x,point.y,point.z,1,0,0,0,0);
+                }
+            }
+            var source=shooter instanceof Player p?level.damageSources().playerAttack(p):level.damageSources().mobAttack(shooter);
+            damage.forEach((target,amount)->target.hurt(source,intended==null?amount:amount*0.45F));
+        }
+    }
+    public static final class Bomb extends Item {
+        Bomb() { super(new Properties().stacksTo(16)); }
+        @Override public InteractionResultHolder<ItemStack> use(Level world,Player p,InteractionHand hand) {
+            var stack=p.getItemInHand(hand);
+            if(world instanceof ServerLevel level) {
+                Charge.launch(level,p,stack,p.getLookAngle());
+                stack.consume(1,p);
+                p.getCooldowns().addCooldown(this,30);
+            }
+            return InteractionResultHolder.sidedSuccess(stack,world.isClientSide);
+        }
+    }
+}

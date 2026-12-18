@@ -1,0 +1,164 @@
+package com.rmodded.military;
+
+import java.util.UUID;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import static net.minecraft.world.level.block.Blocks.*;
+import com.rmodded.RModded;
+
+final class Camp extends StructurePiece {
+    final boolean fort;
+    final long seed;
+    Camp(BlockPos p,boolean fort,long seed) {
+        super(MilitaryModule.PIECE.get(),0,box(p,fort?16:8));
+        this.fort=fort;
+        this.seed=seed;
+    }
+    private static BoundingBox box(BlockPos p,int r) {
+        return new BoundingBox(p.getX()-r,p.getY()-6,p.getZ()-r,p.getX()+r,p.getY()+12,p.getZ()+r);
+    }
+    Camp(CompoundTag tag) {
+        super(MilitaryModule.PIECE.get(),tag);
+        fort=tag.getBoolean("Fort");
+        seed=tag.getLong("Plan");
+    }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) {
+        tag.putBoolean("Fort",fort);
+        tag.putLong("Plan",seed);
+    }
+    @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
+            RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
+        new Site(world,clip,random).build();
+    }
+    private final class Site {
+        final WorldGenLevel world;
+        final BoundingBox clip;
+        final RandomSource random;
+        final Marine.Mood mood;
+        final Block canvas;
+        final BlockPos center=boundingBox.getCenter().atY(boundingBox.minY()+6);
+        Site(WorldGenLevel world,BoundingBox clip,RandomSource random) {
+            this.world=world; this.clip=clip; this.random=random;
+            mood=fort?Marine.Mood.HOSTILE:Marine.choose(Math.floorMod(seed>>>2,100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
+            canvas=switch(mood) {
+                case FRIENDLY -> CYAN_WOOL;
+                case TOLL -> YELLOW_WOOL;
+                case HOSTILE -> RED_WOOL;
+            };
+        }
+        BlockPos at(int x,int y,int z) {
+            for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
+            return center.offset(x,y,z);
+        }
+        void put(int x,int y,int z,Block b) {
+            var p=at(x,y,z);
+            if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2);
+        }
+        void pillar(int x,int z,int height,Block b) {
+            for(int y=1;y<=height;y++) put(x,y,z,b);
+        }
+        void chest(int x,int z,String name) {
+            createChest(world,clip,random,at(x,1,z),ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/"+name)),null);
+        }
+        void sentry(int x,int z,int role) {
+            var p=at(x,1,z);
+            if(!clip.isInside(p) || world.getDifficulty()==Difficulty.PEACEFUL ||
+                !world.getLevel().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
+            var guard=MilitaryModule.MARINE.get().create(world.getLevel());
+            guard.setPos(p.getBottomCenter());
+            guard.deploy(new UUID(seed,center.asLong()),mood,null,0,role%4);
+            guard.guard(p);
+            world.addFreshEntity(guard);
+        }
+        void tent(int x,int z) {
+            for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) {
+                int top=4-Math.abs(i);
+                put(x+i,0,z+j,SPRUCE_PLANKS);
+                put(x+i,top,z+j,j==-2 || j==2?canvas:LIGHT_GRAY_WOOL);
+                if(Math.abs(i)==2 || j==-2) pillar(x+i,z+j,top-1,GRAY_WOOL);
+            }
+            put(x-1,1,z-1,CRAFTING_TABLE);
+            put(x+1,1,z-1,LANTERN);
+        }
+        void tower(int x,int z) {
+            for(int a=-2;a<=2;a++) for(int b=-2;b<=2;b++) {
+                if(Math.abs(a)==2 && Math.abs(b)==2) pillar(x+a,z+b,8,STONE_BRICKS);
+                put(x+a,5,z+b,DARK_OAK_PLANKS);
+                if(Math.max(Math.abs(a),Math.abs(b))==2) put(x+a,6,z+b,COBBLESTONE_WALL);
+                put(x+a,9,z+b,DEEPSLATE_TILES);
+            }
+            put(x,6,z,LANTERN);
+            pillar(x,z,4,STONE_BRICKS);
+            put(x,10,z,RED_WOOL);
+        }
+        void armory() {
+            for(int x=-5;x<=5;x++) for(int z=-13;z<=-6;z++) {
+                put(x,0,z,POLISHED_ANDESITE);
+                if((Math.abs(x)==5 || z==-13 || z==-6) && !(z==-6 && Math.abs(x)<=1)) {
+                    pillar(x,z,4,STONE_BRICKS);
+                    if(z==-6 && Math.abs(x)==3) put(x,2,z,IRON_BARS);
+                }
+                put(x,5,z,DEEPSLATE_TILES);
+            }
+            put(-2,1,-12,SMITHING_TABLE);
+            put(2,1,-12,ANVIL);
+            put(0,1,-12,LANTERN);
+            chest(-4,-10,"naval_armory");
+            chest(4,-10,"naval_armory");
+            sentry(0,-8,3);
+        }
+        void build() {
+            int r=fort?16:8;
+            for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
+                if(!clip.isInside(at(x,0,z))) continue;
+                for(int y=-1;y>=-6;y--) {
+                    var p=at(x,y,z);
+                    if(world.getBlockState(p).isSolidRender(world,p)) break;
+                    put(x,y,z,COBBLESTONE);
+                }
+                put(x,0,z,Math.abs(x)<=1 || Math.abs(z)<=1?GRAVEL:COARSE_DIRT);
+                for(int y=1;y<=12;y++) put(x,y,z,AIR);
+            }
+            put(0,1,0,CAMPFIRE);
+            pillar(-3,1,6,SPRUCE_FENCE);
+            put(-2,6,1,canvas);
+            put(-1,6,1,canvas);
+            put(-2,5,1,canvas);
+            for(int side:new int[]{-1,1}) {
+                int x=side*(fort?9:4);
+                tent(x,-3);
+                sentry(x,1,side<0?0:1);
+                put(side*2,1,3,SPRUCE_LOG);
+            }
+            chest(fort?-9:-4,-3,"field_supplies");
+            if(!fort) return;
+            for(int i=-15;i<=15;i++) {
+                int h=4+(i&1);
+                for(int side:new int[]{-1,1}) {
+                    pillar(side*15,i,h,STONE_BRICKS);
+                    if(side<0 || Math.abs(i)>2) pillar(i,side*15,h,STONE_BRICKS);
+                }
+            }
+            for(int side:new int[]{-1,1}) {
+                tower(side*13,13);
+                tower(side*13,-13);
+                tent(side*8,6);
+                chest(side*8,6,"field_supplies");
+                sentry(side*2,12,side<0?2:3);
+                sentry(side*5,3,side<0?1:0);
+                pillar(side*3,15,6,POLISHED_BASALT);
+            }
+            for(int x=-3;x<=3;x++) put(x,7,15,RED_WOOL);
+            armory();
+        }
+    }
+}

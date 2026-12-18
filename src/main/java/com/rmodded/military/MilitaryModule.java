@@ -1,6 +1,8 @@
 package com.rmodded.military;
 
 import com.rmodded.RModded;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -16,6 +18,11 @@ public final class MilitaryModule {
     private static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,RModded.MODID);
     static final DeferredHolder<EntityType<?>,EntityType<Marine>> MARINE=TYPES.register("marine",()->
         EntityType.Builder.of(Marine::new,MobCategory.MONSTER).sized(0.6F,1.95F).clientTrackingRange(8).build("rmodded:marine"));
+    private static final DeferredRegister<StructureType<?>> SITES = DeferredRegister.create(Registries.STRUCTURE_TYPE, RModded.MODID);
+    private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
+    static final DeferredHolder<StructureType<?>, StructureType<Outpost>> TYPE = SITES.register("outpost", () -> () -> Outpost.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("camp", () -> (context,tag) -> new Camp(tag));
+
     private static final ModConfigSpec.Builder CONFIG=new ModConfigSpec.Builder();
     static final ModConfigSpec.DoubleValue WILD=CONFIG.defineInRange("wildernessChancePerMinute",0.08,0,1);
     static final ModConfigSpec.DoubleValue TOWN=CONFIG.defineInRange("townChancePerMinute",0.14,0,1);
@@ -23,12 +30,15 @@ public final class MilitaryModule {
 
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
+        com.rmodded.guns.Arsenal.init(modBus);
+        SITES.register(modBus);
+        PIECES.register(modBus);
         modBus.addListener(MilitaryModule::attributes);
         container.registerConfig(ModConfig.Type.SERVER,CONFIG.build(),"rmodded-military-server.toml");
         NeoForge.EVENT_BUS.addListener(Patrols::tick);
     }
     private static void attributes(EntityAttributeCreationEvent event) {
-        event.put(MARINE.get(),Mob.createMobAttributes().add(Attributes.MAX_HEALTH,20)
+        event.put(MARINE.get(),Mob.createMobAttributes().add(Attributes.MAX_HEALTH,20).add(Attributes.ARMOR,7)
             .add(Attributes.MOVEMENT_SPEED,0.29).add(Attributes.FOLLOW_RANGE,24)
             .add(Attributes.ATTACK_DAMAGE,1).build());
     }

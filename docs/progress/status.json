@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Roaming squads and group passage built. Test payments, towns and patrols on two clients.",
+  "task": "Military and Guns now tracked separately. Verify the new uniforms and weapons on both clients.",
   "groups": {
     "Peppers": [
       [
@@ -131,24 +131,14 @@
     ],
     "Military": [
       [
-        "Flintlock",
-        0,
-        "Build single-shot controls"
-      ],
-      [
-        "Musket",
-        0,
-        "Balance range and reload"
-      ],
-      [
-        "Blunderbuss",
-        0,
-        "Test close-range spread"
-      ],
-      [
         "Marines",
         3,
         "Verify shared passage, street navigation and helmet colors together"
+      ],
+      [
+        "Camps and forts",
+        3,
+        "Check uniforms, guard paths and both armory chests together"
       ],
       [
         "Battleship",
@@ -175,7 +165,49 @@
       [
         "Remaining chapters",
         0,
-        "Patrol and town guides added. Cover quests, friendship and battleships as they ship."
+        "Guns and camps documented. Cover quests, friendship and battleships as they ship."
+      ]
+    ],
+    "Guns": [
+      [
+        "Flintlock",
+        3,
+        "Check one-shot controls"
+      ],
+      [
+        "Musket",
+        3,
+        "Check range and cooldown"
+      ],
+      [
+        "Blunderbuss",
+        3,
+        "Check close-range spread"
+      ],
+      [
+        "Harrier and Sentinel",
+        3,
+        "Compare pistol and rifle handling"
+      ],
+      [
+        "Longwatch",
+        3,
+        "Check sniper sight lines"
+      ],
+      [
+        "Bowie and brass knuckles",
+        3,
+        "Verify melee reach and damage"
+      ],
+      [
+        "Grenades and smoke",
+        3,
+        "Check cover and smoke on both clients"
+      ],
+      [
+        "Fleet Rounds",
+        3,
+        "Craft together and check ammo consumption"
       ]
     ]
   },

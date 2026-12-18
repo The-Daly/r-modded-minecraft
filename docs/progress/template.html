@@ -147,7 +147,7 @@ function drawProgress(p){
   const avg = Math.round(scores.reduce((a,b)=>a+b,0)*10/scores.length)/10;
   $('ovp').textContent = avg+'%';
   $('ovb').style.width = avg+'%';
-  $('upd').textContent = p.updated+' · '+scores.filter(v=>v===100).length+' of 8 modules verified in multiplayer · '+p.task;
+  $('upd').textContent = p.updated+' · '+scores.filter(v=>v===100).length+' of '+scores.length+' modules verified in multiplayer · '+p.task;
   const bar = (name,score)=>`<div class="row${score===100?' done':''}"><b>${esc(name)}</b><span>${Math.round(score)}%</span><div class="bar"><i style="width:${score}%"></i></div></div>`;
   const html = groups.map(([name,rows],i)=>`<article class="feat">${bar(name,scores[i])}
     ${rows.map(([feature,stage,next])=>`<div style="margin-top:18px">${bar(feature,stage*25)}<p>${esc(next)}</p></div>`).join('')}</article>`).join('');

@@ -1,0 +1,23 @@
+{
+  "name": "Uniforms and camps",
+  "category": "rmodded:military",
+  "icon": "minecraft:campfire",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Watch helmet colors and matching chest badges. Caps, broad brims, packs, bedrolls and pouches vary within a squad. They are uniform details, not containers."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Harbor Watch favor muskets, Red Fleet field snipers and blunderbusses, and Gold Caps favor pistols. Each squad also has close fighters. Watch for smoke bombs and grenades. Red and gold weapons may drop in combat."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Look for two striped tents, a flag and fire on gentle terrain. Two sentries guard supplies. Flag colors follow the same rules as helmets. A Gold Cap payment covers its camp for five minutes."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A Red Fleet fort has four towers and a red gate. Seven guards defend three supply caches and two armory chests at the back. Use $(k:use) to collect enchanted gear and valuables. There is no bribe option."
+    }
+  ]
+}

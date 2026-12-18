@@ -1,0 +1,29 @@
+{
+  "criteria": {
+    "iron": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:iron_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "rmodded:blunderbuss",
+      "rmodded:bowie",
+      "rmodded:brass_knuckles",
+      "rmodded:burst_grenade",
+      "rmodded:fleet_round",
+      "rmodded:flintlock",
+      "rmodded:harrier",
+      "rmodded:longwatch",
+      "rmodded:musket",
+      "rmodded:sentinel",
+      "rmodded:smoke_bomb"
+    ]
+  }
+}

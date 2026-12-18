@@ -1,0 +1,15 @@
+{
+  "item.rmodded.harrier": "Harrier Pistol",
+  "item.rmodded.sentinel": "Sentinel Rifle",
+  "item.rmodded.bowie": "Breakwater Bowie",
+  "item.rmodded.brass_knuckles": "Dockside Brass Knuckles",
+  "item.rmodded.flintlock": "Tollkeeper Flintlock",
+  "item.rmodded.musket": "Harbor Musket",
+  "item.rmodded.blunderbuss": "Broadside Blunderbuss",
+  "item.rmodded.longwatch": "Red Fleet Longwatch Sniper",
+  "item.rmodded.burst_grenade": "Burst Grenade",
+  "item.rmodded.smoke_bomb": "Smoke Bomb",
+  "item.rmodded.fleet_round": "Fleet Round",
+  "guns.rmodded.empty": "You need a Fleet Round.",
+  "entity.rmodded.fleet_charge": "Thrown Charge"
+}

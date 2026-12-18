@@ -1,0 +1,104 @@
+package com.rmodded.guns;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.*;
+import com.rmodded.RModded;
+import net.minecraft.gametest.framework.*;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.*;
+
+@GameTestHolder("rmodded")
+@PrefixGameTestTemplate(false)
+public class ArsenalTests {
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void ammunition(GameTestHelper h) {
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        p.setPos(h.absolutePos(BlockPos.ZERO).atY(95).getCenter());
+        var gun=Arsenal.PISTOL.get();
+        var hand=InteractionHand.MAIN_HAND;
+        p.setItemInHand(hand,new ItemStack(gun));
+        h.assertTrue(!gun.use(h.getLevel(),p,hand).getResult().consumesAction(),"Empty gun fired");
+        p.getInventory().add(new ItemStack(Arsenal.ROUND.get(),2));
+        gun.use(h.getLevel(),p,hand);
+        h.assertTrue(p.getInventory().countItem(Arsenal.ROUND.get())==1,"Wrong round cost");
+        h.assertTrue(p.getCooldowns().isOnCooldown(Arsenal.SNIPER.get()),"Swap bypassed cooldown");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void coverAndSmoke(GameTestHelper h) {
+        var level=h.getLevel();
+        var start=h.absolutePos(BlockPos.ZERO).atY(102);
+        var end=start.south(6);
+        var shooter=EntityType.ZOMBIE.create(level);
+        shooter.setPos(start.getBottomCenter());
+        var vendor=EntityType.VILLAGER.create(level);
+        vendor.setPos(end.getBottomCenter());
+        level.addFreshEntity(vendor);
+        var gun=Arsenal.MUSKET.get();
+        var direction=new Vec3(0,0,1);
+        var wall=start.south(3).above();
+        level.setBlock(wall,Blocks.STONE.defaultBlockState(),2);
+        gun.fire(level,shooter,direction,null);
+        h.assertTrue(vendor.getHealth()==vendor.getMaxHealth(),"Shot through wall");
+        level.setBlock(wall,Blocks.AIR.defaultBlockState(),2);
+        gun.fire(level,shooter,direction,h.makeMockPlayer(GameType.SURVIVAL));
+        h.assertTrue(vendor.getHealth()==vendor.getMaxHealth(),"Patrol shot bystander");
+        gun.fire(level,shooter,direction,null);
+        h.assertTrue(vendor.getHealth()<vendor.getMaxHealth(),"Open shot missed");
+        var smoke=Arsenal.CHARGE.get().create(level);
+        smoke.setItem(new ItemStack(Arsenal.SMOKE.get()));
+        smoke.burst(vendor.position());
+        h.assertTrue(vendor.hasEffect(MobEffects.BLINDNESS),"No smoke effect");
+        var frag=Arsenal.CHARGE.get().create(level);
+        level.setBlock(end.below(),Blocks.STONE.defaultBlockState(),2);
+        frag.burst(vendor.position());
+        h.assertTrue(level.getBlockState(end.below()).is(Blocks.STONE),"Terrain damage");
+        vendor.discard();
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void fieldCrafting(GameTestHelper h) {
+        h.assertTrue(h.getLevel().getServer().getAdvancements().get(RModded.id("field_workshop"))!=null,"Missing unlock");
+        craft(h,Arsenal.ROUND.get(),12,"GIC");
+        craft(h,Arsenal.BOWIE.get(),1,"  I"," I ","S  ");
+        craft(h,Arsenal.BRASS.get(),1,"NNN","N N"," C ");
+        craft(h,Arsenal.PISTOL.get(),1," II","SGC");
+        craft(h,Arsenal.MUSKET.get(),1,"III","SGC","S  ");
+        craft(h,Arsenal.SCATTER.get(),1,"  I","III","SGC");
+        craft(h,Arsenal.SIDEARM.get(),1,"III"," CG"," I ");
+        craft(h,Arsenal.RIFLE.get(),1,"III","ICG","S I");
+        craft(h,Arsenal.SNIPER.get(),1," AT","III","SCG");
+        craft(h,Arsenal.FRAG.get(),2," N ","IGI"," C ");
+        craft(h,Arsenal.SMOKE.get(),3," P ","CGC"," P ");
+        h.succeed();
+    }
+
+    private static void craft(GameTestHelper h,net.minecraft.world.item.Item result,int count,String... rows) {
+        var grid=new java.util.ArrayList<ItemStack>();
+        for(var row:rows) for(char c:row.toCharArray()) grid.add(new ItemStack(switch(c) {
+            case 'G' -> Items.GUNPOWDER;
+            case 'I' -> Items.IRON_INGOT;
+            case 'C' -> Items.COAL;
+            case 'N' -> Items.IRON_NUGGET;
+            case 'S' -> Items.STICK;
+            case 'P' -> Items.PAPER;
+            case 'A' -> Items.AMETHYST_SHARD;
+            case 'T' -> Items.GLASS_PANE;
+            default -> Items.AIR;
+        }));
+        var input=CraftingInput.of(3,rows.length,grid);
+        var level=h.getLevel();
+        var recipe=level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,input,level).orElseThrow();
+        var output=recipe.value().assemble(input,level.registryAccess());
+        h.assertTrue(output.is(result) && output.getCount()==count,"Wrong result for "+result);
+    }
+}

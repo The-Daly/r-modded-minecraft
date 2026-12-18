@@ -66,7 +66,19 @@ Each bonus adds one diamond, golden apple or saddle with equal odds. Check that 
 
 In a backed-up test world, use two survival clients on a town street or an open plain. The Overworld checks once per minute per area (14% in a town, 8% outside by default). Change either probability or the toll in `rmodded-military-server.toml`. Peaceful difficulty, disabled mob spawning or disabled patrol spawning prevents new patrols. A squad needs loaded, dry ground and clear space at least 24 blocks from players. Squads leave at their destination or after five minutes.
 
-- Teal Harbor Watch greet you. Red Fleet attack visible players within 24 blocks. Gold Caps give 15 seconds to pay when they see you inside 12 blocks. A missed deadline applies for that patrol, so keep your distance afterward.
+- Teal Harbor Watch greet you. Red Fleet attack visible players within 24 blocks (36 for snipers). Gold Caps give 15 seconds to pay when they see you inside 12 blocks. A missed deadline applies for that patrol, so keep your distance afterward.
 - Stand within 16 blocks of each other. After the demand, use a main-hand stack of at least three Revival Money (default) on one marine. Verify the price comes out once, both players receive confirmation, and the second player can use another marine without paying again.
 - Split up and reconnect before the same squad leaves. Verify safe passage still holds. A new squad makes its own demand. Check that attacking a guard breaks protection for the attacker alone.
 - Verify that uniforms render, squads navigate real town stalls, traders stay safe and there is no extra charge when both clients interact at once.
+
+## Marine uniforms and military camps
+
+Check newly generated plains, dry inland flats, woodland edges and taiga. In a test world use `/locate structure rmodded:outpost` for either size. A candidate rolls a fort one time in eight before terrain checks. Forts need twice the width of flat ground and can be rarer in practice. Use non-Peaceful difficulty with mob spawning enabled when exploring new chunks for guards.
+
+- Compare a patrol from the front, side and back. Its members cycle through four uniforms. Check straps, pouches, rolled bedding, hat brims and matching helmet and badge colors on both clients.
+- Check that guards return to their posts after combat and survive unloading. Teal uses muskets, red has snipers and blunderbusses, and gold fields flintlocks. Red and gold units have a 12% base main-hand drop chance. Uniform accessories are cosmetic.
+- Small sites have two tents, two sentries, a faction flag and one supply chest. Red Fleet forts have a gate, four towers, seven sentries, three supplies and two armory caches. Each armory cache rolls an enchanted armor item, a custom gun, ammunition, throwables and valuables. Test chest access and reloads with both players.
+
+## Guns and field gear
+
+The guns module ships inside the R Modded jar. Pick up iron to unlock all eleven recipes. The Guns and field gear chapter shows each grid. One coal, one iron ingot and one gunpowder make twelve shared Fleet Rounds. Keep them in the main inventory or hotbar. Each Use fires once, with a cooldown shared across guns. Check the Harrier pistol and Sentinel rifle from both players' perspectives. Compare a dropped weapon to its crafted equivalent and check smoke, civilian cover, shared passage and block preservation in a test world.

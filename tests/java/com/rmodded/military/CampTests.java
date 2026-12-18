@@ -1,0 +1,129 @@
+package com.rmodded.military;
+
+import com.rmodded.RModded;
+import java.util.List;
+import net.minecraft.world.level.storage.loot.*;
+import net.minecraft.world.level.storage.loot.parameters.*;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("rmodded")
+@PrefixGameTestTemplate(false)
+public class CampTests {
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void uniforms(GameTestHelper h) {
+        for(var mood:Marine.Mood.values()) for(int kit=0;kit<4;kit++) {
+            var m=MilitaryModule.MARINE.get().create(h.getLevel());
+            m.deploy(java.util.UUID.randomUUID(),mood,null,0,kit);
+            m.guard(BlockPos.ZERO);
+            var copy=MilitaryModule.MARINE.get().create(h.getLevel());
+            copy.load(m.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            var weapon=copy.getMainHandItem();
+            h.assertTrue(copy.kit()==kit && copy.stationed() && copy.isPersistenceRequired(),"Lost uniform or post");
+            h.assertTrue(weapon.is(Marine.loadout(mood,kit)),"Wrong weapon "+mood);
+            for(var slot:net.minecraft.world.entity.EquipmentSlot.values()) {
+                var stack=copy.getItemBySlot(slot);
+                h.assertTrue(stack.isEmpty() || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("rmodded"),"Vanilla gear");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void campPlans(GameTestHelper h) {
+        var level=h.getLevel();
+        var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        boolean previous=rule.get();
+        try {
+            rule.set(true,level.getServer());
+            checkSites(h);
+        } finally {
+            rule.set(previous,level.getServer());
+        }
+        h.succeed();
+    }
+    private static void checkSites(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("outpost"));
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        for(boolean fort:new boolean[]{false,true}) {
+            var chunk=new ChunkPos(origin.x+(fort?5:0),origin.z+5);
+            var center=new BlockPos(chunk.getMiddleBlockX(),75,chunk.getMiddleBlockZ());
+            var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(new Camp(center,fort,fort?7:2))));
+            var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+            h.assertTrue(saved!=null && saved.isValid(),"Missing camp");
+            for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+                var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+                var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
+                saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
+            }
+            int caches=0, armories=0;
+            for(int x=-16;x<=16;x++) for(int z=-16;z<=16;z++) {
+                var p=center.offset(x,1,z);
+                if(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                    caches++;
+                    h.assertTrue(level.isEmptyBlock(p.above()),"Blocked lid");
+                    if(chest.getLootTable().location().equals(RModded.id("chests/naval_armory"))) {
+                        armories++;
+                        chest.unpackLootTable(null);
+                        boolean gun=false,gear=false;
+                        for(int i=0;i<27;i++) gun|=chest.getItem(i).getItem() instanceof com.rmodded.guns.Arsenal.Gun;
+                        h.assertTrue(gun,"Missing custom gun");
+                        for(int i=0;i<27;i++) gear|=chest.getItem(i).isEnchanted();
+                        h.assertTrue(gear,"Armory missing enchantment");
+                    } else h.assertTrue(!chest.isEmpty(),"Empty supplies");
+                }
+            }
+            h.assertTrue(caches==(fort?5:1) && armories==(fort?2:0),"Incorrect loot distribution");
+            h.assertTrue(level.getBlockState(center.above()).is(Blocks.CAMPFIRE),"Missing fire");
+            if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+                var guards=level.getEntitiesOfClass(Marine.class,new net.minecraft.world.phys.AABB(center).inflate(17),Marine::stationed);
+                h.assertTrue(guards.size()==(fort?7:2),"Wrong sentry count "+guards.size());
+                guards.forEach(Marine::discard);
+            }
+        }
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void outpostOverworldSite(GameTestHelper h) {
+        var level=h.getLevel();
+        var registry=level.registryAccess();
+        var outpost=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id("outpost"));
+        var set=registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id("outposts"));
+        var spread=(RandomSpreadStructurePlacement)set.placement();
+        var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
+                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var generator=new NoiseBasedChunkGenerator(biomes,settings);
+        long seed=170126L;
+        var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
+        for(int x=-6;x<=6;x++) for(int z=-6;z<=6;z++) {
+            var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
+            var start=outpost.generate(registry,generator,biomes,random,level.getStructureManager(),
+                    seed,chunk,0,level,outpost.biomes()::contains);
+            if(start.isValid()) {
+                System.out.println("Outpost natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
+                h.succeed();
+                return;
+            }
+        }
+        h.fail("No valid Overworld outpost candidate");
+    }
+}

@@ -1,1 +1,5 @@
-{"name":"Military patrols","description":"Who to greet, who to pay and when to run.","icon":"minecraft:iron_sword"}
+{
+  "name": "Military patrols",
+  "description": "Who to greet, who to pay and when to run.",
+  "icon": "rmodded:flintlock"
+}

@@ -55,7 +55,7 @@ final class Patrols {
     }
 
     static boolean spawn(ServerLevel level,BlockPos crossing,Direction axis,int count) {
-        if(!level.getEntitiesOfClass(Marine.class,new AABB(crossing).inflate(112)).isEmpty()) return false;
+        if(!level.getEntitiesOfClass(Marine.class,new AABB(crossing).inflate(112),m->!m.stationed()).isEmpty()) return false;
         var from=crossing.relative(axis,44);
         var exit=crossing.relative(axis,-38);
         if(!level.hasChunkAt(exit) || !level.getWorldBorder().isWithinBounds(exit)) return false;
@@ -69,10 +69,11 @@ final class Patrols {
         }
         var id=UUID.randomUUID();
         var mood=Marine.choose(level.random.nextInt(100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
+        int kit=level.random.nextInt(4);
         for(var pos:positions) {
             var marine=MilitaryModule.MARINE.get().create(level);
             marine.setPos(pos.getBottomCenter());
-            marine.deploy(id,mood,exit,level.getGameTime()+6000);
+            marine.deploy(id,mood,exit,level.getGameTime()+6000,kit++%4);
             if(!level.addFreshEntity(marine)) return false;
         }
         return true;

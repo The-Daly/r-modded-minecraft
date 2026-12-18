@@ -1,0 +1,56 @@
+{
+  "name": "Weapons and supplies",
+  "category": "rmodded:guns",
+  "icon": "rmodded:longwatch",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Use $(k:attack) for the Breakwater Bowie or faster Dockside Brass Knuckles. Look in field supplies for either melee weapon or a flintlock. The fort armory contains longer guns and enchanted armor."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Hold a firearm and aim with your crosshair. Press $(k:use) to fire. Keep Fleet Rounds in your main inventory or hotbar. Each shot spends one round. All guns share the cooldown. Solid blocks stop shots."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Tollkeeper Flintlock: 22 blocks, 1.4 seconds between shots. Harbor Musket: 42 blocks, 2.5 seconds. Longwatch Sniper: 72 blocks, 4 seconds. Broadside Blunderbuss: seven pellets within 12 blocks, 2.8 seconds."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Harrier Pistol: 26 blocks, 0.6 seconds between shots. Sentinel Rifle: 48 blocks, 1 second. Press Use for each shot. One iron ingot, coal and gunpowder anywhere on the grid yield 12 Fleet Rounds."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Press $(k:use) to throw. Burst Grenades deal area damage. Smoke Bombs blind for four seconds and interrupt marine targeting. Both burst on impact within four blocks, leave blocks intact and spare the thrower. Keep friends clear."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:fleet_round"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:bowie",
+      "recipe2": "rmodded:brass_knuckles"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:flintlock",
+      "recipe2": "rmodded:musket"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:harrier",
+      "recipe2": "rmodded:sentinel"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:blunderbuss",
+      "recipe2": "rmodded:longwatch"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:smoke_bomb",
+      "recipe2": "rmodded:burst_grenade"
+    }
+  ]
+}

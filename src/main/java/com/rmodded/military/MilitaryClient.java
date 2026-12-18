@@ -2,9 +2,8 @@ package com.rmodded.military;
 
 import com.rmodded.RModded;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.*;
-import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -15,15 +14,21 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class MilitaryClient {
     @SubscribeEvent public static void render(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(MilitaryModule.MARINE.get(),Renderer::new);
+        event.registerEntityRenderer(com.rmodded.guns.Arsenal.CHARGE.get(),ThrownItemRenderer::new);
     }
     static final class Renderer extends HumanoidMobRenderer<Marine,HumanoidModel<Marine>> {
         Renderer(EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE)),0.5F);
-            addLayer(new HumanoidArmorLayer<>(this,new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_INNER_ARMOR)),
-                new HumanoidModel<>(ctx.bakeLayer(ModelLayers.ZOMBIE_OUTER_ARMOR)),ctx.getModelManager()));
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.5F);
+            addLayer(new FieldGear(this));
+        }
+        @Override public void render(Marine m,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,
+                net.minecraft.client.renderer.MultiBufferSource buffers,int light) {
+            getModel().rightArmPose=m.getMainHandItem().getItem() instanceof com.rmodded.guns.Arsenal.Gun?
+                HumanoidModel.ArmPose.CROSSBOW_HOLD:HumanoidModel.ArmPose.ITEM;
+            super.render(m,yaw,partial,pose,buffers,light);
         }
         @Override public ResourceLocation getTextureLocation(Marine marine) {
-            return ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
+            return RModded.id("textures/entity/marine_"+marine.kit()+".png");
         }
     }
 }
