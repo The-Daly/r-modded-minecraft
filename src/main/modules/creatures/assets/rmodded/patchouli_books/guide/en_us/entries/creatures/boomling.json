@@ -1,0 +1,12 @@
+{
+  "name": "Boomling",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:gunpowder",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "When you hear the hiss, break line of sight or move more than 2.5 blocks away. You have 1.5 seconds. The blast hurts nearby creatures but leaves blocks intact."
+    }
+  ]
+}

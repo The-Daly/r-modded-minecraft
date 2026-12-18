@@ -1,0 +1,18 @@
+{
+  "name": "Frost Pepper",
+  "icon": "rmodded:frost_pepper",
+  "category": "rmodded:peppers",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Plant on moist farmland and wait for stage four. A ripe plant drops a seed and a pepper. Restores the same hunger and saturation as bread. Eat for Water Breathing for 30 seconds.$(br2)With Revival installed, farmers and wandering traders buy 4 peppers for 1 Money. A seed costs 4 Money before discounts."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:frost_pepper_seeds",
+      "recipe2": "rmodded:frost_pepper_seeds_from_fruit",
+      "text": "For a chance at seeds, try this. Hunt strays."
+    }
+  ]
+}

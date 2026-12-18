@@ -1,0 +1,188 @@
+{
+  "updated": "Dec 17, 2026",
+  "task": "13/13 automated server tests passed. All seven creatures are implemented. Client and two-player checks remain open.",
+  "groups": {
+    "Peppers": [
+      [
+        "Five crops",
+        3,
+        "Check growth and harvest together"
+      ],
+      [
+        "Lucky Pepper",
+        3,
+        "Verify the golden sprite on both clients"
+      ],
+      [
+        "Wild seeds",
+        3,
+        "Check grass and mob drops in survival"
+      ]
+    ],
+    "Volcanoes": [
+      [
+        "Crater and tunnels",
+        3,
+        "Find both entrances in a fresh survival world"
+      ],
+      [
+        "Spiral and lava lake",
+        3,
+        "Climb the ledge together without placing blocks"
+      ],
+      [
+        "Cinderite",
+        3,
+        "Mine and craft together on the server"
+      ]
+    ],
+    "Creatures": [
+      [
+        "Gremlin",
+        3,
+        "Verify food recovery after reconnect"
+      ],
+      [
+        "Boomling",
+        3,
+        "Check fuse timing and animation with two players"
+      ],
+      [
+        "Forest Gnome",
+        3,
+        "Check retaliation and pebble visuals"
+      ],
+      [
+        "Magma Gnome",
+        3,
+        "Check ignition and cover with both players"
+      ],
+      [
+        "Troll",
+        3,
+        "Check combat, healing and animation together"
+      ],
+      [
+        "Ember Wisp",
+        3,
+        "Check flight and shots inside a volcano"
+      ],
+      [
+        "Gargoyle",
+        3,
+        "Watch a daylight and dusk transition"
+      ]
+    ],
+    "Ships": [
+      [
+        "Sloop",
+        1,
+        "Seat three and test handling"
+      ],
+      [
+        "Galleon",
+        1,
+        "Seat five and sync a 27-slot hold"
+      ]
+    ],
+    "Weather": [
+      [
+        "Twister",
+        0,
+        "Add storm spawning and safe landings"
+      ],
+      [
+        "Waterspout",
+        0,
+        "Limit boat lift and sync riders"
+      ]
+    ],
+    "Towns": [
+      [
+        "Pepper sales",
+        3,
+        "Trade Revival Money between players"
+      ],
+      [
+        "Merchant booth",
+        1,
+        "Spawn the merchant and stock a booth"
+      ],
+      [
+        "Town generation",
+        0,
+        "Place streets and buildings"
+      ],
+      [
+        "Traveling peddler",
+        0,
+        "Create routes and stock"
+      ],
+      [
+        "Quests",
+        0,
+        "Save per-player objectives"
+      ],
+      [
+        "Friendship",
+        0,
+        "Unlock helpers through reputation"
+      ]
+    ],
+    "Military": [
+      [
+        "Flintlock",
+        0,
+        "Build single-shot controls"
+      ],
+      [
+        "Musket",
+        0,
+        "Balance range and reload"
+      ],
+      [
+        "Blunderbuss",
+        0,
+        "Test close-range spread"
+      ],
+      [
+        "Marines",
+        0,
+        "Add hostile crews and drops"
+      ],
+      [
+        "Battleship",
+        0,
+        "Generate boardable ships with loot"
+      ]
+    ],
+    "Guide": [
+      [
+        "First login",
+        3,
+        "Check delivery after reconnect"
+      ],
+      [
+        "Pepper and trade pages",
+        3,
+        "Open all recipes on both clients"
+      ],
+      [
+        "Volcano chapter",
+        3,
+        "Open the three Cinderite recipes in Patchouli"
+      ],
+      [
+        "Remaining chapters",
+        0,
+        "Seven bestiary entries added. Cover ships, weather, towns and the navy as they ship."
+      ]
+    ]
+  },
+  "release": [
+    "Resolve dependencies and separate client-only files",
+    "Test terrain and structure spacing on fresh seeds",
+    "Verify both clients, backups and world reloads",
+    "Verify published GitHub revision and two-player playtest results"
+  ]
+}

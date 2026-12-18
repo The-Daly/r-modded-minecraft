@@ -1,0 +1,12 @@
+{
+  "name": "Troll",
+  "category": "rmodded:creatures",
+  "icon": "minecraft:iron_nugget",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Slow and strong. After five seconds without a hit from a living attacker, a wounded troll can heal one heart every two seconds. Fire stops that recovery."
+    }
+  ]
+}

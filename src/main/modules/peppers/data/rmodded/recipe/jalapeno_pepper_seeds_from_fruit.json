@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "rmodded:jalapeno_pepper"
+    }
+  ],
+  "result": {
+    "id": "rmodded:jalapeno_pepper_seeds",
+    "count": 2
+  }
+}

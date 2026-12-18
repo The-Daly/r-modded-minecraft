@@ -1,0 +1,10 @@
+beforeProject { p ->
+    p.pluginManager.withPlugin('net.neoforged.moddev') {
+        p.sourceSets.main.java.srcDir('tests/java')
+        p.sourceSets.main.resources.srcDir('tests/resources')
+        p.neoForge.runs.create('economyTest') {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'rmodded'
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "rmodded:volcano_pepper"
+    }
+  ],
+  "result": {
+    "id": "rmodded:volcano_pepper_seeds",
+    "count": 2
+  }
+}
