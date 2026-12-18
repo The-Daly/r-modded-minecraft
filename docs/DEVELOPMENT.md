@@ -61,3 +61,9 @@ Add configurable custom jukebox songs with original disc artwork, licensed or us
 - Models currently reuse existing custom artwork; unique assets remain outstanding.
 - Iron anvil repair eligibility and expanded recipe-output checks are committed through 504c15bb; validation is pending. Actual anvil interaction and multiplayer behavior remain unverified.
 - Remaining work: unique artwork, launcher gameplay, NPC integration, industrial automation, full-pack and manual playtesting. Do not merge main without approval.
+
+## Planned Minecraft precision-rifle expansion
+
+Sam requested AS50, .308 sniper and .338 Lapua Magnum AWP-style items, all using the existing heavy ammunition tier. Give each original custom assets, distinct handling, scoped views and fictional Minecraft projectile gravity with reticle markings calibrated solely to game physics. No real-world ballistic calibration.
+
+Requested mob-only headshot rule: a valid headshot against a full-health ordinary mob leaves it at half a heart (1 HP); an already injured ordinary mob is defeated. Body shots retain the heavy-ammo baseline. Proposed safeguards pending approval: exclude bosses and players from this special rule, preserve server-side hit validation and friendly faction protections, and test armor interactions. These are design requirements, not implemented features.
