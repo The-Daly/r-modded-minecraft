@@ -89,6 +89,24 @@ public class TownTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void structureBiomeCoverage(GameTestHelper h) {
+        var registry=h.getLevel().registryAccess();
+        var biomes=registry.registryOrThrow(Registries.BIOME);
+        boolean bop=biomes.keySet().stream().anyMatch(id->id.getNamespace().equals("biomesoplenty"));
+        for(String id:List.of("town","outpost","volcano")) {
+            var structure=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(id));
+            h.assertTrue(structure!=null,"Missing structure "+id);
+            var eligible=structure.biomes().stream().flatMap(holder->holder.unwrapKey().stream())
+                .map(key->key.location()).toList();
+            h.assertTrue(eligible.stream().anyMatch(key->key.getNamespace().equals("minecraft")),"Lost vanilla habitat "+id);
+            long modded=eligible.stream().filter(key->key.getNamespace().equals("biomesoplenty")).count();
+            System.out.println("Biome coverage "+id+": "+eligible.size()+" total, "+modded+" Biomes O Plenty");
+            if(bop) h.assertTrue(modded>0,"No Biomes O Plenty habitat for "+id);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void townOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
