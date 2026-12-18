@@ -1,0 +1,6 @@
+{
+  "name": "Controls and survival",
+  "description": "Your current keys, first harvest and first voyage.",
+  "icon": "minecraft:compass",
+  "sortnum": -10
+}

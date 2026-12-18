@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Deck upgrades passed 18 server tests. Visual and two-player checks remain open.",
+  "task": "Weather and deck upgrades built. Guide covers 15 recipes and eight bindings. Two-player checks remain open.",
   "groups": {
     "Peppers": [
       [
@@ -88,13 +88,13 @@
     "Weather": [
       [
         "Twister",
-        0,
-        "Add storm spawning and safe landings"
+        3,
+        "Check roof shelter and Slow Falling on both clients"
       ],
       [
         "Waterspout",
-        0,
-        "Limit boat lift and sync riders"
+        3,
+        "Test lift with two riders and cargo"
       ]
     ],
     "Towns": [
@@ -175,7 +175,7 @@
       [
         "Remaining chapters",
         0,
-        "Bestiary and sailing entries added. Cover weather, towns and the navy as they ship."
+        "Controls, weather, sailing and bestiary added. Cover towns and the navy as they ship."
       ]
     ]
   },

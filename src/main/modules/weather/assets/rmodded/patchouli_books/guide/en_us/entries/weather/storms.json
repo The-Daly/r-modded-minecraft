@@ -1,0 +1,9 @@
+{
+  "name":"Storm safety",
+  "category":"rmodded:weather",
+  "icon":"minecraft:feather",
+  "pages":[
+    {"type":"patchouli:text","text":"Look for dark funnels during thunderstorms and white waterspouts over rainy seas. Give them at least seven blocks of space. A funnel lasts 30 seconds and leaves buildings intact."},
+    {"type":"patchouli:text","text":"A solid roof shelters you. Exposed creatures and players can spiral upward and receive Slow Falling. Stay aboard in rough water. Boats get a gentler lift of about two blocks."}
+  ]
+}

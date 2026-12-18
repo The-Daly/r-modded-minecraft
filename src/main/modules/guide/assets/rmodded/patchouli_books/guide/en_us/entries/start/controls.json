@@ -1,0 +1,31 @@
+{
+  "name": "Your controls",
+  "icon": "minecraft:compass",
+  "category": "rmodded:start",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Use $(k:use) to open this book or interact. Sneak is $(k:sneak). Sneak-use means hold Sneak while pressing Use. Inventory is $(k:inventory). Change keys under Options, Controls, Key Binds."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use a hoe on dirt near water. Use seeds on the farmland. Break a ripe four-stage plant with $(k:attack) and replant its seed. Hold Use to eat, even when full. Ordinary peppers restore five hunger points. Healing follows hunger rules."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use an adult farmer or wandering trader. Choose the offer showing your pepper and Revival Money. Offers start with 12 uses. Farmers need access to their composter to restock. Find rates and seed recipes under Peppers and Money."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use a ship item on open water. Use the hull to board. Forward $(k:forward), back $(k:back), left $(k:left), right $(k:right). Press $(k:sneak) to leave the ship. Deck upgrades are installed from outside."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use a stick while sneaking to cycle fittings. Watch the message above your hotbar. Sneak-use with an empty hand to operate your selection. See Sailing for fuel, ammo, fishing and sleeping."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Mine with $(k:attack). Bring an iron pickaxe or better for Cinderite. Check Into the crater for furnace and blast furnace recipes. See the creature entries for attack warnings. Storms need no special keys. Seek a roof or steer away."
+    }
+  ]
+}

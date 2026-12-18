@@ -6,15 +6,19 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Hold Shift and right-click the hull with a chest. A Sloop takes two chests (54 slots). A Galleon starts with one permanent hold and takes five more (162 slots). Filled slots slow forward travel."
+      "text": "Sneak $(k:sneak) + Use $(k:use) on the hull with the listed item to fit it. This costs one item in survival. Each fitting except chests can be installed once. Gear stays with the ship until removed or wrecked."
     },
     {
       "type": "patchouli:text",
-      "text": "Stand beside the ship. Right-click a chest empty-handed, or Shift-use a stick on the hull to cycle through installed gear. Shift-use an empty hand to operate your selection. Shift-use an axe to recover it. Empty and close chests first."
+      "text": "Sneak and use the hull with a chest. A Sloop takes two chests (54 slots). A Galleon starts with one permanent hold and takes five more (162 slots). Filled slots slow forward travel."
     },
     {
       "type": "patchouli:text",
-      "text": "Shift-use a crafting table or furnace to install it. Select it like a chest. Furnace progress saves with the ship. Empty it and let the fuel burn out before removal. A lantern gives riders night vision after dark."
+      "text": "Stand beside the ship. Use a chest empty-handed, or Sneak-use a stick on the hull to cycle through installed gear. Sneak-use an empty hand to operate your selection. Sneak-use an axe to recover it. Empty and close chests first."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sneak-use a crafting table or furnace to install it. Select it like a chest. Furnace progress saves with the ship. Empty it and let the fuel burn out before removal. A lantern gives riders night vision after dark."
     },
     {
       "type": "patchouli:text",
@@ -22,11 +26,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Fit a dispenser as a forward cannon. Shift-use gunpowder with an iron nugget in inventory. It fires straight ahead up to 32 blocks, hits one non-player creature and reloads in four seconds. Keep pets clear."
+      "text": "Fit a dispenser as a forward cannon. Sneak-use gunpowder with an iron nugget in inventory. It fires straight ahead up to 32 blocks, hits one non-player creature and reloads in four seconds. Keep pets clear."
     },
     {
       "type": "patchouli:text",
-      "text": "Fit a cartography table. Shift-use an empty map to chart nearby buried treasure once per minute in the Overworld. Failed searches keep the map."
+      "text": "Fit a cartography table. Sneak-use an empty map to chart nearby buried treasure once per minute in the Overworld. Failed searches keep the map."
     },
     {
       "type": "patchouli:text",

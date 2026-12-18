@@ -38,3 +38,13 @@ Fit a dispenser as a forward cannon. Shift-use gunpowder with an iron nugget in 
 Fit a cartography table. Shift-use an empty map to chart nearby buried treasure once per minute in the Overworld. Failed searches keep the map.
 
 Fit a bed. At night, all non-spectator players in the Overworld must gather by the ship and use its selected bed within 15 seconds to skip to dawn. This leaves your respawn point alone.
+
+## Storm playtest
+
+In a separate test world, summon `rmodded:twister` on flat ground or `rmodded:waterspout` above open water. Check both clients for a rotating funnel, 30-second lifetime, roof protection and Slow Falling. Compare a vanilla boat with both sailing ships. Swap drivers and verify that passengers stay seated, the boat rises no more than about 2.5 blocks, and cargo survives. Compare nearby blocks before and after.
+
+Natural rolls happen once per minute per non-spectator in the rainy Overworld, sampling a loaded column 36 blocks away. Thunder is required over land. Eligible columns have a 2.5% land or 3.5% water chance by default. Set either chance to zero in rmodded-weather-server.toml to disable that type. Nearby funnels suppress additional spawns. Storms stay in place and expire when unloaded.
+
+## Field guide release check
+
+Run `python tools/check_guide.py` after adding any recipe. Each new mechanic needs a guide entry covering inputs, actions, limits and recovery. Use Patchouli key references for remappable controls. Open Controls and survival on both clients, rebind Use on one client and compare. Inspect the last lines of each page, both seed recipes per crop, furnace and blasting outputs, and all ship fittings.
