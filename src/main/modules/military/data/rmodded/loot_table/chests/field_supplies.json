@@ -94,6 +94,36 @@
           "count": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Return to Sender",
+                  "author": "Pvt. Ellis",
+                  "pages": [
+                    "{\"text\":\"October 9, 2026\\nField supplies\\n\\nOrders say collect every packet marked REMMY. Then a truck came from our own depot with instructions to give them out. Both orders carried the same seal.\"}",
+                    "{\"text\":\"The woman at the orchard asked which order I meant to follow.\\n\\nI told her I'd lost my pencil.\\n\\nShe gave me one. It's still in my pocket.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -52,6 +52,36 @@
           "chance": 0.08
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Gym Key",
+                  "author": "June Bell",
+                  "pages": [
+                    "{\"text\":\"October 7, 2026\\nOrchard Market\\n\\nWe slept in the gym for six nights. On the seventh, a little boy brought me an envelope of pepper seeds. He'd found it in a crate marked R-17 under the bleachers.\"}",
+                    "{\"text\":\"The first harvest paid for new glass in the schoolhouse. The second paid for the roof.\\n\\nThe gym's empty now. I still keep the key on a string around my neck.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

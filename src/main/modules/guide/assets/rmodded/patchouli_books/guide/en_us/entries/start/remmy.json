@@ -1,0 +1,19 @@
+{
+  "name": "The missing shipment",
+  "icon": "minecraft:written_book",
+  "category": "rmodded:start",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "United States, 2026. The military called its pepper program REMMY. By the time the first recall reached the farms, families were already selling their harvests to rebuild."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Look for handwritten accounts in Orchard Market pantries, Verdigris Archive caches and military field supplies. Use $(k:use) while holding a journal to read it. You can share the book with a friend."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compare the dates, names and markings. A receipt proves someone signed a form. It says very little about who opened a crate. Read the accounts in any order, or leave the mystery alone."
+    }
+  ]
+}

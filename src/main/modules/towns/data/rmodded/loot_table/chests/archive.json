@@ -52,6 +52,36 @@
           "chance": 0.55
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Carbon Copy",
+                  "author": "M. Vale",
+                  "pages": [
+                    "{\"text\":\"October 6, 2026\\nVerdigris Archive\\n\\nTwo receipts for crate R-17. Same weight, same signature. One went to the REMMY lab. The other went to a school gym being used as a shelter.\"}",
+                    "{\"text\":\"I put the slips together against the window. The signatures line up exactly. So does a coffee ring.\\n\\nSomebody copied the whole page. I still can't tell which one came first.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
