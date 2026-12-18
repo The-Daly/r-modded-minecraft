@@ -67,6 +67,12 @@ public class CampTests {
         h.assertTrue(!storage.removeRoaming(id,officer) && storage.reserve(id,1)==0,"Removed encounter still active");
         storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
         h.assertTrue(!storage.removeRoaming(id,officer),"Removed encounter restored");
+        h.assertTrue(storage.register(id,officer,12,true),"Permanent registration failed");
+        h.assertTrue(!storage.removeRoaming(id,officer),"Permanent encounter removed");
+        h.assertTrue(storage.officerDefeated(id,officer),"Permanent completion failed");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(!storage.removeRoaming(id,officer),"Permanent retention lost after reload");
+        h.assertTrue(!storage.register(id,officer,12,true) && storage.reserve(id,1)==0,"Permanent completion lost");
         h.succeed();
     }
 
