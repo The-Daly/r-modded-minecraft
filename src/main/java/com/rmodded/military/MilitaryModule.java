@@ -28,6 +28,10 @@ public final class MilitaryModule {
     static final ModConfigSpec.DoubleValue TOWN=CONFIG.defineInRange("townChancePerMinute",0.14,0,1);
     static final ModConfigSpec.IntValue PRICE=CONFIG.defineInRange("bribeMoney",3,1,64);
 
+    // Opt-in until expanded encounter placement and multiplayer validation are complete.
+    static final ModConfigSpec.BooleanValue EXPANDED_PATROLS=CONFIG.define("expandedPatrols",false);
+    static final ModConfigSpec.IntValue COMMAND_PERCENT=CONFIG.defineInRange("commandPatrolPercent",10,0,100);
+
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
         com.rmodded.guns.Arsenal.init(modBus);
