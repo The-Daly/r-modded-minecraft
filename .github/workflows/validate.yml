@@ -1,0 +1,65 @@
+name: Mod validation
+on:
+  push:
+    branches: [main, 'sam/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install asset validation dependency
+        run: python -m pip install Pillow
+      - name: Validate JSON and PNG resources
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          for path in Path('src/main').rglob('*.json'):
+              json.loads(path.read_text(encoding='utf-8'))
+          for path in Path('src/main').rglob('*.png'):
+              with Image.open(path) as image:
+                  image.verify()
+          PY
+          python tools/check_peppers.py
+          python tools/check_guide.py
+      - name: Compile and package production mod
+        run: gradle --no-daemon clean build
+      - name: Stage production JAR before test sources are added
+        run: |
+          mkdir -p ci-artifacts
+          cp build/libs/*.jar ci-artifacts/
+      - name: Run NeoForge server GameTests
+        run: gradle --no-daemon -I tests/check.gradle runEconomyTest
+      - name: Upload validated build
+        uses: actions/upload-artifact@v4
+        with:
+          name: rmodded-${{ github.sha }}
+          path: ci-artifacts/*.jar
+          if-no-files-found: error
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-logs
+          path: |
+            runs/**/logs/**
+            run/logs/**
+            build/reports/**
+          if-no-files-found: ignore
