@@ -19,7 +19,7 @@ public final class Town extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        if(y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        if(y-8<c.heightAccessor().getMinBuildHeight() || y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-16;dx<=16;dx+=8) for(int dz=-16;dz<=16;dz+=8) {
             int h=ground(c,x+dx,z+dz);
             if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>4) return Optional.empty();
