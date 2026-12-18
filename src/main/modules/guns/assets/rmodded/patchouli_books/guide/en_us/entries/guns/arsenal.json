@@ -88,6 +88,10 @@
     {
       "type": "patchouli:crafting",
       "recipe": "rmodded:m60"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Modern weapons are currently single-use-per-click items with shared cooldowns. Keep the matching round in your inventory. Durable modern weapons accept iron ingots as an anvil repair material. Legacy Fleet Round weapons remain separate."
     }
   ]
 }
