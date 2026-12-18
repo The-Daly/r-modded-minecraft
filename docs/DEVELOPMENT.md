@@ -52,3 +52,12 @@ These additions are design notes only, not implemented features. Preserve the ex
 
 ## Collectible music discs (planned)
 Add configurable custom jukebox songs with original disc artwork, licensed or user-owned OGG audio, six rarity tiers, cross-mod chest loot, record merchants using Revival Money, collection tracking and optional display/achievement rewards. Proposed conditional rarity weights: common 45%, uncommon 30%, rare 15%, epic 8%, legendary 1.9%, mythic 0.1%; tune separately from chest drop probability. Start with 30–50 tracks if rights and assets permit. Test client resource synchronization, jukebox playback and loot compatibility. No implementation yet.
+
+## Modern arsenal implementation checkpoint — 2026-12-18
+
+- Initial modern item registration, tiered ammo, durability and shared cooldowns validated at c51d8145: run 50365588884 passed 33/33 required GameTests in each of the companion and worldgen-stack stages.
+- Nine modern weapon recipes, three ammunition recipes, guide coverage and recipe unlocks are present; run 50366025148 at 5735a175 succeeded.
+- Light rounds use an additional paper ingredient to distinguish their recipe from legacy Fleet Rounds. Weapon crafting costs are provisional game balance choices.
+- Models currently reuse existing custom artwork; unique assets remain outstanding.
+- Iron anvil repair eligibility and expanded recipe-output checks are committed through 504c15bb; validation is pending. Actual anvil interaction and multiplayer behavior remain unverified.
+- Remaining work: unique artwork, launcher gameplay, NPC integration, industrial automation, full-pack and manual playtesting. Do not merge main without approval.
