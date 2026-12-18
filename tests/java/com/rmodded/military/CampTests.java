@@ -47,6 +47,20 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void patrolCompositions(GameTestHelper h) {
+        var random=net.minecraft.util.RandomSource.create(824913L);
+        for(var variant:PatrolVariant.values()) {
+            for(int i=0;i<100;i++) {
+                var roles=PatrolComposition.create(variant,random);
+                h.assertTrue(roles.size()>=variant.minimum && roles.size()<=variant.maximum,"Roster outside bounds");
+                h.assertTrue(roles.stream().filter(role->role==MarineRole.OFFICER).count()==(variant.officer?1:0),"Incorrect officer count");
+                h.assertTrue(roles.contains(MarineRole.RIFLEMAN) && roles.contains(MarineRole.SCOUT),"Missing core roles");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void patrolVariants(GameTestHelper h) {
         int standard=0,heavy=0,command=0;
         for(int roll=0;roll<100;roll++) {
