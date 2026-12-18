@@ -16,7 +16,14 @@ enum PatrolVariant {
     }
 
     static PatrolVariant choose(int roll) {
-        if (roll<0 || roll>=100) throw new IllegalArgumentException("Expected roll 0..99");
-        return roll<65?STANDARD:roll<90?HEAVY:COMMAND;
+        return choose(roll,10);
+    }
+
+    static PatrolVariant choose(int roll,int commandPercent) {
+        if (roll<0 || roll>=100 || commandPercent<0 || commandPercent>100)
+            throw new IllegalArgumentException("Invalid patrol selection");
+        int ordinary=100-commandPercent;
+        int standard=(ordinary*65+45)/90;
+        return roll<standard?STANDARD:roll<ordinary?HEAVY:COMMAND;
     }
 }
