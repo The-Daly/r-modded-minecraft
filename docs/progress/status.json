@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Baseline: 32/32 GameTests passed at c7760d7. Next: cross-mod world generation compatibility, then modern weapons recovery and validation. Two-player testing pending.",
+  "task": "Next: cross-mod world generation, modern weapons recovery and validation; see docs/DEVELOPMENT.md for approved ammunition balance, durable weapons and industrial automation. Baseline 32/32 GameTests; two-player testing pending.",
   "groups": {
     "Peppers": [
       [
@@ -242,6 +242,23 @@
         "Assets and NPC integration",
         0,
         "Verify original assets, recipes and military equipment"
+      ]
+    ],
+    "Industrial automation": [
+      [
+        "Gunpowder and ammunition production",
+        0,
+        "Design balanced fictional Minecraft processing and Create automation"
+      ],
+      [
+        "Turtle command center",
+        0,
+        "Remind Sam; verify CC: Tweaked and plan centralized Lua controls"
+      ],
+      [
+        "Custom resource automation",
+        0,
+        "Test Cinderite mining, pepper harvesting and factory monitoring"
       ]
     ]
   },
