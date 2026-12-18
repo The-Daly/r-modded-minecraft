@@ -74,6 +74,12 @@ public class CampTests {
             }
         }
         h.assertTrue(standard==65 && heavy==25 && command==10,"Unexpected patrol distribution");
+        for(int percent=0;percent<=100;percent++) {
+            int officers=0;
+            for(int roll=0;roll<100;roll++)
+                if(PatrolVariant.choose(roll,percent).officer) officers++;
+            h.assertTrue(officers==percent,"Incorrect configured officer probability");
+        }
         h.succeed();
     }
 
