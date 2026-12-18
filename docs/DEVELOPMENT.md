@@ -49,3 +49,6 @@ Provide sustainable Minecraft gunpowder supply through existing mob farms, milit
 At the CC: Tweaked integration milestone, remind Sam about the centralized turtle command center for Sam and Sean. Plan a simple Lua menu to dispatch mining turtles, assign jobs, monitor fuel/inventory/progress, return and unload, recall units, and manage farms. Explore monitoring Create factory inventory and production. Verify turtles can harvest custom peppers and mine Cinderite, respect tool requirements, and recover safely after chunk unloads or restarts. CC: Tweaked is listed in pack planning; actual installation and compatibility remain unverified.
 
 These additions are design notes only, not implemented features. Preserve the existing CI workflow and do not mark them validated until tested.
+
+## Collectible music discs (planned)
+Add configurable custom jukebox songs with original disc artwork, licensed or user-owned OGG audio, six rarity tiers, cross-mod chest loot, record merchants using Revival Money, collection tracking and optional display/achievement rewards. Proposed conditional rarity weights: common 45%, uncommon 30%, rare 15%, epic 8%, legendary 1.9%, mythic 0.1%; tune separately from chest drop probability. Start with 30–50 tracks if rights and assets permit. Test client resource synchronization, jukebox playback and loot compatibility. No implementation yet.
