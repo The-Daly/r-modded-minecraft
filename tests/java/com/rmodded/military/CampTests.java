@@ -45,6 +45,28 @@ public class CampTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void factionPersistence(GameTestHelper h) {
+        var marine=MilitaryModule.MARINE.get().create(h.getLevel());
+        marine.deploy(java.util.UUID.randomUUID(),Marine.Mood.HOSTILE,null,0,1);
+        var saved=marine.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        h.assertTrue(saved.getString("Faction").equals("rmodded:american"),"Missing default faction");
+        var copy=MilitaryModule.MARINE.get().create(h.getLevel());
+        saved.putString("Faction","rmodded:future_faction");
+        copy.load(saved);
+        h.assertTrue(copy.faction().toString().equals("rmodded:future_faction"),"Lost faction identity");
+        h.assertTrue(copy.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("Mood").equals("HOSTILE"),"Faction changed disposition");
+        saved.remove("Faction");
+        copy.load(saved);
+        h.assertTrue(copy.faction().equals(Marine.AMERICAN),"Legacy save lost default faction");
+        saved.putString("Faction","invalid faction!");
+        saved.putString("Mood","UNKNOWN");
+        copy.load(saved);
+        h.assertTrue(copy.faction().equals(Marine.AMERICAN),"Invalid faction fallback failed");
+        h.assertTrue(copy.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("Mood").equals("FRIENDLY"),"Invalid mood fallback failed");
+        h.succeed();
+    }
+
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
     public static void campPlans(GameTestHelper h) {
         var level=h.getLevel();
