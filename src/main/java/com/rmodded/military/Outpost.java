@@ -19,7 +19,7 @@ public final class Outpost extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        if(y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        if(y-8<c.heightAccessor().getMinBuildHeight() || y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         boolean fort=c.random().nextInt(8)==0;
         int r=fort?16:8;
         for(int dx=-r;dx<=r;dx+=8) for(int dz=-r;dz<=r;dz+=8) {
