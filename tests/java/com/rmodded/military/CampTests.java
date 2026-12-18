@@ -115,6 +115,21 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void waveCooldown(GameTestHelper h) {
+        var budget=new EncounterBudget(12);
+        h.assertTrue(budget.reserveWave(4,0,100,200)==0,"Full population allowed wave");
+        h.assertTrue(budget.reserveWave(4,2,100,200)==2,"Population bound ignored");
+        h.assertTrue(budget.reserveWave(4,4,299,200)==0,"Cooldown bypassed");
+        budget=EncounterBudget.load(budget.save());
+        h.assertTrue(budget.reserveWave(4,4,299,200)==0,"Cooldown lost after serialization");
+        h.assertTrue(budget.reserveWave(4,4,300,200)==4,"Wave blocked at deadline");
+        h.assertTrue(budget.remaining()==6,"Incorrect remaining budget");
+        budget.complete();
+        h.assertTrue(budget.reserveWave(4,4,500,200)==0,"Completed encounter allowed wave");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void encounterBudget(GameTestHelper h) {
         var budget=new EncounterBudget(20);
         h.assertTrue(budget.reserve(6)==6 && budget.remaining()==14,"Incorrect reservation");
