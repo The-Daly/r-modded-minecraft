@@ -45,6 +45,13 @@ jobs:
         run: |
           mkdir -p ci-artifacts
           cp build/libs/*.jar ci-artifacts/
+      - name: Install pinned companion mods for GameTests
+        run: |
+          mkdir -p run/mods
+          curl --fail --location --retry 3 -o run/mods/morecreeps-1.0.1.jar https://edge.forgecdn.net/files/7326/453/morecreeps-1.0.1.jar
+          curl --fail --location --retry 3 -o run/mods/Patchouli-1.21.1-93-NEOFORGE.jar https://cdn.modrinth.com/data/nU0bVIaL/versions/BIogJv2D/Patchouli-1.21.1-93-NEOFORGE.jar
+          echo '0db2f8c4fed3c6045dea42192c7c48b2de230147f4f13a3a34b8bd5a28a8bb938efb379252885f5560206488897843440de2812cbf7b112bfaa2028fb68c9bd5  run/mods/morecreeps-1.0.1.jar' | sha512sum -c -
+          echo '0b5c172db9a6eeecb5ca44b359a83548c3a60be7ff313959acdfc1e5b8039736c18e57e947d435b52d06da31159d2d02ea36e5742668dbc826308a4c99e4039f  run/mods/Patchouli-1.21.1-93-NEOFORGE.jar' | sha512sum -c -
       - name: Run NeoForge server GameTests
         run: gradle --no-daemon -I tests/check.gradle runEconomyTest
       - name: Upload validated build
