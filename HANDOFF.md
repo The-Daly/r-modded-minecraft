@@ -1,5 +1,7 @@
 > Current verified baseline: commit `c7760d7efe5d896c7c597f5a11dcf9d063cc326d`, GitHub Actions run [50326677449](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50326677449): all 32 required GameTests passed and production JAR uploaded. Nine feature categories are tracked. Real two-player and full-modpack verification remain open. See [expedition checklist](docs/EXPEDITION.md) and [development standards](docs/DEVELOPMENT.md).
 
+**Canonical universe:** [Project REMMY](docs/PROJECT_REMMY.md). All future content follows the fictional 2026 setting and progressive integration roadmap; preserve gameplay and existing validation.
+
 # R Modded Extras: handoff notes (paused)
 
 The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player server that runs on the owner's PC.
