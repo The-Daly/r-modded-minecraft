@@ -47,6 +47,28 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void encounterExpiration(GameTestHelper h) {
+        var storage=new EncounterStorage();
+        var roaming=java.util.UUID.randomUUID();
+        var permanent=java.util.UUID.randomUUID();
+        var legacy=java.util.UUID.randomUUID();
+        var officer=java.util.UUID.randomUUID();
+        var registries=h.getLevel().registryAccess();
+        h.assertTrue(storage.register(roaming,officer,12,false,6000),"Roaming registration failed");
+        h.assertTrue(storage.register(permanent,officer,12,true,6000),"Permanent registration failed");
+        h.assertTrue(storage.register(legacy,officer,12),"Legacy registration failed");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(storage.pruneExpired(5999)==0,"Premature expiration");
+        h.assertTrue(storage.pruneExpired(6000)==1,"Deadline expiration failed");
+        h.assertTrue(storage.reserve(roaming,1)==0,"Expired encounter still active");
+        h.assertTrue(storage.pruneExpired(12000)==0,"Protected records removed");
+        h.assertTrue(storage.reserve(permanent,1)==1 && storage.reserve(legacy,1)==1,"Protected budget lost");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(storage.reserve(roaming,1)==0,"Expired record restored");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void encounterStorage(GameTestHelper h) {
         var storage=new EncounterStorage();
         var id=java.util.UUID.randomUUID();
