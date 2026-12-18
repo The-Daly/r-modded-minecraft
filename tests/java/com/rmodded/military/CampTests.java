@@ -47,6 +47,21 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void classDeployment(GameTestHelper h) {
+        for(var role:MarineRole.values()) {
+            var marine=MilitaryModule.MARINE.get().create(h.getLevel());
+            marine.deployClass(java.util.UUID.randomUUID(),Marine.AMERICAN,Marine.Mood.HOSTILE,null,0,role,3);
+            h.assertTrue(marine.role()==role,"Wrong deployed role");
+            h.assertTrue(marine.getMainHandItem().is(FactionEquipment.primary(Marine.AMERICAN,role,Marine.Mood.HOSTILE,3)),"Wrong deployed equipment");
+            var copy=MilitaryModule.MARINE.get().create(h.getLevel());
+            copy.load(marine.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            h.assertTrue(copy.role()==role && copy.faction().equals(Marine.AMERICAN),"Lost deployed identity");
+            h.assertTrue(copy.getMainHandItem().is(marine.getMainHandItem().getItem()),"Lost deployed equipment");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void factionEquipment(GameTestHelper h) {
         var unknown=net.minecraft.resources.ResourceLocation.parse("rmodded:future_faction");
         for(var role:MarineRole.values()) for(var mood:Marine.Mood.values()) {
