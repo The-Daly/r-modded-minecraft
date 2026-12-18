@@ -115,6 +115,25 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void waveAuthorization(GameTestHelper h) {
+        var storage=new EncounterStorage();
+        var id=java.util.UUID.randomUUID();
+        var officer=java.util.UUID.randomUUID();
+        var other=java.util.UUID.randomUUID();
+        var registries=h.getLevel().registryAccess();
+        h.assertTrue(storage.register(id,officer,8,false,6000),"Registration failed");
+        h.assertTrue(storage.reserveWave(id,other,4,4,100,200)==0,"Wrong officer authorized");
+        h.assertTrue(storage.reserveWave(other,officer,4,4,100,200)==0,"Unknown encounter authorized");
+        h.assertTrue(storage.reserveWave(id,officer,4,4,100,200)==4,"Valid wave rejected");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(storage.reserveWave(id,officer,4,4,299,200)==0,"Saved cooldown bypassed");
+        h.assertTrue(storage.reserveWave(id,officer,4,4,6000,200)==0,"Expired encounter authorized");
+        h.assertTrue(storage.officerDefeated(id,officer),"Completion failed");
+        h.assertTrue(storage.reserveWave(id,officer,4,4,300,200)==0,"Completed encounter authorized");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void waveCooldown(GameTestHelper h) {
         var budget=new EncounterBudget(12);
         h.assertTrue(budget.reserveWave(4,0,100,200)==0,"Full population allowed wave");
