@@ -1,0 +1,16 @@
+{
+  "name": "Sloop",
+  "category": "rmodded:sailing",
+  "icon": "rmodded:sloop",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Use this ship item on open water. Board with Use and steer with the normal boat controls. There is room for three. Keep your Sloop item for the Galleon recipe."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:sloop"
+    }
+  ]
+}

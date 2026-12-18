@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "rmodded:sloop"
+    },
+    "title": {
+      "text": "A Bigger Horizon"
+    },
+    "description": {
+      "text": "Get a Sloop to unlock the Galleon recipe. Look for Cinderite inside a volcano."
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "rmodded:sloop"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rmodded:first_sail",
+  "rewards": {
+    "recipes": [
+      "rmodded:galleon"
+    ]
+  }
+}

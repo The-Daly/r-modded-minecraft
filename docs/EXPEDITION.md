@@ -16,3 +16,9 @@ Check both entrances on the east and west sides. Follow the blackstone steps up 
 ## Before the first merge
 
 Both players should visit the same newly generated volcano, climb to the rim, trade items and rejoin after a server restart. Verify textures, recipe pages, smoke, creature spawning and animation on both clients. Record each successful feature in docs/progress/status.json. Each row contains the feature name, stage from zero to four, and next check. Run `python tools/progress.py` to regenerate the dashboard. Local live mode uses `python tools/live.py` and http://127.0.0.1:8765/. The standalone HTML checks GitHub main once per minute once this file is published.
+
+## Sailing playtest
+
+Gather wool to unlock the Sloop. Obtain a Sloop to learn the Galleon recipe, which also needs a chest, two Cinderite ingots, wool, planks and a stick. Place each vessel in open water. Sneak and use the Galleon to open its cargo hold.
+
+Check the helm from both clients. Trade driver and passenger roles, cross chunk boundaries and reconnect. Verify that the sails face forward, the deck stays dry, riders have a clear view and the last cargo slot retains its contents. Compare speed with a vanilla boat on the same straight course. Record these results before treating either ship as multiplayer verified.

@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "rmodded:galleon"
+    },
+    "title": {
+      "text": "Room for the Crew"
+    },
+    "description": {
+      "text": "Obtain a Galleon. Sneak and use it to access the cargo hold."
+    },
+    "frame": "goal",
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "rmodded:galleon"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "rmodded:shipwright"
+}

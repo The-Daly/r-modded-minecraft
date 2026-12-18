@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 17, 2026",
-  "task": "13/13 automated server tests passed. All seven creatures are implemented. Client and two-player checks remain open.",
+  "updated": "Dec 18, 2026",
+  "task": "Sailing build passed 15 server tests. Visual and two-player checks remain open.",
   "groups": {
     "Peppers": [
       [
@@ -76,13 +76,13 @@
     "Ships": [
       [
         "Sloop",
-        1,
-        "Seat three and test handling"
+        3,
+        "Check steering, sail visibility and riders together"
       ],
       [
         "Galleon",
-        1,
-        "Seat five and sync a 27-slot hold"
+        3,
+        "Test the 27-slot hold across reconnects with two players"
       ]
     ],
     "Weather": [
@@ -175,7 +175,7 @@
       [
         "Remaining chapters",
         0,
-        "Seven bestiary entries added. Cover ships, weather, towns and the navy as they ship."
+        "Bestiary and sailing entries added. Cover weather, towns and the navy as they ship."
       ]
     ]
   },

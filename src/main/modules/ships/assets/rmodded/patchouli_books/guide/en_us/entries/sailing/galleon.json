@@ -1,0 +1,16 @@
+{
+  "name": "Galleon",
+  "category": "rmodded:sailing",
+  "icon": "rmodded:galleon",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Use a Sloop, a chest and two Cinderite ingots with planks, wool and a stick. Seat five or sneak and use the hull to open 27 cargo slots. Unload cargo before breaking the hull."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:galleon"
+    }
+  ]
+}
