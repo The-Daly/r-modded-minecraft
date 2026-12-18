@@ -32,6 +32,13 @@ public final class MilitaryModule {
     static final ModConfigSpec.BooleanValue EXPANDED_PATROLS=CONFIG.define("expandedPatrols",false);
     static final ModConfigSpec.IntValue COMMAND_PERCENT=CONFIG.defineInRange("commandPatrolPercent",10,0,100);
 
+    // Reserved for the reinforcement scheduler; live spawning remains disconnected.
+    static final ModConfigSpec.BooleanValue REINFORCEMENTS=CONFIG.define("reinforcementsEnabled",false);
+    static final ModConfigSpec.IntValue COMMAND_BUDGET=CONFIG.defineInRange("commandReinforcementBudget",8,0,40);
+    static final ModConfigSpec.IntValue WAVE_SIZE=CONFIG.defineInRange("reinforcementWaveSize",4,1,8);
+    static final ModConfigSpec.IntValue WAVE_COOLDOWN=CONFIG.defineInRange("reinforcementCooldownTicks",600,200,6000);
+    static final ModConfigSpec.IntValue LOCAL_CAP=CONFIG.defineInRange("reinforcementLocalPopulationCap",24,8,64);
+
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
         com.rmodded.guns.Arsenal.init(modBus);
