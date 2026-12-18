@@ -64,6 +64,30 @@
     {
       "type": "patchouli:crafting",
       "recipe": "rmodded:heavy_round"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:glock",
+      "recipe2": "rmodded:desert_eagle"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:ump45",
+      "recipe2": "rmodded:ak74u"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:ak47",
+      "recipe2": "rmodded:m16"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:m14",
+      "recipe2": "rmodded:m249"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:m60"
     }
   ]
 }
