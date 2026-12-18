@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Project REMMY canon established. Validated command encounter registration at bc288cd0; officer death integration pending CI. Next: expire roaming encounter records safely without reopening completed fixed encounters.",
+  "task": "Continue automatic roaming encounter expiration after retention tests; preserve permanent records. Project REMMY canon remains governing design.",
   "groups": {
     "Peppers": [
       [
@@ -158,7 +158,7 @@
       [
         "Officer reinforcements",
         1,
-        "Encounter budget, identity, SavedData and hostile command registration validated through run 50391538389. Officer death integration committed at 0d745625; cleanup and waves pending."
+        "Officer death integration build 50395012484 passed; transient cleanup, permanent retention and serialization tests committed through d769e267; latest CI pending. Automatic expiration and waves remain disabled."
       ],
       [
         "Headquarters",
