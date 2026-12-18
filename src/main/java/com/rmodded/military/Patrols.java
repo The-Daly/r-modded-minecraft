@@ -37,10 +37,13 @@ final class Patrols {
                 if(level.getBlockState(road.relative(axis,14).relative(axis.getClockWise(),2)).is(
                         net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) axis=axis.getClockWise();
             }
+            List<MarineRole> roster=MilitaryModule.EXPANDED_PATROLS.get()
+                ? PatrolComposition.create(PatrolVariant.choose(rng.nextInt(100),MilitaryModule.COMMAND_PERCENT.get()),rng)
+                : null;
             for(int attempt=0;attempt<4;attempt++) {
                 int offset=urban?2:8+rng.nextInt(7);
                 var crossing=center.relative(axis.getClockWise(),offset);
-                if(spawn(level,crossing,axis,2+rng.nextInt(3))) break;
+                if(roster==null ? spawn(level,crossing,axis,2+rng.nextInt(3)) : spawn(level,crossing,axis,roster.size(),roster)) break;
                 axis=axis.getOpposite();
             }
         }
@@ -55,13 +58,17 @@ final class Patrols {
     }
 
     static boolean spawn(ServerLevel level,BlockPos crossing,Direction axis,int count) {
+        return spawn(level,crossing,axis,count,null);
+    }
+
+    private static boolean spawn(ServerLevel level,BlockPos crossing,Direction axis,int count,List<MarineRole> roster) {
         if(!level.getEntitiesOfClass(Marine.class,new AABB(crossing).inflate(112),m->!m.stationed()).isEmpty()) return false;
         var from=crossing.relative(axis,44);
         var exit=crossing.relative(axis,-38);
         if(!level.hasChunkAt(exit) || !level.getWorldBorder().isWithinBounds(exit)) return false;
         var positions=new ArrayList<BlockPos>();
         for(int i=0;i<count;i++) {
-            var pos=surface(level,from.relative(axis,2*i));
+            var pos=surface(level,from.relative(axis,2*(roster==null?i:i/3)).relative(axis.getClockWise(),roster==null?0:2*(i%3-1)));
             if(pos==null || Math.abs(pos.getY()-crossing.getY())>10 ||
                 (i>0 && Math.abs(pos.getY()-positions.getLast().getY())>1) ||
                 level.players().stream().anyMatch(p->p.distanceToSqr(pos.getCenter())<24*24)) return false;
@@ -78,7 +85,8 @@ final class Patrols {
                 return false;
             }
             marine.setPos(pos.getBottomCenter());
-            marine.deploy(id,mood,exit,level.getGameTime()+6000,kit++%4);
+            if(roster==null) marine.deploy(id,mood,exit,level.getGameTime()+6000,kit++%4);
+            else marine.deployClass(id,Marine.AMERICAN,mood,exit,level.getGameTime()+6000,roster.get(spawned.size()),kit++%4);
             if(!level.addFreshEntity(marine)) {
                 marine.discard();
                 spawned.forEach(Marine::discard);
