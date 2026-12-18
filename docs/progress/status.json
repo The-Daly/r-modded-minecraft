@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Worldgen candidate tests passed at c047828a; next audit structure spacing and faction persistence. American art direction and sniper requirements documented.",
+  "task": "Faction and role foundations committed; army population definitions added. Next: encounter composition and validation; optional officers, HQ and twelve bosses documented.",
   "groups": {
     "Peppers": [
       [
@@ -147,8 +147,28 @@
       ],
       [
         "Extensible factions",
+        1,
+        "Faction and role persistence, seven role profiles, opt-in deployment and tests committed; validation pending"
+      ],
+      [
+        "Army compositions",
+        1,
+        "Five population ranges defined; optional officers and natural spawning pending"
+      ],
+      [
+        "Officer reinforcements",
         0,
-        "American visual faction first; separate identity from disposition and preserve saves"
+        "Bounded waves, persistent encounter state and officer defeat"
+      ],
+      [
+        "Headquarters",
+        0,
+        "Rare landmark compound, vault and endgame encounter"
+      ],
+      [
+        "Original uniforms",
+        0,
+        "American woodland gear and rank insignia"
       ]
     ],
     "Guide": [
@@ -224,7 +244,7 @@
       [
         "Structures and habitats",
         1,
-        "Three-seed structure candidate tests passed; natural modded creature distribution and overlap still pending"
+        "Three-seed structure candidate tests passed; natural modded creature distribution and overlap still pending; volcano/outpost exclusion added, validation pending"
       ],
       [
         "Full worldgen integration",
@@ -245,8 +265,8 @@
       ],
       [
         "Assets and NPC integration",
-        0,
-        "Verify original assets, recipes and military equipment"
+        1,
+        "Provisional faction equipment profile and deployment tests added; natural spawning and original assets pending"
       ],
       [
         "Scoped sniper gameplay",
