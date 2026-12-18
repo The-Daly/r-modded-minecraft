@@ -55,10 +55,15 @@ final class Patrols {
         if(level.dimension()!=Level.OVERWORLD || level.getDifficulty()==Difficulty.PEACEFUL ||
            !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
            !level.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) return;
-        var storage=EncounterStorage.get(level);
+        deployWave(level,officer,squad,exit,expires,EncounterStorage.get(level),
+            MilitaryModule.LOCAL_CAP.get(),MilitaryModule.WAVE_SIZE.get(),MilitaryModule.WAVE_COOLDOWN.get());
+    }
+
+    static void deployWave(ServerLevel level,Marine officer,UUID squad,BlockPos exit,long expires,
+                           EncounterStorage storage,int cap,int requested,int cooldown) {
         long now=level.getGameTime();
-        int cap=MilitaryModule.LOCAL_CAP.get();
-        int wanted=storage.roamingWave(squad,officer.getUUID(),MilitaryModule.WAVE_SIZE.get(),cap,now);
+        if(!officer.isAlive() || expires<=now || cooldown<=0) return;
+        int wanted=storage.roamingWave(squad,officer.getUUID(),requested,cap,now);
         if(wanted==0) return;
         int nearby=level.getEntitiesOfClass(Marine.class,officer.getBoundingBox().inflate(64),Marine::isAlive).size();
         int limit=Math.min(wanted,cap-nearby);
@@ -80,15 +85,18 @@ final class Patrols {
                 if(!level.noCollision(unit) || !level.getEntities(unit,unit.getBoundingBox()).isEmpty()) continue;
                 unit.deployClass(squad,officer.faction(),Marine.Mood.HOSTILE,exit,expires,
                     added.size()==2?MarineRole.MARKSMAN:MarineRole.RIFLEMAN,level.random.nextInt(4));
-                if(level.addFreshEntity(unit)) added.add(unit);
+                if(level.addFreshEntity(unit) && unit.isAlive()) added.add(unit);
                 else unit.discard();
             }
         }
         // Join events can invalidate the commander. Recheck before charging successful arrivals.
+        added.removeIf(unit->!unit.isAlive());
         int count=added.size();
         if(count==0) return;
-        if(!officer.isAlive() || storage.roamingWave(squad,officer.getUUID(),count,count,now)!=count ||
-            storage.reserveWave(squad,officer.getUUID(),count,count,now,MilitaryModule.WAVE_COOLDOWN.get())!=count)
+        if(!officer.isAlive() ||
+            level.getEntitiesOfClass(Marine.class,officer.getBoundingBox().inflate(64),Marine::isAlive).size()>cap ||
+            storage.roamingWave(squad,officer.getUUID(),count,count,now)!=count ||
+            storage.reserveWave(squad,officer.getUUID(),count,count,now,cooldown)!=count)
             added.forEach(Marine::discard);
     }
 

@@ -70,7 +70,7 @@ final class EncounterStorage extends SavedData {
 
     int reserveWave(UUID id,UUID officer,int requested,int availableSlots,long now,int cooldownTicks) {
         var record=records.get(id);
-        if(record==null || !record.officer().equals(officer) || record.expired(now)) return 0;
+        if(record==null || record.permanent() || !record.officer().equals(officer) || record.expired(now)) return 0;
         int granted=record.budget().reserveWave(requested,availableSlots,now,cooldownTicks);
         if(granted>0) setDirty();
         return granted;

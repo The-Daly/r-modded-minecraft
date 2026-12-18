@@ -120,11 +120,52 @@ public class PatrolTests {
         var hq=UUID.randomUUID();
         store.register(squad,officer,8,false,200);
         store.register(hq,officer,8,true,200);
+        h.assertTrue(store.reserveWave(hq,officer,4,4,100,20)==0,"Roaming reservation spent HQ budget");
         h.assertTrue(store.roamingWave(hq,officer,4,4,100)==0,"HQ spent roaming budget");
         h.assertTrue(store.roamingWave(squad,UUID.randomUUID(),4,4,100)==0,"Wrong officer");
         h.assertTrue(store.roamingWave(squad,officer,4,0,100)==0,"Full population");
         h.assertTrue(store.roamingWave(squad,officer,4,4,200)==0,"Expired patrol");
         h.assertTrue(store.pruneExpired(200)==1 && store.reserve(hq,8)==8,"HQ budget lost");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void liveReinforcementWave(GameTestHelper h) {
+        var level=h.getLevel();
+        var origin=h.absolutePos(BlockPos.ZERO).atY(level.getMaxBuildHeight()-12);
+        var exit=origin.west(38);
+        var box=new net.minecraft.world.phys.AABB(origin).inflate(64);
+        var squad=UUID.randomUUID();
+        var officer=MilitaryModule.MARINE.get().create(level);
+        long now=level.getGameTime(), until=now+6000;
+        officer.setPos(origin.getBottomCenter());
+        officer.deployClass(squad,Marine.AMERICAN,Marine.Mood.HOSTILE,exit,until,MarineRole.OFFICER,0);
+        var store=new EncounterStorage();
+        store.register(squad,officer.getUUID(),5,false,until);
+        var floor=List.of(origin.east(26).below(),origin.east(28).below());
+        var previous=floor.stream().map(level::getBlockState).toList();
+        var before=new HashSet<>(level.getEntitiesOfClass(Marine.class,box));
+        try {
+            h.assertTrue(level.addFreshEntity(officer),"Officer spawn failed");
+            int cap=before.size()+2;
+            Patrols.deployWave(level,officer,squad,exit,until,store,cap,4,600);
+            h.assertTrue(store.roamingWave(squad,officer.getUUID(),5,5,now)==5,"Empty sky spent a wave");
+            for(var pos:floor)
+                level.setBlock(pos,net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),2);
+            Patrols.deployWave(level,officer,squad,exit,until,store,cap,4,600);
+            var arrivals=level.getEntitiesOfClass(Marine.class,box,m->m!=officer && !before.contains(m));
+            h.assertTrue(arrivals.size()==1,"Expected one free slot, got "+arrivals.size());
+            var arrival=arrivals.getFirst();
+            h.assertTrue(arrival.role()==MarineRole.RIFLEMAN && floor.contains(arrival.blockPosition().below()),
+                "Wrong role or unsupported arrival");
+            store=EncounterStorage.load(store.save(new CompoundTag(),level.registryAccess()),level.registryAccess());
+            Patrols.deployWave(level,officer,squad,exit,until,store,cap+1,4,600);
+            h.assertTrue(level.getEntitiesOfClass(Marine.class,box).size()==cap,"Reload duplicated wave");
+            h.assertTrue(store.roamingWave(squad,officer.getUUID(),5,5,now+600)==4,"Charged for missing units");
+        } finally {
+            for(var m:level.getEntitiesOfClass(Marine.class,box)) if(!before.contains(m)) m.discard();
+            for(int i=0;i<floor.size();i++) level.setBlock(floor.get(i),previous.get(i),2);
+        }
         h.succeed();
     }
 }
