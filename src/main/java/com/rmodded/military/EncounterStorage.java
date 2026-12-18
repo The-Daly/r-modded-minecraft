@@ -25,8 +25,12 @@ final class EncounterStorage extends SavedData {
     }
 
     boolean register(UUID id,UUID officer,int budget,boolean permanent) {
+        return register(id,officer,budget,permanent,0);
+    }
+
+    boolean register(UUID id,UUID officer,int budget,boolean permanent,long expiresAt) {
         if(records.containsKey(id)) return false;
-        records.put(id,new EncounterRecord(id,officer,new EncounterBudget(budget),permanent));
+        records.put(id,new EncounterRecord(id,officer,new EncounterBudget(budget),permanent,expiresAt));
         setDirty();
         return true;
     }
@@ -38,6 +42,14 @@ final class EncounterStorage extends SavedData {
         records.remove(id);
         setDirty();
         return true;
+    }
+
+    int pruneExpired(long now) {
+        int before=records.size();
+        records.values().removeIf(record->record.expired(now));
+        int removed=before-records.size();
+        if(removed>0) setDirty();
+        return removed;
     }
 
     int reserve(UUID id,int requested) {
