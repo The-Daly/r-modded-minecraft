@@ -23,7 +23,10 @@
       "rmodded:longwatch",
       "rmodded:musket",
       "rmodded:sentinel",
-      "rmodded:smoke_bomb"
+      "rmodded:smoke_bomb",
+      "rmodded:light_round",
+      "rmodded:medium_round",
+      "rmodded:heavy_round"
     ]
   }
 }
