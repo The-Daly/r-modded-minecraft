@@ -48,3 +48,16 @@ Natural rolls happen once per minute per non-spectator in the rainy Overworld, s
 ## Field guide release check
 
 Run `python tools/check_guide.py` after adding any recipe. Each new mechanic needs a guide entry covering inputs, actions, limits and recovery. Use Patchouli key references for remappable controls. Open Controls and survival on both clients, rebind Use on one client and compare. Inspect the last lines of each page, both seed recipes per crop, furnace and blasting outputs, and all ship fittings.
+
+## Towns and salvage
+
+Use a fresh area of the Overworld. Look for gentle ground in plains, sunflower plains, snowy plains, savanna, meadow, forest, birch forest or taiga. In a test world use `/locate structure rmodded:town`. Generation samples a candidate per 28-chunk region, excludes nearby vanilla village starts and rejects steep or submerged sites. The percentages below apply after site selection. Existing chunks keep their terrain.
+
+| Town | Share | Landmark | Supply chests | Bonus per chest |
+|---|---:|---|---:|---:|
+| Orchard Market | 45% | Striped canopy, wheat or carrots | 1 | 8% |
+| Timber Camp | 35% | Fire circle and spruce yard | 1 | 12% |
+| Cinder Foundry | 15% | Paired smokestacks and anvil | 2 | 35% |
+| Verdigris Archive | 5% | Copper pavilion and enchanting table | 2 | 55% |
+
+Each bonus adds one diamond, golden apple or saddle with equal odds. Check that both players see the same contents after opening a chest and reconnecting. Confirm that the residents can leave their buildings, the doors open onto paths and local supplies fit the town. Inspect the outer edges for abrupt terrain, trees or clashes with other mods. These are vanilla villagers with local professions. Quests and friendship are separate milestones.

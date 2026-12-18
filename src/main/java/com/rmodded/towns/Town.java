@@ -1,0 +1,31 @@
+package com.rmodded.towns;
+
+import com.mojang.serialization.MapCodec;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.*;
+
+public final class Town extends Structure {
+    static final MapCodec<Town> CODEC = simpleCodec(Town::new);
+    public Town(StructureSettings settings) { super(settings); }
+    @Override public StructureType<?> type() { return TownsModule.TYPE.get(); }
+
+    private static int ground(GenerationContext c,int x,int z) {
+        return c.chunkGenerator().getFirstOccupiedHeight(x,z,Heightmap.Types.OCEAN_FLOOR_WG,
+            c.heightAccessor(),c.randomState());
+    }
+
+    @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
+        int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
+        int y=ground(c,x,z);
+        if(y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        for(int dx=-16;dx<=16;dx+=8) for(int dz=-16;dz<=16;dz+=8) {
+            int h=ground(c,x+dx,z+dz);
+            if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>4) return Optional.empty();
+        }
+        var center=new BlockPos(x,y,z);
+        var piece=new District(center,District.choose(c.random().nextInt(100)),c.random().nextInt(32));
+        return Optional.of(new GenerationStub(center,builder->builder.addPiece(piece)));
+    }
+}

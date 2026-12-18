@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Weather and deck upgrades built. Guide covers 15 recipes and eight bindings. Two-player checks remain open.",
+  "task": "Four town styles with weighted loot and guide pages. Client and two-player checks remain open.",
   "groups": {
     "Peppers": [
       [
@@ -110,8 +110,8 @@
       ],
       [
         "Town generation",
-        0,
-        "Place streets and buildings"
+        3,
+        "Explore four town styles together and check paths, loot and terrain"
       ],
       [
         "Traveling peddler",
@@ -175,7 +175,7 @@
       [
         "Remaining chapters",
         0,
-        "Controls, weather, sailing and bestiary added. Cover towns and the navy as they ship."
+        "Town field notes added. Cover quests, friendship and the navy as they ship."
       ]
     ]
   },

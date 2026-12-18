@@ -1,6 +1,10 @@
 package com.rmodded.towns;
 
 import com.rmodded.RModded;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.neoforged.neoforge.registries.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.Villager;
@@ -19,8 +23,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class TownsModule {
     private static final ResourceLocation MONEY = ResourceLocation.parse("morecreeps:money");
     private TownsModule() {}
+    private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, RModded.MODID);
+    private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
+    static final DeferredHolder<StructureType<?>, StructureType<Town>> TYPE = TYPES.register("town", () -> () -> Town.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("district", () -> (context,tag) -> new District(tag));
 
     public static void init(IEventBus modBus, ModContainer container) {
+        TYPES.register(modBus);
+        PIECES.register(modBus);
         NeoForge.EVENT_BUS.addListener(TownsModule::interact);
     }
 

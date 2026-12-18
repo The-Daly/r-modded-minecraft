@@ -1,0 +1,31 @@
+{
+  "name": "A traveler\u2019s field notes",
+  "category": "rmodded:towns",
+  "icon": "minecraft:map",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Look for towns on gentle inland terrain in newly explored chunks. The percentages here describe town types once a site qualifies. No special keys or recipes are needed. Use $(k:use) on a chest or resident."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Orchard Market (45%). Look for a striped awning and crop field. Farmers trade peppers for Revival Money. One cottage has a pantry with an 8% bonus chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Timber Camp (35%). Follow the campfire smoke past stacks of spruce. Find the fletchers and search the cabins for a supply chest with a 12% bonus chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cinder Foundry (15%). Twin smoking stacks mark an anvil courtyard. Meet armorers in stone workshops. Two supply chests each have a 35% bonus chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Verdigris Archive (5%). Follow the copper roofs to a covered enchanting table. Librarians keep two caches with a 55% bonus chance each."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each successful bonus roll adds a diamond, golden apple or saddle to the local supplies. Chests do not restock. Every town has a chance, even your first farm stop."
+    }
+  ]
+}
