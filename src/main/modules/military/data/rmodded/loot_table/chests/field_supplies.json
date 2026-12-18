@@ -94,6 +94,74 @@
           "count": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Return to Sender",
+                  "author": "Pvt. Ellis",
+                  "pages": [
+                    "{\"text\":\"October 9, 2026\\nField supplies\\n\\nOrders say collect every packet marked REMMY. Then a truck came from our own depot with instructions to give them out. Both orders carried the same seal.\"}",
+                    "{\"text\":\"The woman at the orchard asked which order I meant to follow.\\n\\nI told her I'd lost my pencil.\\n\\nShe gave me one. It's still in my pocket.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Two Kinds of Orders",
+                  "author": "Cpl. Shaw",
+                  "pages": [
+                    "{\"text\":\"FOR RETURN WITH MAIL\\n\\nMom, if a truck with our old badge comes by, ask who drives it. We turned ours in last month. I saw three more on the road today.\"}",
+                    "{\"text\":\"I know you want me to come home in uniform so the neighbors can see. Could you bring my green coat to the station instead?\\n\\nLove, Cal\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Quiet Count",
+                  "author": "Medical Section",
+                  "pages": [
+                    "{\"text\":\"INTERNAL ONLY\\n\\nThe morning bulletin lists seven people treated after the greenhouse fire. The overnight ward received eleven.\"}",
+                    "{\"text\":\"Four refused to give names. They all had old REMMY staff cards. Somebody had cut the photographs out of each one.\\n\\nDo not put this in the radio summary.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

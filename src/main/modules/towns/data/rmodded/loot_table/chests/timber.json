@@ -52,6 +52,74 @@
           "chance": 0.12
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Second Knock",
+                  "author": "Ira Moss",
+                  "pages": [
+                    "{\"text\":\"We used to knock twice on a trunk before we cut. It gave the squirrels a chance to get clear.\\n\\nThis morning the tree knocked back.\"}",
+                    "{\"text\":\"A small gray hand came out of a split in the bark and dropped my missing watch. It was still ticking.\\n\\nWe left that stand alone.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Tracks in the Snow",
+                  "author": "R. Finch",
+                  "pages": [
+                    "{\"text\":\"The hare behind the cookhouse has a second pair of ears. The little pair turns toward the stove even when the big ones point at me.\"}",
+                    "{\"text\":\"Found a picture of it in an old camp album. Same notch on the nose. The date on the back is two years before anyone here grew peppers.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Sunday Plates",
+                  "author": "Mara",
+                  "pages": [
+                    "{\"text\":\"Jo,\\n\\nThe bridge is gone. We're on the north bank at the timber camp. I put your blue plate on the table every Sunday.\"}",
+                    "{\"text\":\"Last week a stranger sat down and ate off it. I nearly cried. Then he told me he'd seen you at the foundry.\\n\\nI washed it and set it out again.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

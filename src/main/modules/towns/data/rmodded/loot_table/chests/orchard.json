@@ -52,6 +52,74 @@
           "chance": 0.08
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.35
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Gym Key",
+                  "author": "June Bell",
+                  "pages": [
+                    "{\"text\":\"October 7, 2026\\nOrchard Market\\n\\nWe slept in the gym for six nights. On the seventh, a little boy brought me an envelope of pepper seeds. He'd found it in a crate marked R-17 under the bleachers.\"}",
+                    "{\"text\":\"The first harvest paid for new glass in the schoolhouse. The second paid for the roof.\\n\\nThe gym's empty now. I still keep the key on a string around my neck.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The White Ear",
+                  "author": "June Bell",
+                  "pages": [
+                    "{\"text\":\"The doe with the white ear is back. She brought two fawns to the fence. One had buds of antler already. I thought they were burrs until I saw them move.\"}",
+                    "{\"text\":\"I shut the pepper patch gate. Across the creek the other deer look fine.\\n\\nI drew the little one's tracks in the margin. Six toes on the left. Four on the right.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Leave the Light On",
+                  "author": "Nell",
+                  "pages": [
+                    "{\"text\":\"Dad,\\n\\nWe got the pump working. I had to use your good belt. You can be mad when you get home.\\n\\nThe soldiers came again. This lot paid for the apples.\"}",
+                    "{\"text\":\"I put the porch lamp in the upstairs window so you can see it from the road. We turn it on at supper and leave it till the dishes are done.\\n\\nLove, Nell\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

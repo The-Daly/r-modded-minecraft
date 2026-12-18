@@ -52,6 +52,74 @@
           "chance": 0.35
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.4
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "A Blue Plate",
+                  "author": "Jo",
+                  "pages": [
+                    "{\"text\":\"Mara,\\n\\nI sent a note north with a man who fixes clocks. I've been making hinges for the school. They pay me in meals and a bed by the furnace.\"}",
+                    "{\"text\":\"I told him about our Sunday dinners. If he gets there hungry, give him my seat.\\n\\nI'll take the long way home when the river falls.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Night Shift",
+                  "author": "Luz Ortega",
+                  "pages": [
+                    "{\"text\":\"Something was nesting in the cold ash bin. I lifted the lid and found a clutch of eggs shining orange through the shells.\"}",
+                    "{\"text\":\"One hatched in my glove. The little thing sneezed a spark and went out the window.\\n\\nThe bin has been cold for nine days.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Invoice 81",
+                  "author": "E. Pike",
+                  "pages": [
+                    "{\"text\":\"SHOP COPY ONLY\\n\\nSix steel doors for a building the county says burned down in May. The invoice calls them pantry doors.\"}",
+                    "{\"text\":\"I made the first one wrong. The customer wanted the handle on the outside only.\\n\\nI gave the driver his deposit back. Somebody else finished the job.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

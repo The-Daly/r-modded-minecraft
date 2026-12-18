@@ -1,0 +1,23 @@
+{
+  "name": "Letters left behind",
+  "icon": "minecraft:written_book",
+  "category": "rmodded:start",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "United States, 2026. The military called its pepper program REMMY. By the time the first recall reached the farms, families were already selling their harvests to rebuild."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Check the supply chests in all four town styles, military camps and fort armories. A chest may hold one journal. Use $(k:use) with it in hand to read. Pass it to a friend when you're done."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compare the dates, names and markings. A receipt proves someone signed a form. It says very little about who opened a crate. Read the accounts in any order, or leave the mystery alone."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Watch for familiar names on letters from different towns. Keep an eye on the wildlife reports, too. A witness can be honest and still be wrong about what changed out there."
+    }
+  ]
+}

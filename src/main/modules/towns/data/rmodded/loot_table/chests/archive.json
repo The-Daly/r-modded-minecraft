@@ -52,6 +52,74 @@
           "chance": 0.55
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.55
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Carbon Copy",
+                  "author": "M. Vale",
+                  "pages": [
+                    "{\"text\":\"October 6, 2026\\nVerdigris Archive\\n\\nTwo receipts for crate R-17. Same weight, same signature. One went to the REMMY lab. The other went to a school gym being used as a shelter.\"}",
+                    "{\"text\":\"I put the slips together against the window. The signatures line up exactly. So does a coffee ring.\\n\\nSomebody copied the whole page. I still can't tell which one came first.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Fourth Drawer",
+                  "author": "M. Vale",
+                  "pages": [
+                    "{\"text\":\"The county sent a man to take the wildlife reports. He took the folders marked SICK and DEAD. He left the fourth drawer alone.\"}",
+                    "{\"text\":\"I asked why. He said there wasn't a box on his form for animals that had come back.\\n\\nI have the key. Ask for a book on birds.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Corrected Minutes",
+                  "author": "Clerk 12",
+                  "pages": [
+                    "{\"text\":\"PRIVATE COPY\\n\\nThe public minutes say the council voted to close the clinic. We voted to keep it open. Someone changed one word before the paper went to print.\"}",
+                    "{\"text\":\"The nurse still comes in through the laundry door. If you need her, leave a towel on the line. Please keep this page out of the public file.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
