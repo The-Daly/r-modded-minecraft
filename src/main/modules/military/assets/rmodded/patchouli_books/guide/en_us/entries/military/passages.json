@@ -1,0 +1,11 @@
+{
+  "name": "Passing a patrol",
+  "category": "rmodded:military",
+  "icon": "minecraft:leather_helmet",
+  "pages": [
+    {"type":"patchouli:text","text":"Groups of two to four marines can walk through towns or cross your route in the Overworld. Look at their helmets. Teal Harbor Watch (40%) greet travelers. Red Fleet (30%) attack on sight within 24 blocks. They do not take bribes."},
+    {"type":"patchouli:text","text":"Gold Caps (30%) demand payment when they see you within 12 blocks. Gather first. One player holds 3 Revival Money by default in the main hand and presses $(k:use) on any member after the demand. Pay within 15 seconds or keep more than 12 blocks away."},
+    {"type":"patchouli:text","text":"One payment covers the payer and all survival or adventure players within 16 blocks of them. Look for the passage message. You can split up afterward. Payment lasts for this squad only. Attacking a marine breaks your own protection."},
+    {"type":"patchouli:text","text":"If you stay or return too close after the deadline, expect a fight. Red and gold marines killed by players have a one-in-three chance of dropping one or two Money. With Revival absent, Gold Caps are replaced by friendly patrols."}
+  ]
+}

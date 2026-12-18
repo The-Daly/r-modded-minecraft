@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "23 server tests passed. Town markets use Revival Money for 40 regular offers and eight alternating specials. Two-player checks remain.",
+  "task": "Roaming squads and group passage built. Test payments, towns and patrols on two clients.",
   "groups": {
     "Peppers": [
       [
@@ -147,8 +147,8 @@
       ],
       [
         "Marines",
-        0,
-        "Add hostile crews and drops"
+        3,
+        "Verify shared passage, street navigation and helmet colors together"
       ],
       [
         "Battleship",
@@ -175,7 +175,7 @@
       [
         "Remaining chapters",
         0,
-        "Town field notes added. Cover quests, friendship and the navy as they ship."
+        "Patrol and town guides added. Cover quests, friendship and battleships as they ship."
       ]
     ]
   },

@@ -1,0 +1,10 @@
+{
+  "entity.rmodded.marine": "Patrol Marine",
+  "marine.rmodded.friendly": "Harbor Watch",
+  "marine.rmodded.hostile": "Red Fleet",
+  "marine.rmodded.toll": "Gold Caps",
+  "marine.rmodded.demand": "Gold Caps demand %1$s Revival Money. Gather within %2$s blocks of the payer. Use Money on a guard within 15 seconds or stay clear!",
+  "marine.rmodded.paid": "Passage granted. This patrol has been paid. Keep your weapons down.",
+  "marine.rmodded.refused": "This patrol refuses payment.",
+  "marine.rmodded.greeting": "Safe travels. Watch for the red helmets."
+}

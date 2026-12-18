@@ -61,3 +61,12 @@ Use a fresh area of the Overworld. Look for gentle ground in plains, sunflower p
 | Verdigris Archive | 5% | Copper pavilion and enchanting table | 2 | 55% |
 
 Each bonus adds one diamond, golden apple or saddle with equal odds. Check that both players see the same contents after opening a chest and reconnecting. Confirm that the residents can leave their buildings, the doors open onto paths and local supplies fit the town. Inspect the outer edges for abrupt terrain, trees or clashes with other mods. These are vanilla villagers with local professions. Quests and friendship are separate milestones.
+
+## Military patrols
+
+In a backed-up test world, use two survival clients on a town street or an open plain. The Overworld checks once per minute per area (14% in a town, 8% outside by default). Change either probability or the toll in `rmodded-military-server.toml`. Peaceful difficulty, disabled mob spawning or disabled patrol spawning prevents new patrols. A squad needs loaded, dry ground and clear space at least 24 blocks from players. Squads leave at their destination or after five minutes.
+
+- Teal Harbor Watch greet you. Red Fleet attack visible players within 24 blocks. Gold Caps give 15 seconds to pay when they see you inside 12 blocks. A missed deadline applies for that patrol, so keep your distance afterward.
+- Stand within 16 blocks of each other. After the demand, use a main-hand stack of at least three Revival Money (default) on one marine. Verify the price comes out once, both players receive confirmation, and the second player can use another marine without paying again.
+- Split up and reconnect before the same squad leaves. Verify safe passage still holds. A new squad makes its own demand. Check that attacking a guard breaks protection for the attacker alone.
+- Verify that uniforms render, squads navigate real town stalls, traders stay safe and there is no extra charge when both clients interact at once.
