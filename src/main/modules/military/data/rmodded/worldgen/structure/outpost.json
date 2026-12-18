@@ -1,17 +1,6 @@
 {
   "type": "rmodded:outpost",
-  "biomes": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains",
-    "minecraft:taiga",
-    "minecraft:savanna",
-    "minecraft:forest",
-    "minecraft:birch_forest",
-    "minecraft:snowy_plains",
-    "minecraft:meadow",
-    "minecraft:desert",
-    "minecraft:badlands"
-  ],
+  "biomes": "#rmodded:has_outpost",
   "step": "surface_structures",
   "spawn_overrides": {}
 }
