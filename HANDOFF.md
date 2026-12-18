@@ -1,4 +1,4 @@
-> See [the expedition checklist](docs/EXPEDITION.md) for the latest build. The roadmap tracks 32 features across eight modules. Thirteen automated server tests pass. All seven creature types and their guide entries are included. Real two-player verification remains open.
+> Current verified baseline: commit `c7760d7efe5d896c7c597f5a11dcf9d063cc326d`, GitHub Actions run [50326677449](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50326677449): all 32 required GameTests passed and production JAR uploaded. Nine feature categories are tracked. Real two-player and full-modpack verification remain open. See [expedition checklist](docs/EXPEDITION.md) and [development standards](docs/DEVELOPMENT.md).
 
 # R Modded Extras: handoff notes (paused)
 
@@ -16,7 +16,7 @@ The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player
   `src/main/resources/assets/rmodded/textures/entity/`. It covers 8 creature models (gremlin, boomling, gnome (forest and magma
   textures), troll, ember wisp, gargoyle, pepper merchant) and 2 ships (sloop, galleon). Re-run it after changing the spec.
 
-## Not done yet (planned design)
+## Original design notes (historical; see current status above)
 1. **Volcano structure** (custom `Structure` + one `StructurePiece`, generated column by column in `postProcess`).
    - Concave cone 100–130 blocks tall, base radius about 50. The shell is 9 blocks thick at the bottom and 5 at the top. The crater is open.
    - Hollow chamber inside, with a 2-thick spiral ledge up the inner wall (one turn per about 22 blocks of rise).
@@ -35,7 +35,7 @@ The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player
    - Ember Wisp: flies, ranged attack.
    - Gargoyle: flies; turns into a statue in daylight.
    Overworld spawns go through NeoForge `add_spawns` biome modifiers.
-3. **Ships**: Sloop (extends `Boat`, 3 seats, faster) and Galleon (extends `ChestBoat`, 5 seats, 27-slot hold, needs Cinderite to craft).
+3. **Ships**: Sloop (extends `Boat`, 3 seats, faster) and Galleon (extends `ChestBoat`, 5 seats, permanent 27-slot hold expandable to 162 slots, needs Cinderite to craft).
    Both get extra forward speed, never break from falling, and take less damage. The renderer uses the same transform as living entities (front is -Z) plus a water-mask patch.
 4. **Peppers**: Bell, Jalapeño, Frost, Ghost and Volcano, as 4-stage crops (like beetroot). Each has its own eating effect. Seeds come from grass through a global loot modifier, from mobs, and from the merchant.
 5. **Pepper Merchant**: an `AbstractVillager` that doesn't move, standing in a generated booth structure. He buys peppers for **Money (morecreeps:money)** and sells seeds, a Volcano map, ships and other items.
@@ -55,7 +55,7 @@ CC: Tweaked (mining turtles), Patchouli, and a quarry mod (`quarry` or `addition
 Shaders: Complementary Reimagined (with the low preset), plus MakeUp Ultra Fast as the light option.
 More Creeps and Weirdos Revival 1.0.1 beta supports NeoForge 1.21.1. Use morecreeps:money for every pepper trade.
 
-## New requests from Sam and Sean (queued, not started)
+## Original requests from Sam and Sean (historical; partially implemented)
 The players are **Sam** and **Sean**.
 
 **Do first when work resumes:** build a page with a progress bar and a *selectable* mod list in three columns:
@@ -82,7 +82,7 @@ Requests:
 - The creative tab automatically lists every `rmodded:` item.
 - Verified: `gradle build` passes and the jar contains the merged resources.
 
-## Team plan (ready to start, not started)
+## Original team plan (historical)
 Three developer + artist pairs, each pair in its own git worktree and branch, merged into `main` by the coordinator:
 - **Pair A: Volcanoes & Creatures** (`volcano`, `creatures`, spec `creatures.py`)
 - **Pair B: Ships, Weather & Military** (`ships`, `weather`, `military`, spec `ships.py`): ships, twisters and waterspouts, easy guns, an enemy navy with battleships
