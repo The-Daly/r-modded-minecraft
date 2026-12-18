@@ -51,6 +51,19 @@
       "type": "patchouli:crafting",
       "recipe": "rmodded:smoke_bomb",
       "recipe2": "rmodded:burst_grenade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Modern Minecraft weapons use light, medium or heavy rounds. Base damage is one, one and a half, or three hearts respectively before armor. Each successful shot uses one round and wears the item."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:light_round",
+      "recipe2": "rmodded:medium_round"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:heavy_round"
     }
   ]
 }
