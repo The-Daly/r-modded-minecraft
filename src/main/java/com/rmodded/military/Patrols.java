@@ -57,6 +57,11 @@ final class Patrols {
         return p;
     }
 
+    static BlockPos placementColumn(BlockPos from,Direction axis,int index,boolean expanded) {
+        return from.relative(axis,2*(expanded?index/3:index))
+            .relative(axis.getClockWise(),expanded?2*(index%3-1):0);
+    }
+
     static boolean spawn(ServerLevel level,BlockPos crossing,Direction axis,int count) {
         return spawn(level,crossing,axis,count,null);
     }
@@ -68,7 +73,7 @@ final class Patrols {
         if(!level.hasChunkAt(exit) || !level.getWorldBorder().isWithinBounds(exit)) return false;
         var positions=new ArrayList<BlockPos>();
         for(int i=0;i<count;i++) {
-            var pos=surface(level,from.relative(axis,2*(roster==null?i:i/3)).relative(axis.getClockWise(),roster==null?0:2*(i%3-1)));
+            var pos=surface(level,placementColumn(from,axis,i,roster!=null));
             if(pos==null || Math.abs(pos.getY()-crossing.getY())>10 ||
                 (i>0 && Math.abs(pos.getY()-positions.getLast().getY())>1) ||
                 level.players().stream().anyMatch(p->p.distanceToSqr(pos.getCenter())<24*24)) return false;
