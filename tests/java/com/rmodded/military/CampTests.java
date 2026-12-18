@@ -37,11 +37,32 @@ public class CampTests {
             var weapon=copy.getMainHandItem();
             h.assertTrue(copy.kit()==kit && copy.stationed() && copy.isPersistenceRequired(),"Lost uniform or post");
             h.assertTrue(weapon.is(Marine.loadout(mood,kit)),"Wrong weapon "+mood);
+            h.assertTrue(copy.role()==MarineRole.legacyKit(kit),"Lost legacy role");
             for(var slot:net.minecraft.world.entity.EquipmentSlot.values()) {
                 var stack=copy.getItemBySlot(slot);
                 h.assertTrue(stack.isEmpty() || net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("rmodded"),"Vanilla gear");
             }
         }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void rolePersistence(GameTestHelper h) {
+        var marine=MilitaryModule.MARINE.get().create(h.getLevel());
+        marine.deploy(java.util.UUID.randomUUID(),Marine.Mood.FRIENDLY,null,0,1);
+        var saved=marine.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        for(var role:MarineRole.values()) {
+            saved.putString("Role",role.id);
+            marine.load(saved);
+            h.assertTrue(marine.role()==role,"Lost role "+role);
+            h.assertTrue(marine.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getString("Role").equals(role.id),"Role not saved");
+        }
+        saved.remove("Role");
+        marine.load(saved);
+        h.assertTrue(marine.role()==MarineRole.legacyKit(1),"Missing legacy role fallback");
+        saved.putString("Role","unknown");
+        marine.load(saved);
+        h.assertTrue(marine.role()==MarineRole.legacyKit(1),"Missing invalid role fallback");
         h.succeed();
     }
 
