@@ -8,6 +8,26 @@
     "minecraft:wooded_badlands",
     "minecraft:desert",
     "minecraft:stony_peaks",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    {
+      "id": "#c:is_plains",
+      "required": false
+    },
+    {
+      "id": "#c:is_savanna",
+      "required": false
+    },
+    {
+      "id": "#c:is_badlands",
+      "required": false
+    },
+    {
+      "id": "#c:is_desert",
+      "required": false
+    },
+    {
+      "id": "#c:is_mountain_peak",
+      "required": false
+    }
   ]
 }
