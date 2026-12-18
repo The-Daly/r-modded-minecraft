@@ -27,6 +27,9 @@ final class Marine extends PathfinderMob {
     private static final String RECORDS="rmodded:patrols";
     private UUID squad=getUUID();
     private Mood mood=Mood.FRIENDLY;
+    static final ResourceLocation AMERICAN=ResourceLocation.parse("rmodded:american");
+    private ResourceLocation faction=AMERICAN;
+    ResourceLocation faction() { return faction; }
     private BlockPos exit;
     private long expires;
     private BlockPos post;
@@ -95,6 +98,7 @@ final class Marine extends PathfinderMob {
         tag.putInt("Kit",kit());
         tag.putUUID("Squad",squad);
         tag.putString("Mood",mood.name());
+        tag.putString("Faction",faction.toString());
         tag.putLong("Until",expires);
         if(post!=null) tag.putLong("Post",post.asLong());
         if(exit!=null) tag.putLong("Exit",exit.asLong());
@@ -102,7 +106,12 @@ final class Marine extends PathfinderMob {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if(tag.hasUUID("Squad")) squad=tag.getUUID("Squad");
-        if(tag.contains("Mood")) mood=Mood.valueOf(tag.getString("Mood"));
+        if(tag.contains("Mood")) {
+            try { mood=Mood.valueOf(tag.getString("Mood")); }
+            catch(IllegalArgumentException ignored) { mood=Mood.FRIENDLY; }
+        }
+        var savedFaction=ResourceLocation.tryParse(tag.getString("Faction"));
+        faction=tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction;
         getEntityData().set(LOOK,mood.ordinal()*4+(tag.getInt("Kit")&3));
         expires=tag.getLong("Until");
         if(tag.contains("Post")) guard(BlockPos.of(tag.getLong("Post")));
