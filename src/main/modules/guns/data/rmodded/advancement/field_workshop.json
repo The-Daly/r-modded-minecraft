@@ -26,7 +26,16 @@
       "rmodded:smoke_bomb",
       "rmodded:light_round",
       "rmodded:medium_round",
-      "rmodded:heavy_round"
+      "rmodded:heavy_round",
+      "rmodded:glock",
+      "rmodded:desert_eagle",
+      "rmodded:ump45",
+      "rmodded:ak74u",
+      "rmodded:ak47",
+      "rmodded:m16",
+      "rmodded:m14",
+      "rmodded:m249",
+      "rmodded:m60"
     ]
   }
 }
