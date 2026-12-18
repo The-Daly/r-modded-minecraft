@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "34/34 tests passed in both environments at 504c15bb; ship reliability regression build ccdffdb2 succeeded. Merchant stock regression validation pending. Next: world placement checks and remaining asset work.",
+  "task": "Worldgen candidate tests passed at c047828a; next audit structure spacing and faction persistence. American art direction and sniper requirements documented.",
   "groups": {
     "Peppers": [
       [
@@ -144,6 +144,11 @@
         "Battleship",
         0,
         "Generate boardable ships with loot"
+      ],
+      [
+        "Extensible factions",
+        0,
+        "American visual faction first; separate identity from disposition and preserve saves"
       ]
     ],
     "Guide": [
@@ -214,17 +219,17 @@
       [
         "Biome selector audit",
         1,
-        "Initial structure and creature JSON audit and shared tags pushed; audit runtime checks next"
+        "Shared tags and runtime height guards audited; resolved structure biome coverage test passed"
       ],
       [
         "Structures and habitats",
         1,
-        "Shared tags added for towns, outposts, volcanoes and five creature modifiers; runtime verification pending"
+        "Three-seed structure candidate tests passed; natural modded creature distribution and overlap still pending"
       ],
       [
         "Full worldgen integration",
         1,
-        "Pinned worldgen stack passed automated suite; fresh-seed structure placement and full pack still unverified"
+        "Pinned worldgen stack and candidate tests passed; full fresh world exploration pending"
       ]
     ],
     "Modern weapons expansion": [
@@ -242,6 +247,11 @@
         "Assets and NPC integration",
         0,
         "Verify original assets, recipes and military equipment"
+      ],
+      [
+        "Scoped sniper gameplay",
+        0,
+        "Three requested sniper models, fictional projectile physics, PvE rule and cross-mod boss protection"
       ]
     ],
     "Industrial automation": [
