@@ -282,6 +282,38 @@
         0,
         "Design loot weights and collection tracking"
       ]
+    ],
+    "Legends and Dungeons": [
+      [
+        "Shared dungeon framework",
+        0,
+        "Persistent encounters, placement, optional loot and boss protection"
+      ],
+      [
+        "Early boss trio",
+        0,
+        "Three original bosses and tailored dungeons"
+      ],
+      [
+        "Intermediate boss trio",
+        0,
+        "Three original bosses and tailored dungeons"
+      ],
+      [
+        "Advanced boss trio",
+        0,
+        "Three original bosses and tailored dungeons"
+      ],
+      [
+        "Endgame boss trio",
+        0,
+        "Three original bosses and tailored dungeons"
+      ],
+      [
+        "Dungeon economy and rewards",
+        0,
+        "Revival Money, cross-mod loot, maps, trophies and guide"
+      ]
     ]
   },
   "release": [
