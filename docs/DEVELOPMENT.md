@@ -81,3 +81,13 @@ The sniper PvE finishing rule must exclude bosses from all installed mods, inclu
 ## Military visual direction and faction architecture
 
 User supplied visual references for AS50 (black), AWP-style .338 (olive), .308 hunting-style rifle (gray), AK47 (wood/dark metal), UMP45 (charcoal), M14 (dark wood), RPG (brown/olive), M249 (dark gray/camouflage pouch), M60 (black/gray), and modern woodland camouflage uniforms. Create original stylized Minecraft game assets, not copied photographs or functional mechanical models. Distinct silhouettes, inventory icons and held models; wearable player uniforms with helmets, eyewear, vests, pouches, boots and faction patches. First visual faction: Americans. Keep faction identity independent of existing friendly/hostile/neutral dispositions; preserve existing save IDs and behavior. Future factions may define their own palettes, equipment, flags and bases. Shared arsenal remains independent of faction. Planned art and architecture, not implemented.
+
+## Legends & Dungeons (approved future expansion)
+
+At least 12 original bosses with dedicated naturally generated buildings and tailored arenas, grouped by proposed difficulty:
+- Early: Hollow Guardian (forest temple), Goblin King (underground stronghold), Forgotten Pharaoh (desert pyramid).
+- Intermediate: Fallen Knight (ruined castle), Frost Matriarch (ice palace), Broodmother (abandoned mine).
+- Advanced: Cinder Titan (volcanic fortress), Drowned Admiral (haunted warship), Iron Commander (military bunker).
+- Endgame: Ancient Colossus (mechanical city), Storm Sovereign (sky temple), Void Harbinger (sealed sanctuary).
+
+Original models, distinct telegraphed abilities and phases, randomized layouts and secret caches, signature rewards and trophies, merchant dungeon maps, guide unlocks, rare music discs. Optional cross-mod loot pools (Artifacts, Iron's Spells, Create and other installed mods after registry audit), shared Revival Money caches, no mandatory external dependencies or repeatable vault exploits. Proposed total currency ranges per dungeon: 5–15, 15–35, 35–70, 70–120 by tier, subject to economy testing. Suitable vanilla and modded biomes, terrain and overlap checks, solo/two-player balance, persistent encounter state, all bosses and multipart entities protected from sniper PvE finishing rule. Build reusable framework first, then batches of three; no mandatory linear progression. Planned only.
