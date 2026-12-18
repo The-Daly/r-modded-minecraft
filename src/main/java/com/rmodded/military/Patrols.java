@@ -99,6 +99,14 @@ final class Patrols {
             }
             spawned.add(marine);
         }
+        if(roster!=null && mood==Marine.Mood.HOSTILE) {
+            for(var marine:spawned) {
+                if(marine.role()==MarineRole.OFFICER) {
+                    EncounterStorage.get(level).register(id,marine.getUUID(),0);
+                    break;
+                }
+            }
+        }
         return true;
     }
 }
