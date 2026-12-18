@@ -1,0 +1,70 @@
+# R Modded Extras: handoff notes (paused)
+
+The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player server that runs on the owner's PC.
+
+## Decisions made
+- **Minecraft 1.21.1 + NeoForge 21.1.268.** We chose this over 26.3 because most Hexxit-style mods (YUNG's, When Dungeons Arise, Create, Mowzie's Mobs, Iron's Spells) only exist on 1.21.1. That means a **new 1.21.1 NeoForge profile** in CurseForge.
+- Build: ModDevGradle `2.0.151`, Java 21, Gradle 8.14. `gradle compileJava` works on the empty scaffold.
+- Mod id `rmodded`. Every display name is a placeholder: the players want to name the mobs themselves, so names will live in `assets/rmodded/lang/en_us.json`.
+
+## Done
+- Project scaffold (`build.gradle`, `settings.gradle`, `gradle.properties`, `neoforge.mods.toml`).
+- `tools/gen_models.py`: one Python spec generates both
+  `src/main/java/com/rmodded/client/model/GeneratedLayers.java` and the textures in
+  `src/main/resources/assets/rmodded/textures/entity/`. It covers 8 creature models (gremlin, boomling, gnome (forest and magma
+  textures), troll, ember wisp, gargoyle, pepper merchant) and 2 ships (sloop, galleon). Re-run it after changing the spec.
+
+## Not done yet (planned design)
+1. **Volcano structure** (custom `Structure` + one `StructurePiece`, generated column by column in `postProcess`).
+   - Concave cone 100–130 blocks tall, base radius about 50. The shell is 9 blocks thick at the bottom and 5 at the top. The crater is open.
+   - Hollow chamber inside, with a 2-thick spiral ledge up the inner wall (one turn per about 22 blocks of rise).
+   - Two entrance tunnels at the base, sloping down to the chamber floor.
+   - Lava-lake bowl at the bottom, with an ore-rich floor and lower walls. Ores come from block tags `rmodded:volcano_rare_ores` and
+     `rmodded:volcano_common_ores`. Those tags include *optional* `#c:ores/zinc`, `#c:ores/tin` and similar, so other mods' ores spawn there too.
+     The mod also adds its own new ore, Cinderite.
+   - Magma streaks on the outside, and campfires on hay bales on the crater rim for smoke. No flowing lava outside, so there's no fire spread.
+   - Uses structure `spawn_overrides` for volcano mobs. Spawn rule: any light level inside a volcano, normal monster rules elsewhere.
+2. **Creatures** (7 hostile or neutral, plus the merchant):
+   - Gremlin: fast; can steal a food item, which it drops when killed.
+   - Boomling: small explosion that never breaks blocks (`ExplosionInteraction.NONE`).
+   - Forest Gnome: neutral, throws pebbles.
+   - Magma Gnome: hostile; throws fiery pebbles that ignite entities only, never blocks.
+   - Troll: big, slow, heals itself.
+   - Ember Wisp: flies, ranged attack.
+   - Gargoyle: flies; turns into a statue in daylight.
+   Overworld spawns go through NeoForge `add_spawns` biome modifiers.
+3. **Ships**: Sloop (extends `Boat`, 3 seats, faster) and Galleon (extends `ChestBoat`, 5 seats, 27-slot hold, needs Cinderite to craft).
+   Both get extra forward speed, never break from falling, and take less damage. The renderer uses the same transform as living entities (front is -Z) plus a water-mask patch.
+4. **Peppers**: Bell, Jalapeño, Frost, Ghost and Volcano, as 4-stage crops (like beetroot). Each has its own eating effect. Seeds come from grass through a global loot modifier, from mobs, and from the merchant.
+5. **Pepper Merchant**: an `AbstractVillager` that doesn't move, standing in a generated booth structure. He buys peppers for **Creep Coins** and sells seeds, a Volcano map, ships and other items.
+6. **Twisters and waterspouts**: a rare, build-safe entity that spawns in thunderstorms (waterspouts also spawn in rain over water). It's visual particles only and never touches blocks.
+   It lifts and spins entities. It gives players Slow Falling. Vanilla boats only get lifted about 2.5 blocks, so they don't break. **Important:** it must apply forces on the *client* for the
+   local player and their boat, because those are client-authoritative.
+7. A Patchouli guide book (`rmodded:guide`) that every player gets on first join.
+8. Data files (lang, models, recipes, loot, tags, biome modifiers, structure and structure_set JSON), plus a config (twister chances).
+
+## Modpack (checked on Modrinth for 1.21.1 NeoForge)
+JEI, Jade, AppleSkin, Mouse Tweaks, Sodium, Iris, FerriteCore, ModernFix, EntityCulling, ImmediatelyFast,
+Terralith, Tectonic, Biomes O' Plenty, YUNG's API and Better Dungeons/Mineshafts/Strongholds/etc., When Dungeons Arise,
+Dungeons and Taverns, Create, Mowzie's Mobs, Artifacts, Iron's Spells, Waystones, Sophisticated Backpacks, Simple Voice Chat,
+Weather Storms & Tornadoes (Weather2, configured with block grabbing OFF, player grabbing OFF, rare storms),
+Steve's Carts (`creeperhost-presents-steves-carts`), Tropicraft, BiblioCraft Legacy (+ Bibliowoods), Pam's HarvestCraft 2 Trees,
+CC: Tweaked (mining turtles), Patchouli, and a quarry mod (`quarry` or `additional-enchanted-miner`, still to choose).
+Shaders: Complementary Reimagined (with the low preset), plus MakeUp Ultra Fast as the light option.
+More Creeps and Weirdos isn't available for 1.21.1; the custom mobs replace it.
+
+## New requests from Sam and Sean (queued, not started)
+The players are **Sam** and **Sean**.
+
+**Do first when work resumes:** build a page with a progress bar and a *selectable* mod list in three columns:
+(1) mods we're building ourselves, (2) recommended mods, (3) an extras list on top of that. Target 80 mods at minimum, 260 at most.
+
+Requests:
+- **A guide book for every custom mod.** Easy to follow, shows every recipe, explains what each item does. Patchouli, given on first join.
+- **Go beyond what we asked for.** Mash up ideas from community mods, make them unique, and explain everything in game.
+- **Towns with NPCs:** traveling merchants, and townsfolk who give quests and can become friends who then help the player.
+  Town design should borrow from roleplay and town-structure mods, but stay unique to this pack.
+- **A military faction with battleships:** enemy forces and ships you can fight, board, and loot guns from. Look for an existing 1.21.1 mod for this first.
+- **Easy-to-use guns.**
+- **Team setup:** 6 agents in total, each mod developer paired with an artist (asset) assistant.
+- **Don't get stuck on one feature.** Example: get the volcano to a solid version that looks like Hexxit, then move on.
