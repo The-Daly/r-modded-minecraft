@@ -47,6 +47,25 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void encounterStorage(GameTestHelper h) {
+        var storage=new EncounterStorage();
+        var id=java.util.UUID.randomUUID();
+        var officer=java.util.UUID.randomUUID();
+        var other=java.util.UUID.randomUUID();
+        var registries=h.getLevel().registryAccess();
+        h.assertTrue(storage.register(id,officer,20),"Registration failed");
+        h.assertTrue(!storage.register(id,other,40),"Duplicate registration accepted");
+        h.assertTrue(storage.reserve(id,6)==6 && storage.reserve(other,1)==0,"Invalid reservation");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(!storage.officerDefeated(id,other),"Wrong officer accepted");
+        h.assertTrue(storage.reserve(id,40)==14,"Budget reset after serialization");
+        h.assertTrue(storage.officerDefeated(id,officer),"Officer not recognized");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(!storage.register(id,officer,20) && storage.reserve(id,1)==0,"Completed encounter reopened");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void encounterRecord(GameTestHelper h) {
         var id=java.util.UUID.randomUUID();
         var officer=java.util.UUID.randomUUID();
