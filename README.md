@@ -1,5 +1,7 @@
 # R Modded Minecraft
 
+**Sam and Sean** — [Current handoff](HANDOFF.md) · [Playtest setup](docs/PLAYTEST.md) · [Branch rules](AGENTS.md). Use `develop` for integrated work.
+
 **Canonical universe:** [Project REMMY](docs/PROJECT_REMMY.md). All future content follows the fictional 2026 setting and progressive integration roadmap; preserve gameplay and existing validation.
 
 A Hexxit-style modded Minecraft pack for **Sam** and **Sean**, with our own custom mod, **R Modded Extras**.

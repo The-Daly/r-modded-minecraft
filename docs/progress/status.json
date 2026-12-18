@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Validate opt-in command patrol waves with two players. Check terrain, population limits, officer defeat and reloads before enabling by default.",
+  "task": "Test build #261 together on a fresh world. Check journals, trades, cargo and patrols after reconnecting.",
   "groups": {
     "Peppers": [
       [
@@ -157,8 +157,8 @@
       ],
       [
         "Officer reinforcements",
-        1,
-        "Baseline run #232 passed. Added opt-in combat waves, partial arrival accounting and reload tests. New CI and multiplayer checks pending."
+        3,
+        "Live arrival and reload tests passed. Test opt-in waves with both players."
       ],
       [
         "Headquarters",
@@ -243,8 +243,8 @@
       ],
       [
         "Structures and habitats",
-        1,
-        "Three-seed structure candidate tests passed; natural modded creature distribution and overlap still pending; volcano/outpost exclusion added, validation pending"
+        2,
+        "Placement checks passed. Inspect fresh chunks and structure overlap."
       ],
       [
         "Full worldgen integration",
@@ -266,7 +266,7 @@
       [
         "Assets and NPC integration",
         1,
-        "Provisional faction equipment profile and deployment tests added; natural spawning and original assets pending"
+        "Role and equipment tests passed. Unique art and gameplay checks remain."
       ],
       [
         "Scoped sniper gameplay",
@@ -343,13 +343,20 @@
       ],
       [
         "Environmental storytelling",
-        0,
-        "Optional journals, guide introductions and research discoveries"
+        3,
+        "18 journals in six loot tables. Check page fit and sharing."
       ],
       [
         "Faction and regional integration",
         0,
         "Distinct fictional factions, occupied settlements and localized anomalies"
+      ]
+    ],
+    "Playtest kit": [
+      [
+        "Core and terrain staging",
+        3,
+        "Both modes passed CI. Verify downloads and Windows launch."
       ]
     ]
   },

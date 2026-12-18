@@ -27,10 +27,7 @@
   `.../en_us/entries/<module>/*.json`. Keep it easy to read, and show every crafting recipe with a `patchouli:crafting` page.
   Pair C owns `book.json` and the landing page.
 - **Build:** developers run `gradle build` in their worktree (only one gradle at a time per worktree). Artists don't run gradle.
-- **Commits:** commit often to your branch with `git add <your paths>` (never `git add -A` from an artist), and end every message with:
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-  `Claude-Session: https://claude.ai/code/session_01BWBx1Xonv7pkRoX2V7BL7K`
-  If git reports `index.lock`, wait a few seconds and retry. **Do not push and do not merge.** The coordinator merges into main.
+- Follow ../AGENTS.md for branch ownership. Stage only owned files and target develop for review. Preserve teammates’ work and use accurate commit attribution. Leave main and the historical backup untouched.
 - **Don't get stuck.** Get each feature to a solid, working version, commit it, then move on to the next. Polish at the end.
   Go beyond the brief where it's fun: draw on ideas from well-known community mods and mash them together, but keep
   everything original (no copied names, art or code from other mods).

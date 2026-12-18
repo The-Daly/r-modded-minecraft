@@ -1,12 +1,37 @@
-> Current verified baseline: commit `c7760d7efe5d896c7c597f5a11dcf9d063cc326d`, GitHub Actions run [50326677449](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50326677449): all 32 required GameTests passed and production JAR uploaded. Nine feature categories are tracked. Real two-player and full-modpack verification remain open. See [expedition checklist](docs/EXPEDITION.md) and [development standards](docs/DEVELOPMENT.md).
+# Project REMMY | Sam and Sean’s handoff, December 18, 2026
 
-**Canonical universe:** [Project REMMY](docs/PROJECT_REMMY.md). All future content follows the fictional 2026 setting and progressive integration roadmap; preserve gameplay and existing validation.
+**Start on upstream develop.** The next milestone is a two-player test of the integrated build. [Playtest instructions](docs/PLAYTEST.md) · [Download kit](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50407698983/artifacts/17275756496) · [Validation #261](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50407698983)
 
-# R Modded Extras: handoff notes (paused)
+Gameplay checkpoint `fb2bf292fb346b5c35b37eea45f65fb42f1383fe` passed 52/52 required GameTests with companion mods and again with the terrain stack. Both kit staging modes passed on Linux using cached dependencies. Windows downloads, rendering, two-player behavior and the full planned mod list remain unverified.
 
-The custom mod for the "R modded Minecraft" pack. It's being made for a 2-player server that runs on the owner's PC.
+## Already integrated
 
-## Decisions made
+| Work | Where to look |
+| --- | --- |
+| Five pepper crops, Lucky Pepper, four town styles, markets, daily restocking and shared Revival Money | peppers, towns, MarketTests and TownTests |
+| Sloop and Galleon, cargo, fittings and recovery, twisters and waterspouts | ships, weather and their tests |
+| Seven creatures, volcanoes, Cinderite, habitat tags and structure placement checks | creatures, volcano, towns and military |
+| Shared arsenal, nine modern weapons, three ammo tiers, crafting, durability and repair eligibility | guns, ArsenalTests and the Patchouli guide |
+| Friendly, toll and hostile squads, camps, forts, saved faction and role data, seven roles, opt-in expanded patrols and officer waves | military, CampTests and PatrolTests |
+| 18 two-page journals across six chest types, linked family letters, mutation sightings, confidential accounts and the R-17 mystery | [PR #5](https://github.com/The-Daly/r-modded-minecraft/pull/5), JournalTests and Letters left behind |
+| Live arrival test, capacity recheck, saved cooldown and permanent encounter safeguards | [PR #6](https://github.com/The-Daly/r-modded-minecraft/pull/6) |
+| Windows staging helper, pinned hashes, three-JAR core and nine-JAR terrain sets | [PR #7](https://github.com/The-Daly/r-modded-minecraft/pull/7), tools/Stage.ps1 |
+
+The 144 commits through `ab2b0af5` are already ancestors of develop. PR #4 is an open historical snapshot targeting main. Leave it and sam/sailing-v1 alone. PRs #5–7 merged into develop. No other open PRs were visible at handoff. Recheck before editing.
+
+## Pick up here
+
+1. Sam and Sean should use the same kit on a disposable save. Try the terrain set first. Check guide delivery, journal page fit and sharing, town paths, trades, patrol behavior, ship cargo after reload, missing textures and server performance. Record build, seed, coordinates, logs and reproduction steps for any failure.
+2. Test officer waves separately using the checklist at the end of [DEVELOPMENT](docs/DEVELOPMENT.md). Both switches default off. Verify shared limits, blocked ground, officer defeat and restart persistence before changing defaults.
+3. While waiting for playtest feedback, a useful independent task is original artwork for existing modern items. Check current models first. Several reuse provisional art. Coordinate with military before changing shared registration or loadouts.
+4. Still planned are additional faction identities and art, headquarters, battleships, traveling merchants, quests, reputation, launchers, precision scope mechanics, laboratories, regional mutation events, twelve boss dungeons, automation and collectible discs. The journals hint at discoveries. They do not implement those systems.
+
+Follow [AGENTS.md](AGENTS.md) for branch ownership and [PROJECT_REMMY.md](docs/PROJECT_REMMY.md) for canon. Preserve existing IDs, tests, saves and the unresolved seed leak. Update the tracker and this handoff as work lands.
+
+## Historical reference only
+
+Older plans below are preserved for context. Current branch rules and status above take precedence.
+
 - **Minecraft 1.21.1 + NeoForge 21.1.268.** We chose this over 26.3 because most Hexxit-style mods (YUNG's, When Dungeons Arise, Create, Mowzie's Mobs, Iron's Spells) only exist on 1.21.1. That means a **new 1.21.1 NeoForge profile** in CurseForge.
 - Build: ModDevGradle `2.0.151`, Java 21, Gradle 8.14. `gradle compileJava` works on the empty scaffold.
 - Mod id `rmodded`. Every display name is a placeholder: the players want to name the mobs themselves, so names will live in `assets/rmodded/lang/en_us.json`.

@@ -26,7 +26,8 @@ The 144 commits form a linear chain from main; these are integrated history, not
 Create boss/dungeon, mutated-wildlife and other branches when implementation begins. Shared registration, guides, progress tracker, validation configuration and save formats require cross-feature review. Compatibility and visual acceptance remain open. Keep all existing tests and workflow stages; branch-trigger expansions are additive only.
 
 ## Verified baseline
-Commit c7760d7efe5d896c7c597f5a11dcf9d063cc326d passed all 32 required server GameTests, resource checks and production packaging in [run 50326677449](https://github.com/The-Daly/r-modded-minecraft/actions/runs/50326677449). This is not evidence of full-pack compatibility or client playtesting. Keep PR #4 open until acceptance criteria are satisfied.
+
+See [the current handoff](../HANDOFF.md) for build #261, playtest scope and remaining work. Earlier checkpoints below are historical.
 
 ## Permanent design requirements
 - One interconnected survival world: integrate exploration, resources, economy, factions and progression.
@@ -37,17 +38,12 @@ Commit c7760d7efe5d896c7c597f5a11dcf9d063cc326d passed all 32 required server Ga
 - Maintain dedicated-server safety and two-player synchronization.
 - Keep automated tests enabled; package production JAR before adding test sources.
 
-## Cross-mod world integration (planned, not implemented)
+## Cross-mod world integration (partially tested)
 Biomes O' Plenty 21.1.0.14, Terralith and Tectonic are in the pack manifest. Audit all biome selectors and terrain checks. Prefer shared biome tags with optional mod-specific entries and safe vanilla fallbacks. Verify towns, camps, forts, volcanoes, creatures, vegetation, patrols, weather and future merchants/battleships in suitable modded habitats. Avoid blanket spawning in unsuitable dimensions or terrain. Check structure spacing, slopes, water depth, navigation and overlap with third-party structures. Test fresh chunks across multiple seeds with pinned companion mods and the full worldgen stack. Existing chunks should not be silently regenerated.
 
 ## Next work
-1. Audit and implement cross-mod world generation compatibility.
-2. Recover and verify the modern in-game weapons expansion from the other development workspace; keep it in the shared Guns module, with distinct ammunition categories, original assets, survival recipes and NPC integration. No completed modern expansion is verified on this branch yet.
-3. Expand military equipment and camps, then boardable battleships.
-4. Traveling merchants with routes and stock, per-player quests and persistent friendship/reputation with NPC helpers.
-5. Balance loot, economy, crafting, combat and spawn rates; check Weather2 interaction.
-6. Finish guide coverage, visuals and full-pack performance checks.
-7. Two-player acceptance and release.
+
+Follow [the playtest guide](PLAYTEST.md) and [current priorities](../HANDOFF.md). The modern arsenal and patrol waves have landed. Earlier design sections describe original scope and may include completed steps.
 
 ## Release gates
 - Successful CI for the exact candidate revision, with no disabled tests.
@@ -82,7 +78,7 @@ Add configurable custom jukebox songs with original disc artwork, licensed or us
 - Nine modern weapon recipes, three ammunition recipes, guide coverage and recipe unlocks are present; run 50366025148 at 5735a175 succeeded.
 - Light rounds use an additional paper ingredient to distinguish their recipe from legacy Fleet Rounds. Weapon crafting costs are provisional game balance choices.
 - Models currently reuse existing custom artwork; unique assets remain outstanding.
-- Iron anvil repair eligibility and expanded recipe-output checks are committed through 504c15bb; validation is pending. Actual anvil interaction and multiplayer behavior remain unverified.
+- Iron anvil repair eligibility and expanded recipe-output checks are committed through 504c15bb; CI passed in #261. Actual anvil interaction and multiplayer behavior remain unverified.
 - Remaining work: unique artwork, launcher gameplay, NPC integration, industrial automation, full-pack and manual playtesting. Do not merge main without approval.
 
 ## Planned Minecraft precision-rifle expansion
