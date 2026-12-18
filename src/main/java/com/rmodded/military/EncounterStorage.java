@@ -27,6 +27,15 @@ final class EncounterStorage extends SavedData {
         return true;
     }
 
+    /** Remove a transient roaming encounter only when its registered officer matches. */
+    boolean removeRoaming(UUID id,UUID officer) {
+        var record=records.get(id);
+        if(record==null || !record.officer().equals(officer)) return false;
+        records.remove(id);
+        setDirty();
+        return true;
+    }
+
     int reserve(UUID id,int requested) {
         var record=records.get(id);
         if(record==null) return 0;
