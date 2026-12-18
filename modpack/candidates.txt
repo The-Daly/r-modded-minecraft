@@ -1,0 +1,189 @@
+# category|slug|why
+requested|jei|Item & recipe viewer (modern "Not Enough Items")
+requested|sodium|Performance; needed for shaders
+requested|iris|Shader loader
+requested|terralith|New overworld terrain & biomes
+requested|tectonic|Huge mountains and valleys
+requested|biomes-o-plenty|Many new biomes
+requested|weather-storms-tornadoes|Weather2: storms, tornadoes (configured build-safe)
+requested|creeperhost-presents-steves-carts|Steve's Carts: build-your-own minecarts
+requested|tropicraft|Tropical dimension & islands ("Tropicana")
+requested|bibliocraft-legacy|BiblioCraft bookcases, shelves, displays
+requested|bibliowoods-legacy|BiblioCraft wood variants for modded woods
+requested|pams-harvestcraft-2-trees|Fruit trees with hanging fruit
+requested|cc-tweaked|ComputerCraft: mining turtles
+requested|quarry|Easy vanilla-style quarry
+requested|patchouli|Guide books (powers our in-game guides)
+requested|minecraft-comes-alive-reborn|Villagers you can befriend, marry, and hire (towns/friends)
+requested|superb-warfare|Military vehicles & guns
+requested|small-ships|Small ships with cannons
+recommended|jade|Shows what you're looking at
+recommended|appleskin|Food/saturation display
+recommended|mouse-tweaks|Inventory mouse shortcuts
+recommended|ferrite-core|Memory savings
+recommended|modernfix|Faster loading, less memory
+recommended|entityculling|Skip rendering hidden entities
+recommended|immediatelyfast|Rendering speedups
+recommended|yungs-api|Library for YUNG's mods
+recommended|yungs-better-dungeons|Better dungeons
+recommended|yungs-better-mineshafts|Better mineshafts
+recommended|yungs-better-strongholds|Better strongholds
+recommended|yungs-better-desert-temples|Better desert temples
+recommended|yungs-better-jungle-temples|Better jungle temples
+recommended|yungs-better-ocean-monuments|Better ocean monuments
+recommended|yungs-better-witch-huts|Better witch huts
+recommended|yungs-better-nether-fortresses|Better nether fortresses
+recommended|yungs-bridges|Bridges over rivers
+recommended|yungs-extras|Small world decorations
+recommended|when-dungeons-arise|Giant dungeons & towers
+recommended|dungeons-and-taverns|Taverns, dungeons, small structures
+recommended|create|Mechanical contraptions
+recommended|mowzies-mobs|Boss mobs (Hexxit-style danger)
+recommended|artifacts|Treasure artifacts in loot
+recommended|irons-spells-n-spellbooks|Magic & spellbooks
+recommended|waystones|Teleport waystones between bases
+recommended|sophisticated-backpacks|Upgradeable backpacks
+recommended|sophisticated-core|Library for Sophisticated mods
+recommended|simple-voice-chat|Proximity voice chat for Sam & Sean
+recommended|geckolib|Animation library
+recommended|curios|Accessory slots library
+recommended|terrablender|Biome library
+recommended|glitchcore|Library for Biomes O' Plenty
+recommended|xaeros-minimap|Minimap
+recommended|xaeros-world-map|World map
+recommended|farmers-delight|Cooking & farming
+recommended|supplementaries|Lots of fun vanilla-style blocks
+recommended|moonlight|Library for Supplementaries
+recommended|towns-and-towers|More villages & towers
+recommended|lootr|Per-player loot chests (great for co-op)
+recommended|travelers-titles|Area name titles
+recommended|l_enders-cataclysm|Big boss dungeons
+recommended|friends-and-foes-forge|New vanilla-style mobs
+recommended|naturalist|Wild animals
+recommended|immersive-aircraft|Planes & airships
+recommended|twilightforest|Twilight Forest dimension
+recommended|aether|The Aether sky dimension
+recommended|spark|Server lag profiler
+recommended|chunky|Pre-generate the world (less lag)
+recommended|carry-on|Pick up chests & mobs
+recommended|comforts|Sleeping bags & hammocks
+recommended|gravestone-mod|Gravestones keep your items
+recommended|storagedrawers|Compact storage
+recommended|macaws-furniture|Furniture
+recommended|macaws-roofs|Roofs
+recommended|macaws-doors|Doors
+recommended|macaws-windows|Windows
+recommended|macaws-bridges|Bridges
+recommended|macaws-fences-and-walls|Fences & walls
+recommended|macaws-lights-and-lamps|Lights & lamps
+recommended|macaws-paths-and-pavings|Paths
+recommended|macaws-trapdoors|Trapdoors
+recommended|handcrafted|Furniture
+recommended|chipped|Hundreds of block variants
+recommended|pams-harvestcraft-2-crops|More crops
+recommended|pams-harvestcraft-2-food-core|More food
+recommended|villager-recruits|Hire soldiers & companions
+recommended|guard-villagers|Village guards
+recommended|structory|Small exploration structures
+recommended|explorify|Vanilla-style structures
+recommended|the-graveyard|Spooky graveyards & mobs
+recommended|deeperdarker|Deep dark expansion
+recommended|regions-unexplored|More biomes
+recommended|oh-the-biomes-weve-gone|More biomes
+recommended|serene-seasons|Seasons
+recommended|apotheosis|Enchanting & loot overhaul
+recommended|simply-swords|New weapons
+recommended|ars-nouveau|Magic mod
+recommended|mekanism|Tech & machines
+recommended|ae2|Digital storage
+recommended|sound-physics-remastered|Realistic echoes
+recommended|ambientsounds|Ambient world sounds
+recommended|enchantment-descriptions|Explains enchantments
+recommended|controlling|Search keybinds
+recommended|searchables|Search library
+recommended|cloth-config|Config library
+recommended|architectury-api|Library
+recommended|balm|Library (Waystones)
+recommended|kotlin-for-forge|Library
+recommended|resourceful-lib|Library
+recommended|puzzles-lib|Library
+recommended|collective|Library
+recommended|bookshelf-lib|Library
+recommended|citadel|Library (mobs)
+recommended|playeranimator|Library (animations)
+recommended|forge-config-api-port|Library
+recommended|lithostitched|Worldgen library
+extras|create-big-cannons|Create cannons for ships
+extras|createaddition|Create electricity
+extras|create-deco|Create decoration
+extras|create-enchantment-industry|Create enchanting
+extras|create-steam-n-rails|Create trains
+extras|mining-gadgets|Laser mining tool
+extras|industrial-foregoing|Automation & laser drill
+extras|powah|Power generation
+extras|pipez|Simple pipes
+extras|refined-storage|Digital storage alternative
+extras|torchmaster|Mob spawn control torches
+extras|mob-grinding-utils|Mob farms
+extras|sophisticated-storage|Upgradeable chests
+extras|another-furniture|More furniture
+extras|decorative-blocks|Decor
+extras|framedblocks|Shape-able blocks
+extras|rechiseled|Chiseled blocks
+extras|the-bumblezone|Bee dimension
+extras|the-undergarden|Underground dimension
+extras|blue-skies|Two sky dimensions
+extras|goety|Dark magic
+extras|borninchaos|Spooky mobs
+extras|mutant-monsters|Mutant mobs
+extras|creeper-overhaul|Biome creepers
+extras|enemyexpansion|Mob variety
+extras|rottencreatures|Undead variety
+extras|critters-and-companions|Cute critters
+extras|alexs-caves|Cave biomes
+extras|integrated-dungeons-and-structures|Big dungeons
+extras|integrated-stronghold|Stronghold overhaul
+extras|integrated-villages|Village overhaul
+extras|mvs-moogs-voyager-structures|Many structures
+extras|repurposed-structures-forge|Structure variants
+extras|incendium|Nether overhaul
+extras|nullscape|End overhaul
+extras|relics|Relic items with abilities
+extras|epic-fight|Combat animations
+extras|better-combat|Weapon swing combat
+extras|spartan-weaponry|Many weapon types
+extras|ftb-quests|Quest book
+extras|ftb-library|Library
+extras|ftb-teams|Teams
+extras|ftb-chunks|Chunk claims + map
+extras|ftb-ultimine|Vein mining
+extras|inventory-profiles-next|Inventory sorting
+extras|trashslot|Trash slot
+extras|crafting-tweaks|Crafting buttons
+extras|polymorph|Recipe conflict picker
+extras|fast-leaf-decay|Fast leaf decay
+extras|clumps|XP clumping
+extras|pickup-notifier|Pickup messages
+extras|configured|Config menu
+extras|catalogue|Mod list menu
+extras|better-advancements|Better advancements screen
+extras|cherished-worlds|Favorite worlds
+extras|item-borders|Rarity borders
+extras|visuality|Particles
+extras|presence-footsteps|Footstep sounds
+extras|dynamic-lights|Held torch lights
+extras|cooking-for-blockheads|Kitchen
+extras|ends-delight|End foods
+extras|croptopia|Many crops
+extras|fruitful-fun|Fruit trees
+extras|simple-backups|Automatic backups
+extras|pointblank|Modern guns
+extras|tacz|Guns (Timeless & Classics)
+extras|immersiveengineering|Industrial tech
+extras|tinkers-construct|Tool building
+extras|nature-s-spirit|Biomes
+extras|william-wythers-overhauled-overworld|Overworld overhaul
+extras|dungeon-crawl|Dungeon overhaul
+extras|bosses-of-mass-destruction|Bosses
+extras|ice-and-fire-dragons|Dragons
+extras|aquaculture|Fishing

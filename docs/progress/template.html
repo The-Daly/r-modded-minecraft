@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R Modded progress</title>
+<meta name="claude:search" content="Progress tracker and mod picker for a Hexxit-style modded Minecraft pack on 1.21.1 NeoForge. Shows build progress bars for each custom feature and lets you tick which mods go in the pack, split into requested, recommended and extra mods with a running count. Dark volcanic look with lava-orange bars, like a game launcher or XP bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16130f;--band:#211b15;--card:#2a221a;--line:#3d3226;--ink:#f3ece2;--dim:#b9ab98;--lava:#ff7a1a;--lava2:#ffb347;--moss:#7cc04b;--sky:#5fb3e8}
+:root[data-theme=light]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Pixelify Sans",Rubik,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:14px}
+a{color:var(--lava2)}
+.band{padding-block:clamp(26px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(#2b1d14,#16130f);position:relative;overflow:hidden}
+.hero svg.mt{position:absolute;right:-40px;bottom:0;width:min(560px,70vw);height:auto;opacity:.95;pointer-events:none}
+.hero .wrap{position:relative}
+.sub{color:var(--dim);margin:10px 0 22px;max-width:60ch}
+.overall{background:#0e0b08;border:2px solid var(--line);border-radius:6px;padding:16px;max-width:680px}
+.overall .lbl{display:flex;justify-content:space-between;gap:12px;font-family:"Pixelify Sans",sans-serif;font-size:22px}
+.xp{height:22px;background:#1f1812;border:2px solid #000;border-radius:3px;overflow:hidden;margin-top:10px}
+.xp i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--lava) 0 18px,var(--lava2) 18px 20px);transition:width .6s}
+.upd{color:var(--dim);font-size:14px;margin-top:8px}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px 28px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center}
+.row .bar{grid-column:1/-1;height:12px;background:#0e0b08;border:1px solid #000;border-radius:2px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--lava)}
+.row.done .bar i{background:var(--moss)}
+.row b{font-weight:500}.row span{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.alt{background:var(--band)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px}
+.feat h3{font-size:20px;margin-bottom:6px}
+.feat p{margin:0;color:var(--dim);font-size:15px}
+.pair{display:inline-block;font-size:13px;color:#16130f;background:var(--lava2);border-radius:3px;padding:0 6px;margin-top:8px}
+.pickhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:14px}
+.count{font-family:"Pixelify Sans",sans-serif;font-size:22px}
+.count small{font-family:Rubik,sans-serif;font-size:14px;color:var(--dim);display:block}
+.target{height:10px;background:#0e0b08;border:1px solid #000;border-radius:2px;position:relative;margin-top:6px;width:min(360px,80vw)}
+.target i{display:block;height:100%;background:var(--sky)}
+.target em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input{font:16px Rubik,sans-serif;padding:10px 12px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:#0e0b08;color:var(--ink);flex:1 1 220px}
+button{font:500 15px Rubik,sans-serif;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--lava);color:#16130f;border-color:var(--lava)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.mod{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer}
+.mod.on{border-color:var(--moss)}
+.mod input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--moss)}
+.mod .t{font-weight:600}
+.mod .w{grid-column:2;color:var(--dim);font-size:14px}
+.mod .m{grid-column:2;font-size:13px;color:var(--dim)}
+.tag{font-size:12px;border-radius:3px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.tag.requested{background:var(--lava2);color:#16130f}.tag.recommended{background:#3f5f2a;color:#e8f6dc}.tag.extras{background:#24435a;color:#dceefb}
+details{margin-top:18px;color:var(--dim)}
+details li{margin:2px 0}
+.note{color:var(--dim);font-size:14px;margin-top:10px}
+.status{font-size:14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){.xp i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <svg class="mt" viewBox="0 0 560 300" aria-hidden="true">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient></defs>
+    <ellipse cx="300" cy="60" rx="70" ry="40" fill="#6b5a4a" opacity=".35"/>
+    <ellipse cx="330" cy="30" rx="50" ry="26" fill="#6b5a4a" opacity=".25"/>
+    <path d="M40 300 C170 250 230 120 262 74 L338 74 C370 120 430 250 560 300Z" fill="#3a2f27"/>
+    <path d="M300 74 L338 74 C370 120 430 250 560 300 L420 300 C380 230 330 140 300 74Z" fill="#2a221b"/>
+    <path d="M262 74 L338 74 L330 86 L270 86Z" fill="#ff7a1a"/>
+    <path d="M286 86 C280 140 262 190 240 300 L262 300 C276 220 292 150 298 86Z" fill="#ff7a1a" opacity=".85"/>
+    <path d="M318 86 C330 130 350 170 372 220" stroke="#ffb347" stroke-width="5" fill="none" opacity=".7"/>
+    <rect x="200" y="0" width="200" height="90" fill="url(#sk)"/>
+  </svg>
+  <div class="wrap">
+    <h1>R Modded progress</h1>
+    <p class="sub">Sam and Sean's Hexxit-style pack · Minecraft 1.21.1 · NeoForge. Six agents are building the custom mod in three developer + artist pairs.</p>
+    <div class="overall">
+      <div class="lbl"><span>Overall</span><span id="ovp">0%</span></div>
+      <div class="xp"><i id="ovb" style="width:0%"></i></div>
+      <div class="upd" id="upd">Loading the latest progress…</div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Build progress</h2>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Mods we're building</h2>
+    <div class="feats" id="feats"></div>
+    <p class="note">A = Volcanoes &amp; Creatures pair · B = Ships, Weather &amp; Military pair · C = Peppers, Towns &amp; Guides pair. Names are placeholders until Sam and Sean rename them.</p>
+  </div>
+</section>
+
+<section class="band" id="picker">
+  <div class="wrap">
+    <div class="pickhead">
+      <h2>Pick the modpack</h2>
+      <div class="count"><span id="cnt">0</span> mods selected<small>Target 80–260, plus the custom mod. Every mod here has a 1.21.1 NeoForge version.</small>
+        <div class="target"><i id="tb" style="width:0%"></i><em style="left:30.8%"></em><em style="left:100%;transform:translateX(-2px)"></em></div>
+      </div>
+    </div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search mods" aria-label="Search mods">
+      <button id="f-all" aria-pressed="true">All</button>
+      <button id="f-requested" aria-pressed="false">You asked for</button>
+      <button id="f-recommended" aria-pressed="false">Recommended</button>
+      <button id="f-extras" aria-pressed="false">Extras</button>
+      <button id="f-on" aria-pressed="false">Selected only</button>
+    </div>
+    <div class="status" id="sync">Your ticks save automatically once the page connects.</div>
+    <div class="list" id="list"></div>
+    <details id="miss"><summary>Checked but not available for 1.21.1 NeoForge on Modrinth</summary><ul id="missl"></ul></details>
+  </div>
+</section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const label = {requested:'asked for', recommended:'recommended', extras:'extra'};
+const picks = {};            // slug -> bool overrides from db
+let filter = 'all', db = null;
+
+const isOn = m => m.s in picks ? picks[m.s] : m.c !== 'extras';
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? Math.round(n/1e3)+'k' : String(n);
+
+function drawProgress(p){
+  const items = (p && p.items) || [];
+  const ov = Math.max(0, Math.min(100, Number(p && p.overall) || 0));
+  $('ovp').textContent = ov + '%';
+  $('ovb').style.width = ov + '%';
+  $('upd').textContent = p && p.updated ? 'Last update: ' + p.updated + (p.note ? ' · ' + p.note : '') : 'Showing the starting snapshot.';
+  $('rows').innerHTML = items.map(it => {
+    const v = Math.max(0, Math.min(100, Number(it.p) || 0));
+    return `<div class="row${v >= 100 ? ' done' : ''}"><b>${esc(it.n)}</b><span>${v}%</span><div class="bar"><i style="width:${v}%"></i></div></div>`;
+  }).join('');
+}
+
+function drawFeats(){
+  $('feats').innerHTML = D.building.map(([n, d, p]) => `<div class="feat"><h3>${esc(n)}</h3><p>${esc(d)}</p><span class="pair">Pair ${esc(p)}</span></div>`).join('');
+  $('missl').innerHTML = D.missing.map(m => `<li>${esc(m.s)}: ${esc(m.w)} (${esc(m.r)})</li>`).join('');
+}
+
+function visible(){
+  const q = $('q').value.trim().toLowerCase();
+  return D.mods.filter(m => (filter === 'all' || (filter === 'on' ? isOn(m) : m.c === filter)) &&
+    (!q || (m.t + ' ' + m.w + ' ' + m.s).toLowerCase().includes(q)));
+}
+
+function drawList(){
+  $('list').innerHTML = visible().map(m => `<label class="mod${isOn(m) ? ' on' : ''}" data-s="${esc(m.s)}">
+    <input type="checkbox" id="pk-${esc(m.s)}" ${isOn(m) ? 'checked' : ''}>
+    <span class="t">${esc(m.t)}<span class="tag ${esc(m.c)}">${esc(label[m.c])}</span></span>
+    <span class="w">${esc(m.w)}</span>
+    <span class="m">${fmt(m.d)} downloads · ${esc(m.side)} · <a href="${esc(m.u)}">Modrinth</a></span></label>`).join('');
+  drawCount();
+}
+
+function drawCount(){
+  const n = D.mods.filter(isOn).length;
+  $('cnt').textContent = n;
+  $('tb').style.width = Math.min(100, n / 260 * 100) + '%';
+}
+
+$('list').addEventListener('change', async e => {
+  const box = e.target.closest('input[type=checkbox]'); if (!box) return;
+  const card = box.closest('.mod'); const s = card.dataset.s;
+  picks[s] = box.checked; card.classList.toggle('on', box.checked); drawCount();
+  if (!db) { $('sync').textContent = 'Not connected: this tick only lasts until you reload.'; return; }
+  try { await db.doc('picks/' + s).set({on: box.checked}); $('sync').textContent = 'Saved.'; }
+  catch (err) { $('sync').textContent = 'Couldn\u2019t save that tick: ' + (err && err.message || 'unknown error'); }
+});
+for (const f of ['all','requested','recommended','extras','on']) $('f-' + f).addEventListener('click', () => {
+  filter = f; for (const g of ['all','requested','recommended','extras','on']) $('f-' + g).setAttribute('aria-pressed', String(g === f)); drawList();
+});
+$('q').addEventListener('input', drawList);
+
+addEventListener('claude:export', e => e.detail.setRows('#list', D.mods.map(m => ({Mod: m.t, Group: label[m.c], Selected: isOn(m) ? 'yes' : 'no', Why: m.w, Link: m.u}))));
+
+drawProgress(D.progress); drawFeats(); drawList();
+
+(async () => {
+  try {
+    db = await (window.claude && window.claude.use ? window.claude.use('db') : null);
+  } catch (_) { db = null; }
+  if (!db) { $('sync').textContent = 'Not connected to saving right now: ticks last until you reload.'; return; }
+  $('sync').textContent = 'Connected: your ticks save for Sam, Sean and Claude to see.';
+  db.collection('picks').onSnapshot(snap => {
+    for (const d of snap.docs) { const v = d.data(); if (typeof v.on === 'boolean') picks[d.id] = v.on; }
+    drawList();
+  }, () => { $('sync').textContent = 'Couldn\u2019t load saved ticks.'; });
+  db.doc('status/current').onSnapshot(s => { if (s.exists) drawProgress(s.data()); }, () => {});
+})();
+}
+</script>
+</body>
+</html>
