@@ -70,11 +70,21 @@ final class Patrols {
         var id=UUID.randomUUID();
         var mood=Marine.choose(level.random.nextInt(100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
         int kit=level.random.nextInt(4);
+        var spawned=new ArrayList<Marine>();
         for(var pos:positions) {
             var marine=MilitaryModule.MARINE.get().create(level);
+            if(marine==null) {
+                spawned.forEach(Marine::discard);
+                return false;
+            }
             marine.setPos(pos.getBottomCenter());
             marine.deploy(id,mood,exit,level.getGameTime()+6000,kit++%4);
-            if(!level.addFreshEntity(marine)) return false;
+            if(!level.addFreshEntity(marine)) {
+                marine.discard();
+                spawned.forEach(Marine::discard);
+                return false;
+            }
+            spawned.add(marine);
         }
         return true;
     }
