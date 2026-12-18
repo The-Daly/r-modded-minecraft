@@ -67,3 +67,9 @@ Add configurable custom jukebox songs with original disc artwork, licensed or us
 Sam requested AS50, .308 sniper and .338 Lapua Magnum AWP-style items, all using the existing heavy ammunition tier. Give each original custom assets, distinct handling, scoped views and fictional Minecraft projectile gravity with reticle markings calibrated solely to game physics. No real-world ballistic calibration.
 
 Requested mob-only headshot rule: a valid headshot against a full-health ordinary mob leaves it at half a heart (1 HP); an already injured ordinary mob is defeated. Body shots retain the heavy-ammo baseline. Proposed safeguards pending approval: exclude bosses and players from this special rule, preserve server-side hit validation and friendly faction protections, and test armor interactions. These are design requirements, not implemented features.
+
+## Proposed Minecraft sniper expansion
+
+User-approved concept: AS50, .308 precision rifle and .338 Lapua Magnum AWP-style rifle, using the existing heavy ammunition tier. Distinct custom assets and scoped views with fictional Minecraft projectile gravity and matching game-only reticle markings. No real-world ballistic calibration.
+
+PvE balance rule: a qualifying in-game headshot on a full-health ordinary mob leaves 1 HP (half a heart); an already injured ordinary mob is defeated. Boss mobs are exempt from this special rule and use ordinary balanced damage. Player targets are also excluded from the special PvE rule. Boss classification should support modded bosses and configurable exclusions. Exact scope handling, boss exclusions and interactions with armor and damage immunity require design and tests. Planned only; not implemented.
