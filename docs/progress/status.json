@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Initial shared biome tags pushed. Validate CI, then test full worldgen stack and audit remaining runtime restrictions.",
+  "task": "Modern arsenal initial implementation and ammo recipes pushed. Worldgen stack workflow passed at 7179634. Next validate modern tests, add weapon recipes, unique assets and repair integration.",
   "groups": {
     "Peppers": [
       [
@@ -230,13 +230,13 @@
     "Modern weapons expansion": [
       [
         "Modern arsenal",
-        0,
-        "Recover unpublished development and verify shared Guns module integration"
+        1,
+        "Nine weapon items, names and temporary custom models committed; crafting, unique art and validation pending"
       ],
       [
         "Ammunition and rockets",
-        0,
-        "Verify in-game ammo categories and distinct rocket behavior"
+        1,
+        "Three ammo tiers and Minecraft recipes committed; new tests pending; rockets not implemented"
       ],
       [
         "Assets and NPC integration",
