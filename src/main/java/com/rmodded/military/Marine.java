@@ -95,6 +95,18 @@ final class Marine extends PathfinderMob {
         setDropChance(EquipmentSlot.MAINHAND,mood==Mood.FRIENDLY?0:0.12F);
         setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
     }
+    /** Explicit class deployment for future faction encounters.
+     * Existing patrol and camp callers continue using legacy deployment.
+     */
+    void deployClass(UUID id, ResourceLocation identity, Mood attitude, BlockPos goal, long until, MarineRole assignedRole, int visualKit) {
+        java.util.Objects.requireNonNull(assignedRole);
+        setFaction(identity);
+        int kit=visualKit&3;
+        deploy(id,attitude,goal,until,kit);
+        role=assignedRole;
+        setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(FactionEquipment.primary(faction,role,mood,kit)));
+    }
+
     @Override protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));
         goalSelector.addGoal(1,new MeleeAttackGoal(this,1.05,true));
