@@ -47,6 +47,19 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void factionEquipment(GameTestHelper h) {
+        var unknown=net.minecraft.resources.ResourceLocation.parse("rmodded:future_faction");
+        for(var role:MarineRole.values()) for(var mood:Marine.Mood.values()) {
+            var item=FactionEquipment.primary(Marine.AMERICAN,role,mood,1);
+            h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("rmodded"),"Non-custom equipment");
+            h.assertTrue(item==FactionEquipment.primary(Marine.AMERICAN,role,Marine.Mood.FRIENDLY,1),"Disposition changed faction profile");
+            for(int kit=0;kit<4;kit++)
+                h.assertTrue(FactionEquipment.primary(unknown,role,mood,kit)==Marine.loadout(mood,kit),"Unknown faction lost legacy fallback");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void rolePersistence(GameTestHelper h) {
         var marine=MilitaryModule.MARINE.get().create(h.getLevel());
         marine.deploy(java.util.UUID.randomUUID(),Marine.Mood.FRIENDLY,null,0,1);
