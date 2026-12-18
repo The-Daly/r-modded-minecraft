@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Modern core and crafting resources validated; repair and recipe-output tests pending. Audit gameplay assumptions and worldgen placement before release.",
+  "task": "34/34 tests passed in both environments at 504c15bb; ship reliability regression build ccdffdb2 succeeded. Merchant stock regression validation pending. Next: world placement checks and remaining asset work.",
   "groups": {
     "Peppers": [
       [
@@ -77,12 +77,12 @@
       [
         "Sloop",
         3,
-        "Check both deck chests, fittings and rider visibility together"
+        "Cargo and fitting regression build passed; verify both deck chests, furnace menus and riders together"
       ],
       [
         "Galleon",
         3,
-        "Check 162 slots, loaded handling and cannon aim together"
+        "Cargo and fitting regression build passed; verify 162 slots, loaded handling and cannon aim together"
       ]
     ],
     "Weather": [
@@ -231,12 +231,12 @@
       [
         "Modern arsenal",
         1,
-        "Nine items and crafting resources validated; temporary art, controls and actual combat balance remain open"
+        "Nine items, recipes and repair eligibility validated; unique art, actual anvil menus and combat balance remain open"
       ],
       [
         "Ammunition and rockets",
         1,
-        "Three ammo tiers validated in initial tests; expanded recipe output checks pending; rockets not implemented"
+        "Three ammo tiers and recipe outputs validated; rockets not implemented"
       ],
       [
         "Assets and NPC integration",
