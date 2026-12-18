@@ -99,3 +99,7 @@ Military encounters should feel like organized Minecraft armies. Proposed initia
 ### Military headquarters landmark
 
 Rare large original Minecraft compound with distinctive silhouette, command building, barracks, watchtowers, armory, vehicle-themed decorative yard, communications tower, underground supply vault and faction banners. Treat as a late-game expedition with officer-controlled bounded encounter waves, readable game objectives, optional cross-mod loot and Revival Money, unique trophy and guide entry. Preserve terrain compatibility, structure spacing, persistent completion and multiplayer reward integrity. Architecture and encounter balance require visual and gameplay testing. Planned only.
+
+### Optional roaming patrol officers
+
+Not every roaming patrol has an officer. Officer presence should visibly signal a more challenging Minecraft encounter. Ordinary patrols can roam without officers; officer-led patrols are a distinct, less common variant with bounded reinforcement eligibility. Preserve friendly and toll behavior, and make officer probability configurable independently of population. Fixed headquarters may require officers. Planned only; supersedes any earlier mandatory patrol officer composition.
