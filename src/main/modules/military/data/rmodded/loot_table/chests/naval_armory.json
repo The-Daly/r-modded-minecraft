@@ -146,6 +146,74 @@
           "count": 3
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Empty Berth",
+                  "author": "Watch Officer",
+                  "pages": [
+                    "{\"text\":\"RESTRICTED\\n\\nWe have drawn rations for a ship that has never tied up at this dock. Every Thursday its cook signs for flour, salt and twelve tins of peaches.\"}",
+                    "{\"text\":\"This week I waited by the scales. A girl in a school coat collected the order. I signed the receipt myself.\\n\\nLeave the ship on the rolls.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Low Tide",
+                  "author": "D. Park",
+                  "pages": [
+                    "{\"text\":\"My brother used to dive here. He could stay down for a minute if I counted slowly.\\n\\nToday he went over the side to untangle a line.\"}",
+                    "{\"text\":\"I counted to six hundred. He came up angry because I'd called for help.\\n\\nHe won't take his scarf off, even below deck.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Last Ferry",
+                  "author": "Tess",
+                  "pages": [
+                    "{\"text\":\"Ben,\\n\\nThey took the ferry for the evacuation. I painted our address under the last bench. If you get aboard, leave me a word there.\"}",
+                    "{\"text\":\"I crossed again today. There were thirty addresses under that bench.\\n\\nI copied them all. Maybe I can find somebody else's brother while I look for mine.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

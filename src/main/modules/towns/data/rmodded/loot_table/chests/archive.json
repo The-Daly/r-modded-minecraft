@@ -80,6 +80,44 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "The Fourth Drawer",
+                  "author": "M. Vale",
+                  "pages": [
+                    "{\"text\":\"The county sent a man to take the wildlife reports. He took the folders marked SICK and DEAD. He left the fourth drawer alone.\"}",
+                    "{\"text\":\"I asked why. He said there wasn't a box on his form for animals that had come back.\\n\\nI have the key. Ask for a book on birds.\"}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:written_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:written_book_content": {
+                  "title": "Corrected Minutes",
+                  "author": "Clerk 12",
+                  "pages": [
+                    "{\"text\":\"PRIVATE COPY\\n\\nThe public minutes say the council voted to close the clinic. We voted to keep it open. Someone changed one word before the paper went to print.\"}",
+                    "{\"text\":\"The nurse still comes in through the laundry door. If you need her, leave a towel on the line. Please keep this page out of the public file.\"}"
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     }
