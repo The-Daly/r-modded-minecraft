@@ -47,6 +47,24 @@ public class CampTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void patrolPlacement(GameTestHelper h) {
+        var origin=new net.minecraft.core.BlockPos(0,64,0);
+        for(var axis:net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            for(int count=4;count<=16;count++) {
+                var positions=new java.util.HashSet<net.minecraft.core.BlockPos>();
+                for(int i=0;i<count;i++) {
+                    var pos=Patrols.placementColumn(origin,axis,i,true);
+                    h.assertTrue(positions.add(pos),"Duplicate spawn column");
+                    h.assertTrue(pos.getY()==origin.getY() && pos.distSqr(origin)<=104,"Expanded placement outside expected bounds");
+                }
+            }
+            for(int i=0;i<4;i++)
+                h.assertTrue(Patrols.placementColumn(origin,axis,i,false).equals(origin.relative(axis,2*i)),"Legacy placement changed");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void patrolCompositions(GameTestHelper h) {
         var random=net.minecraft.util.RandomSource.create(824913L);
         for(var variant:PatrolVariant.values()) {
