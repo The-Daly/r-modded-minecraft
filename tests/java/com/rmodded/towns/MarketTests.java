@@ -32,6 +32,16 @@ public class MarketTests {
             var sale=grower.getOffers().getFirst();
             var peppers=sale.getCostA().copy();
             h.assertTrue(sale.take(peppers,ItemStack.EMPTY) && peppers.isEmpty(),"Pepper sale failed");
+            sale.increaseUses();
+            int used=sale.getUses();
+            visit(h,grower,"SecondSeller");
+            h.assertTrue(grower.getOffers().getFirst().getUses()==used,"Second seller reset pepper stock");
+            var growerCopy=EntityType.VILLAGER.create(h.getLevel());
+            growerCopy.load(grower.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            visit(h,growerCopy,"ReturningSeller");
+            h.assertTrue(growerCopy.getOffers().getFirst().getUses()==used,"Reload reset pepper stock");
+            Market.refresh(growerCopy,h.getLevel().getDayTime()+24000);
+            h.assertTrue(growerCopy.getOffers().getFirst().getUses()==0,"Pepper stock failed daily reset");
             var payment=sale.assemble();
             h.assertTrue(payment.is(money),"Wrong payout");
             var purchase=shop.getOffers().getFirst();
