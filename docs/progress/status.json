@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Faction and role foundations committed; army population definitions added. Next: encounter composition and validation; optional officers, HQ and twelve bosses documented.",
+  "task": "Validated build 48164980 (run 50384481286) passed standard and pinned worldgen GameTests. Next: safe opt-in encounter integration, then full-pack compatibility and multiplayer release gates.",
   "groups": {
     "Peppers": [
       [
@@ -148,12 +148,12 @@
       [
         "Extensible factions",
         1,
-        "Faction and role persistence, seven role profiles, opt-in deployment and tests committed; validation pending"
+        "Faction persistence, role profiles and opt-in deployment tests passed in run 50384481286; original art and natural deployment pending"
       ],
       [
         "Army compositions",
         1,
-        "Five population ranges defined; optional officers and natural spawning pending"
+        "Population bounds, optional officers and randomized roster tests passed in run 50384481286; configurable probability tests pending; natural spawning remains legacy"
       ],
       [
         "Officer reinforcements",
