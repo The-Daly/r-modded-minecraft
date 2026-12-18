@@ -99,6 +99,8 @@ public class ArsenalTests {
         h.assertTrue(p.getInventory().countItem(Arsenal.MEDIUM.get())==2,"Wrong tier consumed");
         h.assertTrue(stack.getDamageValue()==1,"Wrong durability cost");
         h.assertTrue(stack.getMaxDamage()==3000,"Wrong durability limit");
+        h.assertTrue(gun.isValidRepairItem(stack,new ItemStack(Items.IRON_INGOT)),"Iron repair rejected");
+        h.assertTrue(!gun.isValidRepairItem(stack,new ItemStack(Items.DIRT)),"Invalid repair accepted");
         h.assertTrue(p.getCooldowns().isOnCooldown(Arsenal.M60.get()),"Modern swap bypassed cooldown");
         h.assertTrue(Arsenal.GLOCK.get().power==2 && Arsenal.AK47.get().power==3 && Arsenal.M14.get().power==6,"Wrong damage tiers");
         h.succeed();
