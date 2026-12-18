@@ -76,6 +76,38 @@ jobs:
           name: rmodded-${{ github.sha }}
           path: ci-artifacts/*.jar
           if-no-files-found: error
+      - name: Assemble playtest kit and verify both staging modes
+        run: |
+          mkdir kit
+          cp ci-artifacts/*.jar tools/Stage.ps1 kit/
+          cp docs/PLAYTEST.md kit/README.txt
+          git rev-parse HEAD > kit/revision.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          wanted = {'patchouli','more-creeps-and-weirdos-revival','biomes-o-plenty','terrablender','glitchcore','terralith','tectonic','lithostitched'}
+          entries = []
+          for path in ('modpack/verified.json','modpack/curseforge.json'):
+              for item in json.loads(Path(path).read_text()):
+                  if item['slug'] in wanted:
+                      entry = {k:item[k] for k in ('file','download','sha512')}
+                      entry['core'] = item['slug'] in {'patchouli','more-creeps-and-weirdos-revival'}
+                      entries.append(entry)
+          Path('kit/dependencies.json').write_text(json.dumps(entries,indent=2))
+          PY
+          pwsh -NoProfile -File kit/Stage.ps1 -SourceDirectory run/mods
+          pwsh -NoProfile -File kit/Stage.ps1 -SourceDirectory run/mods -CoreOnly
+      - name: Upload playtest kit without third-party JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: remmy-playtest-${{ github.sha }}
+          path: |
+            kit/*.jar
+            kit/README.txt
+            kit/Stage.ps1
+            kit/revision.txt
+            kit/dependencies.json
+          if-no-files-found: error
       - name: Upload diagnostic logs
         if: always()
         uses: actions/upload-artifact@v4
