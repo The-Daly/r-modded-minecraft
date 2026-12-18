@@ -32,3 +32,77 @@ tasks.withType(ProcessResources).configureEach {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// ---------------------------------------------------------------------------------------------
+// Module resources.  Every feature module keeps its assets/data under src/main/modules/<module>/
+// so parallel work never edits the same file.  This task merges them:
+//   * lang files (assets/*/lang/*.json)          -> keys merged; a key defined twice is an error
+//   * tag files  (data/*/tags/**.json)            -> "values" lists unioned, "replace" must agree
+//   * any other path present in two modules       -> build error (pick one owner)
+// ---------------------------------------------------------------------------------------------
+def moduleRoot = file('src/main/modules')
+def mergedResources = layout.buildDirectory.dir('generated/moduleResources')
+
+tasks.register('mergeModuleResources') {
+    inputs.dir(moduleRoot).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(mergedResources)
+    doLast {
+        def out = mergedResources.get().asFile
+        project.delete(out)
+        out.mkdirs()
+        def slurper = new groovy.json.JsonSlurper()
+        def owners = [:]          // relative path -> module that wrote it
+        def merged = [:]          // relative path -> merged json object (lang/tags)
+        moduleRoot.listFiles().findAll { it.isDirectory() }.sort { it.name }.each { mod ->
+            mod.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                def rel = mod.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                boolean isLang = rel ==~ /assets\/[^\/]+\/lang\/[^\/]+\.json/
+                boolean isTag = rel ==~ /data\/[^\/]+\/tags\/.+\.json/
+                if (isLang || isTag) {
+                    def json
+                    try { json = slurper.parse(f) } catch (Exception e) {
+                        throw new GradleException("Invalid JSON in modules/${mod.name}/${rel}: ${e.message}")
+                    }
+                    if (!merged.containsKey(rel)) {
+                        merged[rel] = isTag ? [replace: json.replace ?: false, values: []] : [:]
+                    }
+                    if (isLang) {
+                        json.each { k, v ->
+                            if (merged[rel].containsKey(k)) {
+                                throw new GradleException("Lang key '${k}' defined twice (second time in module ${mod.name}, ${rel})")
+                            }
+                            merged[rel][k] = v
+                        }
+                    } else {
+                        if ((json.replace ?: false) != merged[rel].replace) {
+                            throw new GradleException("Tag ${rel}: modules disagree on 'replace'")
+                        }
+                        (json.values ?: []).each { v -> if (!merged[rel].values.contains(v)) merged[rel].values << v }
+                    }
+                    owners[rel] = (owners[rel] ? owners[rel] + ',' : '') + mod.name
+                } else {
+                    if (owners.containsKey(rel)) {
+                        throw new GradleException("Resource ${rel} exists in modules ${owners[rel]} and ${mod.name}; only one module may own it")
+                    }
+                    owners[rel] = mod.name
+                    def target = new File(out, rel)
+                    target.parentFile.mkdirs()
+                    target.bytes = f.bytes
+                }
+            }
+        }
+        merged.each { rel, json ->
+            def target = new File(out, rel)
+            target.parentFile.mkdirs()
+            def sorted = (json instanceof Map && !json.containsKey('values')) ? new TreeMap(json) : json
+            target.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(sorted))
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir(mergedResources)
+tasks.named('processResources') { dependsOn 'mergeModuleResources' }
+// IDE/run tasks also read resources
+afterEvaluate {
+    tasks.matching { it.name.startsWith('prepare') || it.name == 'sourcesJar' }.configureEach { dependsOn 'mergeModuleResources' }
+}

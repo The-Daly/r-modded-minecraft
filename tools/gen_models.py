@@ -2,21 +2,22 @@
 """Single source of truth for R Modded Extras entity models.
 
 Generates:
-  * src/main/java/com/rmodded/client/model/GeneratedLayers.java  (LayerDefinitions)
-  * src/main/resources/assets/rmodded/textures/entity/*.png     (textures painted to the same UV map)
+  * src/main/java/com/rmodded/client/model/gen/<JAVA_CLASS>.java  (LayerDefinitions)
+  * <TEX_DIR>/*.png  (textures painted to the same UV map)
 
 Coordinates are standard Minecraft entity-model pixels: y points down, y=24 is the ground,
 the front of a creature faces -Z.  Box sizes must be whole pixels so UVs line up.
 
-Run from the repository root:  python3 tools/gen_models.py
+Run from the repository root:  python3 tools/gen_models.py [spec ...]
+Specs live in tools/models/<name>.py (MODELS, JAVA_CLASS, TEX_DIR).
 """
 import os
 import random
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JAVA_OUT = os.path.join(ROOT, "src/main/java/com/rmodded/client/model/GeneratedLayers.java")
-TEX_DIR = os.path.join(ROOT, "src/main/resources/assets/rmodded/textures/entity")
+JAVA_DIR = os.path.join(ROOT, "src/main/java/com/rmodded/client/model/gen")
+SPEC_DIR = os.path.join(ROOT, "tools/models")
 
 
 def hexc(s):
@@ -40,170 +41,6 @@ def jitter(rng, c, amt):
 
 def B(o, s, c, *deco, mirror=False):
     return dict(o=o, s=s, c=c, deco=list(deco), mirror=mirror)
-
-
-def gnome_parts():
-    return [
-        ("body", "root", (0, 13, 0), (0, 0, 0), [B((-3, 0, -2), (6, 7, 4), "shirt", ("front", "belt", "belt"))]),
-        ("head", "root", (0, 13, 0), (0, 0, 0), [
-            B((-3, -6, -3), (6, 6, 6), "skin", ("front", "eyes", "eye", 2, 1), ("front", "nose", "nose")),
-            B((-3, -2, -3.6), (6, 5, 1), "beard", ("front", "noise", "beard_dark")),
-            B((-3.5, -8, -3.5), (7, 2, 7), "hat"),
-            B((-2.5, -10, -2.5), (5, 2, 5), "hat"),
-            B((-1.5, -12, -1.5), (3, 2, 3), "hat"),
-            B((-0.5, -14, -0.5), (1, 2, 1), "hat_tip"),
-        ]),
-        ("right_arm", "root", (-4, 14, 0), (0, 0, 0), [B((-1, -1, -1), (2, 6, 2), "shirt", ("bottom", "fill", "skin"))]),
-        ("left_arm", "root", (4, 14, 0), (0, 0, 0), [B((-1, -1, -1), (2, 6, 2), "shirt", ("bottom", "fill", "skin"))]),
-        ("right_leg", "root", (-1.5, 20, 0), (0, 0, 0), [B((-1, 0, -1), (2, 4, 2), "boots")]),
-        ("left_leg", "root", (1.5, 20, 0), (0, 0, 0), [B((-1, 0, -1), (2, 4, 2), "boots")]),
-    ]
-
-
-MODELS = {
-    # ---------------- creatures ----------------
-    "gremlin": dict(layer="gremlin", parts=[
-        ("body", "root", (0, 13, 0), (0, 0, 0), [B((-3, 0, -2), (6, 6, 4), "rags", ("all", "noise", "rags_dark"))]),
-        ("head", "root", (0, 13, 0), (0, 0, 0), [
-            B((-3, -6, -3), (6, 6, 6), "skin", ("front", "eyes", "eye", 2, 1), ("front", "teeth", "tooth"), ("all", "noise", "skin_dark")),
-            B((3, -5, -0.5), (3, 3, 1), "skin_dark"),
-            B((-6, -5, -0.5), (3, 3, 1), "skin_dark"),
-        ]),
-        ("right_arm", "root", (-4, 14, 0), (0, 0, 0), [B((-1, -1, -1), (2, 8, 2), "skin")]),
-        ("left_arm", "root", (4, 14, 0), (0, 0, 0), [B((-1, -1, -1), (2, 8, 2), "skin")]),
-        ("right_leg", "root", (-1.5, 19, 0), (0, 0, 0), [B((-1, 0, -1), (2, 5, 2), "skin")]),
-        ("left_leg", "root", (1.5, 19, 0), (0, 0, 0), [B((-1, 0, -1), (2, 5, 2), "skin")]),
-    ], textures={
-        "gremlin": dict(skin="#5d8f3b", skin_dark="#3f6627", rags="#6b4a2b", rags_dark="#4a3019", eye="#ffe14d", tooth="#f2f0e0"),
-    }),
-    "boomling": dict(layer="boomling", parts=[
-        ("body", "root", (0, 12, 0), (0, 0, 0), [B((-4, 0, -3), (8, 7, 6), "belly", ("all", "spots", "spot"))]),
-        ("head", "root", (0, 12, 0), (0, 0, 0), [
-            B((-3, -5, -3), (6, 5, 6), "skin", ("front", "eyes", "eye", 1, 1), ("front", "teeth", "tooth")),
-            B((-0.5, -8, -0.5), (1, 3, 1), "fuse"),
-            B((-1, -10, -1), (2, 2, 2), "spark"),
-        ]),
-        ("right_arm", "root", (-5, 13, 0), (0, 0, 0), [B((-1, -1, -1), (2, 5, 2), "skin")]),
-        ("left_arm", "root", (5, 13, 0), (0, 0, 0), [B((-1, -1, -1), (2, 5, 2), "skin")]),
-        ("right_leg", "root", (-2, 19, 0), (0, 0, 0), [B((-1, 0, -1), (2, 5, 2), "skin")]),
-        ("left_leg", "root", (2, 19, 0), (0, 0, 0), [B((-1, 0, -1), (2, 5, 2), "skin")]),
-    ], textures={
-        "boomling": dict(skin="#c4512b", belly="#e8a03a", spot="#b33a1f", fuse="#262626", spark="#ffe85c", eye="#ffffff", tooth="#fff6d0"),
-    }),
-    "gnome": dict(layer="gnome", parts=gnome_parts(), textures={
-        "forest_gnome": dict(skin="#e9b58f", beard="#f2f2f2", beard_dark="#d9d9d9", hat="#c8262b", hat_tip="#e04048", shirt="#2f5fb3",
-                             boots="#5a3a1e", belt="#3b2510", eye="#1a1a1a", nose="#d98f6c"),
-        "magma_gnome": dict(skin="#3a2626", beard="#6e6e6e", beard_dark="#555555", hat="#ff7a1a", hat_tip="#ffd24a", shirt="#1e1a1a",
-                            boots="#2b1b14", belt="#ff5a00", eye="#ffb000", nose="#5a3030"),
-    }),
-    "troll": dict(layer="troll", parts=[
-        ("body", "root", (0, 12, 0), (0, 0, 0), [
-            B((-8, -14, -5), (16, 14, 10), "skin", ("all", "spots", "moss")),
-            B((-8.5, -3, -5.5), (17, 4, 11), "cloth", ("all", "noise", "cloth_dark")),
-        ]),
-        ("head", "root", (0, -2, -3), (0, 0, 0), [
-            B((-5, -9, -5), (10, 9, 9), "skin", ("front", "eyes", "eye", 2, 3), ("front", "brow", "skin_dark"), ("all", "spots", "moss")),
-            B((-1.5, -6, -6), (3, 3, 1), "skin_dark"),
-            B((-4, -3, -6), (1, 3, 1), "tusk"),
-            B((3, -3, -6), (1, 3, 1), "tusk"),
-        ]),
-        ("right_arm", "root", (-10, 0, 0), (0, 0, 0), [B((-3, -2, -3), (6, 20, 6), "skin", ("all", "spots", "moss"))]),
-        ("left_arm", "root", (10, 0, 0), (0, 0, 0), [B((-3, -2, -3), (6, 20, 6), "skin", ("all", "spots", "moss"))]),
-        ("right_leg", "root", (-4, 12, 0), (0, 0, 0), [B((-3, 0, -3), (6, 12, 6), "skin", ("all", "spots", "moss"))]),
-        ("left_leg", "root", (4, 12, 0), (0, 0, 0), [B((-3, 0, -3), (6, 12, 6), "skin", ("all", "spots", "moss"))]),
-    ], textures={
-        "troll": dict(skin="#71805e", skin_dark="#535f44", moss="#4b6a35", cloth="#6a4a2a", cloth_dark="#4d3419", eye="#d63a2a", tusk="#ebe3c9"),
-    }),
-    "ember_wisp": dict(layer="ember_wisp", parts=[
-        ("head", "root", (0, 14, 0), (0, 0, 0), [
-            B((-4, -4, -4), (8, 8, 8), "ash", ("all", "cracks", "ember"), ("front", "eyes", "eye", 2, 2)),
-        ]),
-        ("right_wing", "root", (-4, 12, 0), (0, 0, 0), [B((-10, 0, -3), (10, 1, 6), "wing", ("all", "noise", "ember"))]),
-        ("left_wing", "root", (4, 12, 0), (0, 0, 0), [B((0, 0, -3), (10, 1, 6), "wing", ("all", "noise", "ember"))]),
-        ("tail", "root", (0, 18, 1), (0.4, 0, 0), [B((-1, 0, -1), (2, 5, 2), "ember"), ]),
-    ], textures={
-        "ember_wisp": dict(ash="#2b2323", ember="#ff7b1c", wing="#5a2a14", eye="#ffe14d"),
-    }),
-    "gargoyle": dict(layer="gargoyle", parts=[
-        ("body", "root", (0, 8, 0), (0, 0, 0), [B((-4, 0, -2.5), (8, 10, 5), "stone", ("all", "cracks", "stone_dark"))]),
-        ("head", "root", (0, 8, 0), (0, 0, 0), [
-            B((-3.5, -7, -3.5), (7, 7, 7), "stone", ("front", "eyes", "eye", 2, 2), ("front", "teeth", "stone_dark"), ("all", "cracks", "stone_dark")),
-            B((-4, -10, -1), (1, 4, 1), "stone_dark"),
-            B((3, -10, -1), (1, 4, 1), "stone_dark"),
-        ]),
-        ("right_arm", "root", (-5.5, 9, 0), (0, 0, 0), [B((-1.5, -1, -1.5), (3, 10, 3), "stone", ("all", "cracks", "stone_dark"))]),
-        ("left_arm", "root", (5.5, 9, 0), (0, 0, 0), [B((-1.5, -1, -1.5), (3, 10, 3), "stone", ("all", "cracks", "stone_dark"))]),
-        ("right_leg", "root", (-2, 18, 0), (0, 0, 0), [B((-1.5, 0, -1.5), (3, 6, 3), "stone")]),
-        ("left_leg", "root", (2, 18, 0), (0, 0, 0), [B((-1.5, 0, -1.5), (3, 6, 3), "stone")]),
-        ("right_wing", "root", (-2, 10, 2.5), (0, 0.5, 0), [B((-14, -8, 0), (14, 14, 1), "wing", ("all", "veins", "stone_dark"))]),
-        ("left_wing", "root", (2, 10, 2.5), (0, -0.5, 0), [B((0, -8, 0), (14, 14, 1), "wing", ("all", "veins", "stone_dark"))]),
-    ], textures={
-        "gargoyle": dict(stone="#7f7f84", stone_dark="#55555b", wing="#5f5f66", eye="#e0281e"),
-    }),
-    "merchant": dict(layer="pepper_merchant", parts=[
-        ("body", "root", (0, 0, 0), (0, 0, 0), [B((-4, 0, -3), (8, 12, 6), "poncho", ("all", "stripes", "stripe_a", "stripe_b", "stripe_c"))]),
-        ("head", "root", (0, 0, 0), (0, 0, 0), [
-            B((-4, -10, -4), (8, 10, 8), "skin", ("front", "eyes", "eye", 2, 4)),
-            B((-1, -4, -6), (2, 4, 2), "skin_dark"),
-            B((-3, -2, -4.6), (6, 1, 1), "mustache"),
-            B((-8, -9, -8), (16, 1, 16), "straw", ("top", "rings", "straw_dark")),
-            B((-4, -13, -4), (8, 4, 8), "straw", ("all", "band", "band")),
-        ]),
-        ("right_arm", "root", (-5.5, 2, 0), (0, 0, 0), [B((-1.5, -1, -2), (3, 10, 4), "poncho", ("bottom", "fill", "skin"))]),
-        ("left_arm", "root", (5.5, 2, 0), (0, 0, 0), [B((-1.5, -1, -2), (3, 10, 4), "poncho", ("bottom", "fill", "skin"))]),
-        ("right_leg", "root", (-2, 12, 0), (0, 0, 0), [B((-2, 0, -2), (4, 12, 4), "pants")]),
-        ("left_leg", "root", (2, 12, 0), (0, 0, 0), [B((-2, 0, -2), (4, 12, 4), "pants")]),
-    ], textures={
-        "pepper_merchant": dict(skin="#c68a5a", skin_dark="#a86d43", eye="#2a1a10", mustache="#2a1a10", straw="#e6c86e", straw_dark="#c9a84c",
-                                band="#c8262b", poncho="#d83a2a", stripe_a="#f2c230", stripe_b="#2f8f3a", stripe_c="#f2f2f2", pants="#5a4630"),
-    }),
-    # ---------------- ships ----------------
-    "sloop": dict(layer="sloop", parts=[
-        ("hull", "root", (0, 0, 0), (0, 0, 0), [
-            B((-12, 22, -22), (24, 2, 42), "plank", ("all", "planks", "plank_dark")),
-            B((12, 12, -22), (2, 11, 44), "plank", ("all", "planks", "plank_dark")),
-            B((-14, 12, -22), (2, 11, 44), "plank", ("all", "planks", "plank_dark")),
-            B((-12, 12, 20), (24, 11, 2), "plank", ("all", "planks", "plank_dark")),
-            B((-12, 13, -24), (24, 10, 2), "plank", ("all", "planks", "plank_dark")),
-            B((-8, 14, -28), (16, 9, 4), "plank", ("all", "planks", "plank_dark")),
-            B((-3, 15, -32), (6, 8, 4), "plank", ("all", "planks", "plank_dark")),
-            B((-15, 11, -22), (1, 1, 44), "trim"),
-            B((14, 11, -22), (1, 1, 44), "trim"),
-            B((-1, -40, -9), (2, 62, 2), "mast"),
-            B((-1, 6, -8), (2, 2, 26), "mast"),
-            B((-0.5, -48, -9), (1, 6, 8), "flag"),
-        ]),
-        ("sail", "root", (0, -38, -7), (0, 0, 0), [B((-0.5, 0, 0), (1, 44, 24), "sail", ("all", "sail_stripes", "sail_stripe"))]),
-        ("water_patch", "root", (0, 0, 0), (0, 0, 0), [B((-12, 16, -22), (24, 6, 42), "plank")]),
-    ], textures={
-        "sloop": dict(plank="#9c7446", plank_dark="#7a5631", trim="#4a3420", mast="#5c4128", sail="#efe8d6", sail_stripe="#c8262b", flag="#c8262b"),
-    }),
-    "galleon": dict(layer="galleon", parts=[
-        ("hull", "root", (0, 0, 0), (0, 0, 0), [
-            B((-18, 22, -36), (36, 2, 70), "plank", ("all", "planks", "plank_dark")),
-            B((18, 9, -36), (2, 15, 72), "plank", ("all", "planks", "plank_dark"), ("all", "portholes", "trim")),
-            B((-20, 9, -36), (2, 15, 72), "plank", ("all", "planks", "plank_dark"), ("all", "portholes", "trim")),
-            B((-18, 0, 22), (36, 22, 14), "plank", ("all", "planks", "plank_dark"), ("all", "windows", "glass")),
-            B((-19, -2, 21), (38, 2, 16), "trim"),
-            B((-16, 10, -38), (32, 13, 2), "plank", ("all", "planks", "plank_dark")),
-            B((-12, 11, -42), (24, 12, 4), "plank", ("all", "planks", "plank_dark")),
-            B((-7, 12, -46), (14, 11, 4), "plank", ("all", "planks", "plank_dark")),
-            B((-3, 13, -50), (6, 10, 4), "plank", ("all", "planks", "plank_dark")),
-            B((-1, 8, -64), (2, 2, 16), "mast"),
-            B((-1.5, -70, -7), (3, 92, 3), "mast"),
-            B((-1.5, -54, -29), (3, 76, 3), "mast"),
-            B((-24, -66, -8), (48, 2, 2), "mast"),
-            B((-20, -51, -30), (40, 2, 2), "mast"),
-            B((-0.5, -80, -8), (1, 10, 12), "flag"),
-        ]),
-        ("main_sail", "root", (0, -64, -6), (0, 0, 0), [B((-22, 0, -0.5), (44, 42, 1), "sail", ("all", "sail_stripes", "sail_stripe"))]),
-        ("fore_sail", "root", (0, -49, -28), (0, 0, 0), [B((-18, 0, -0.5), (36, 34, 1), "sail", ("all", "sail_stripes", "sail_stripe"))]),
-        ("water_patch", "root", (0, 0, 0), (0, 0, 0), [B((-18, 14, -36), (36, 8, 58), "plank")]),
-    ], textures={
-        "galleon": dict(plank="#6e4b2c", plank_dark="#523620", trim="#2e1f12", mast="#4a3320", glass="#f2d27a",
-                        sail="#ece3cc", sail_stripe="#1f3f8a", flag="#1f3f8a"),
-    }),
-}
 
 
 # --------------------------------------------------------------------------------------
@@ -425,11 +262,12 @@ def camel(s):
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
-def main():
-    os.makedirs(TEX_DIR, exist_ok=True)
-    os.makedirs(os.path.dirname(JAVA_OUT), exist_ok=True)
+def generate(spec_name, spec):
+    tex_dir = os.path.join(ROOT, spec.TEX_DIR)
+    os.makedirs(tex_dir, exist_ok=True)
+    os.makedirs(JAVA_DIR, exist_ok=True)
     methods = []
-    for key, model in MODELS.items():
+    for key, model in spec.MODELS.items():
         tw, th = pack(model)
         methods.append(java_layer(model["layer"], model, tw, th))
         for tex_name, pal in model["textures"].items():
@@ -438,10 +276,11 @@ def main():
             for (_, _, _, _, boxes) in model["parts"]:
                 for b in boxes:
                     paint_box(img, rng, b, pal)
-            img.save(os.path.join(TEX_DIR, tex_name + ".png"))
-            print(f"texture {tex_name}.png {tw}x{th}")
-    src = """// GENERATED by tools/gen_models.py - edit the Python spec, not this file.
-package com.rmodded.client.model;
+            img.save(os.path.join(tex_dir, tex_name + ".png"))
+            print(f"[{spec_name}] texture {tex_name}.png {tw}x{th}")
+    cls = spec.JAVA_CLASS
+    src = f"""// GENERATED by tools/gen_models.py from tools/models/{spec_name}.py - edit the spec, not this file.
+package com.rmodded.client.model.gen;
 
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -450,13 +289,32 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 @SuppressWarnings("unused")
-public final class GeneratedLayers {
-    private GeneratedLayers() {}
+public final class {cls} {{
+    private {cls}() {{}}
 
 """ + "\n\n".join(methods) + "\n}\n"
-    with open(JAVA_OUT, "w") as fh:
+    path = os.path.join(JAVA_DIR, cls + ".java")
+    with open(path, "w") as fh:
         fh.write(src)
-    print("wrote", JAVA_OUT)
+    print(f"[{spec_name}] wrote {os.path.relpath(path, ROOT)}")
+
+
+def main():
+    """Generate every spec in tools/models/, or only the ones named on the command line."""
+    import importlib.util
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    wanted = set(sys.argv[1:])
+    for fname in sorted(os.listdir(SPEC_DIR)):
+        if not fname.endswith(".py") or fname.startswith("_"):
+            continue
+        name = fname[:-3]
+        if wanted and name not in wanted:
+            continue
+        mod_spec = importlib.util.spec_from_file_location("spec_" + name, os.path.join(SPEC_DIR, fname))
+        spec = importlib.util.module_from_spec(mod_spec)
+        mod_spec.loader.exec_module(spec)
+        generate(name, spec)
 
 
 if __name__ == "__main__":

@@ -68,3 +68,23 @@ Requests:
 - **Easy-to-use guns.**
 - **Team setup:** 6 agents in total, each mod developer paired with an artist (asset) assistant.
 - **Don't get stuck on one feature.** Example: get the volcano to a solid version that looks like Hexxit, then move on.
+
+## Project layout (set up for parallel work)
+- `src/main/java/com/rmodded/<module>/`: one package per module (`core`, `volcano`, `creatures`, `ships`, `weather`,
+  `military`, `peppers`, `towns`, `guide`). Each package has a `XxxModule.init(modBus, container)`, called from `RModded`.
+  A module creates its **own** DeferredRegisters. Client code goes in `@EventBusSubscriber(value = Dist.CLIENT)` classes inside the module.
+- `src/main/modules/<module>/`: that module's `assets/` and `data/`. The `mergeModuleResources` Gradle task merges them:
+  lang keys are merged (a duplicate key is a build error), tag `values` are unioned, and any other file that exists in two modules is a build error.
+- `tools/models/<spec>.py`: model specs (`creatures`, `ships`, `npcs`). Run `python3 tools/gen_models.py [spec]` to generate
+  `client/model/gen/<Class>.java` and the textures.
+- The creative tab automatically lists every `rmodded:` item.
+- Verified: `gradle build` passes and the jar contains the merged resources.
+
+## Team plan (ready to start, not started)
+Three developer + artist pairs, each pair in its own git worktree and branch, merged into `main` by the coordinator:
+- **Pair A: Volcanoes & Creatures** (`volcano`, `creatures`, spec `creatures.py`)
+- **Pair B: Ships, Weather & Military** (`ships`, `weather`, `military`, spec `ships.py`): ships, twisters and waterspouts, easy guns, an enemy navy with battleships
+- **Pair C: Peppers, Towns & Guides** (`peppers`, `towns`, `guide`, spec `npcs.py`): peppers, Creep Coins, the merchant booth,
+  towns with quest and friend NPCs, traveling merchants, and the Patchouli guide for every module
+- **Coordinator:** the progress page, the selectable mod list (80–260 mods), merging, and the server pack.
+- **User request:** show the progress bars every 2 minutes while work is running.
