@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Next: cross-mod world generation, modern weapons recovery and validation; see docs/DEVELOPMENT.md for approved ammunition balance, durable weapons and industrial automation. Baseline 32/32 GameTests; two-player testing pending.",
+  "task": "Initial shared biome tags pushed. Validate CI, then test full worldgen stack and audit remaining runtime restrictions.",
   "groups": {
     "Peppers": [
       [
@@ -213,13 +213,13 @@
     "World compatibility": [
       [
         "Biome selector audit",
-        0,
-        "Audit vanilla-only selectors and shared biome tags"
+        1,
+        "Initial structure and creature JSON audit and shared tags pushed; audit runtime checks next"
       ],
       [
         "Structures and habitats",
-        0,
-        "Verify towns, camps, forts, volcanoes, creatures and resources in suitable modded biomes"
+        1,
+        "Shared tags added for towns, outposts, volcanoes and five creature modifiers; runtime verification pending"
       ],
       [
         "Full worldgen integration",
@@ -259,6 +259,18 @@
         "Custom resource automation",
         0,
         "Test Cinderite mining, pepper harvesting and factory monitoring"
+      ]
+    ],
+    "Collectible music discs": [
+      [
+        "Custom songs and artwork",
+        0,
+        "Select authorized audio and define jukebox records"
+      ],
+      [
+        "Rarity and cross-mod loot",
+        0,
+        "Design loot weights and collection tracking"
       ]
     ]
   },
