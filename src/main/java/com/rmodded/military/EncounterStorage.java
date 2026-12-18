@@ -21,8 +21,12 @@ final class EncounterStorage extends SavedData {
     }
 
     boolean register(UUID id,UUID officer,int budget) {
+        return register(id,officer,budget,false);
+    }
+
+    boolean register(UUID id,UUID officer,int budget,boolean permanent) {
         if(records.containsKey(id)) return false;
-        records.put(id,new EncounterRecord(id,officer,new EncounterBudget(budget)));
+        records.put(id,new EncounterRecord(id,officer,new EncounterBudget(budget),permanent));
         setDirty();
         return true;
     }
@@ -30,7 +34,7 @@ final class EncounterStorage extends SavedData {
     /** Remove a transient roaming encounter only when its registered officer matches. */
     boolean removeRoaming(UUID id,UUID officer) {
         var record=records.get(id);
-        if(record==null || !record.officer().equals(officer)) return false;
+        if(record==null || record.permanent() || !record.officer().equals(officer)) return false;
         records.remove(id);
         setDirty();
         return true;
