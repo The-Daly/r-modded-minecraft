@@ -36,3 +36,16 @@ Biomes O' Plenty 21.1.0.14, Terralith and Tectonic are in the pack manifest. Aud
 - Publish exact revision, artifact and test results; merge only after review.
 
 See [EXPEDITION.md](EXPEDITION.md), [MARKET.md](MARKET.md) and [progress/status.json](progress/status.json) for detailed checks.
+
+
+## Approved direction for expanded Guns module (Dec 18)
+All values below concern Minecraft gameplay only. Starting damage targets before armor: light 2 HP (1 heart), medium 3 HP (1.5 hearts), heavy 6 HP (3 hearts). Scale crafting resource costs upward and batch yields downward by tier. Proposed batch sizes: 16 light, 12 medium, 8 heavy; tune in survival. Weapon-specific fire rate, accuracy, range and cooldown must balance sustained damage. Military drops and Revival Money merchants should supply appropriate ammunition. Preserve original assets and shared Guns module integration. Requested arsenal: M14, AK47, M16, Glock, Desert Eagle, UMP45, AK74U, M249, M60 and RPG; distinct in-game HE and incendiary rocket effects.
+
+Weapons should be long-lived, not disposable. Proposed durability targets in shots: pistols 3000, SMGs 5000, assault rifles 6000, marksman rifles 4000, heavy machine guns 10000, launchers 500. These are provisional; verify repair costs, anvil repairs, Mending and Unbreaking compatibility. Ammo should be the main recurring expense.
+
+## Industrial progression and CC: Tweaked (planned)
+Provide sustainable Minecraft gunpowder supply through existing mob farms, military loot and merchants, then fictional in-game crafting or processing and bulk production. Explore Create automation, conveyors, ammunition crafting and sorted storage. Avoid unnecessary grinding; balance throughput and resource costs.
+
+At the CC: Tweaked integration milestone, remind Sam about the centralized turtle command center for Sam and Sean. Plan a simple Lua menu to dispatch mining turtles, assign jobs, monitor fuel/inventory/progress, return and unload, recall units, and manage farms. Explore monitoring Create factory inventory and production. Verify turtles can harvest custom peppers and mine Cinderite, respect tool requirements, and recover safely after chunk unloads or restarts. CC: Tweaked is listed in pack planning; actual installation and compatibility remain unverified.
+
+These additions are design notes only, not implemented features. Preserve the existing CI workflow and do not mark them validated until tested.
