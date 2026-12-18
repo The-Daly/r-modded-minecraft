@@ -106,6 +106,20 @@ public class ArsenalTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void modernCrafting(GameTestHelper h) {
+        var ids=java.util.List.of("glock","desert_eagle","ump45","ak74u","ak47","m16","m14","m249","m60","light_round","medium_round","heavy_round");
+        var level=h.getLevel();
+        for(var id:ids) {
+            var recipe=level.getRecipeManager().byKey(RModded.id(id)).orElseThrow();
+            var output=recipe.value().getResultItem(level.registryAccess());
+            h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).equals(RModded.id(id)),"Wrong recipe output: "+id);
+            int count=id.equals("light_round")?16:id.equals("medium_round")?12:id.equals("heavy_round")?8:1;
+            h.assertTrue(output.getCount()==count,"Wrong recipe yield: "+id);
+        }
+        h.succeed();
+    }
+
     private static void craft(GameTestHelper h,net.minecraft.world.item.Item result,int count,String... rows) {
         var grid=new java.util.ArrayList<ItemStack>();
         for(var row:rows) for(char c:row.toCharArray()) grid.add(new ItemStack(switch(c) {
