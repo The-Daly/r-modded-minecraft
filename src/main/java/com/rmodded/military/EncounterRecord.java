@@ -5,7 +5,11 @@ import java.util.Objects;
 import net.minecraft.nbt.CompoundTag;
 
 /** Persistent record format; world storage and event integration are separate. */
-record EncounterRecord(UUID id, UUID officer, EncounterBudget budget) {
+record EncounterRecord(UUID id, UUID officer, EncounterBudget budget, boolean permanent) {
+    EncounterRecord(UUID id, UUID officer, EncounterBudget budget) {
+        this(id,officer,budget,false);
+    }
+
     EncounterRecord {
         Objects.requireNonNull(id);
         Objects.requireNonNull(officer);
@@ -23,11 +27,12 @@ record EncounterRecord(UUID id, UUID officer, EncounterBudget budget) {
         tag.putUUID("Encounter",id);
         tag.putUUID("Officer",officer);
         tag.put("Budget",budget.save());
+        tag.putBoolean("Permanent",permanent);
         return tag;
     }
 
     static EncounterRecord load(CompoundTag tag) {
         return new EncounterRecord(tag.getUUID("Encounter"),tag.getUUID("Officer"),
-            EncounterBudget.load(tag.getCompound("Budget")));
+            EncounterBudget.load(tag.getCompound("Budget")),tag.getBoolean("Permanent"));
     }
 }
