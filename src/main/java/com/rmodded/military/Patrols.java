@@ -14,7 +14,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 final class Patrols {
     static void tick(LevelTickEvent.Post event) {
         if(!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=Level.OVERWORLD ||
-           level.getGameTime()%1200!=0 || level.getDifficulty()==Difficulty.PEACEFUL ||
+           level.getGameTime()%1200!=0) return;
+        EncounterStorage.get(level).pruneExpired(level.getGameTime());
+        if(level.getDifficulty()==Difficulty.PEACEFUL ||
            !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) ||
            !level.getGameRules().getBoolean(GameRules.RULE_DO_PATROL_SPAWNING)) return;
         var town=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("town"));
@@ -102,7 +104,7 @@ final class Patrols {
         if(roster!=null && mood==Marine.Mood.HOSTILE) {
             for(var marine:spawned) {
                 if(marine.role()==MarineRole.OFFICER) {
-                    EncounterStorage.get(level).register(id,marine.getUUID(),0);
+                    EncounterStorage.get(level).register(id,marine.getUUID(),0,false,level.getGameTime()+6000);
                     break;
                 }
             }
