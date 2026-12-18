@@ -30,6 +30,7 @@ final class Marine extends PathfinderMob {
     static final ResourceLocation AMERICAN=ResourceLocation.parse("rmodded:american");
     private ResourceLocation faction=AMERICAN;
     ResourceLocation faction() { return faction; }
+    void setFaction(ResourceLocation identity) { faction=java.util.Objects.requireNonNull(identity); }
     private BlockPos exit;
     private long expires;
     private BlockPos post;
