@@ -47,7 +47,7 @@ final class Deck {
     boolean has(int i) { return (ship.getEntityData().get(flags)&(1<<i))!=0; }
     ItemStack flag() { return ship.getEntityData().get(banner); }
     void sync() {
-        int mask=first;
+        int mask=first | (ship.getEntityData().get(flags)&0x00FF0000);
         for(int i=0;i<GEAR.length;i++) if(!installed.get(i).isEmpty()) mask|=1<<i;
         ship.getEntityData().set(flags,mask);
         ship.getEntityData().set(banner,installed.get(FLAG).copy());
@@ -150,7 +150,7 @@ final class Deck {
     boolean remove(Player p,int i) {
         if(i<first || !has(i)) return false;
         if(i<limit && (!holds[i].isEmpty() || holds[i].viewers>0)) return false;
-        if(i==OVEN && (!furnace.isEmpty() || heat.get(0)>0)) return false;
+        if(i==OVEN && (!furnace.isEmpty() || furnace.viewers>0 || heat.get(0)>0)) return false;
         if(i==BED) votes.clear();
         p.getInventory().placeItemBackInInventory(installed.set(i,ItemStack.EMPTY));
         sync();
