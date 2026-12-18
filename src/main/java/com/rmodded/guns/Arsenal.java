@@ -25,10 +25,25 @@ public final class Arsenal {
     }
     static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
     public static final DeferredItem<Item> ROUND=ITEMS.register("fleet_round",()->new Item(new Item.Properties()));
+    public static final DeferredItem<Item> LIGHT=ITEMS.register("light_round",()->new Item(new Item.Properties())),
+        MEDIUM=ITEMS.register("medium_round",()->new Item(new Item.Properties())),
+        HEAVY=ITEMS.register("heavy_round",()->new Item(new Item.Properties()));
     public static final DeferredItem<SwordItem> BOWIE=blade("bowie",4,-2.1F), BRASS=blade("brass_knuckles",2,-1.3F);
     public static final DeferredItem<Gun> PISTOL=gun("flintlock",22,8,28,1), MUSKET=gun("musket",42,12,50,1),
         SCATTER=gun("blunderbuss",12,14,56,7), SNIPER=gun("longwatch",72,18,80,1),
         SIDEARM=gun("harrier",26,6,12,1), RIFLE=gun("sentinel",48,9,20,1);
+    public static final DeferredItem<Gun> GLOCK=modern("glock",26,2,8,3000,LIGHT),
+        DEAGLE=modern("desert_eagle",32,6,18,3000,HEAVY),
+        UMP=modern("ump45",30,2,5,5000,LIGHT),
+        AK74U=modern("ak74u",38,3,6,6000,MEDIUM),
+        AK47=modern("ak47",48,3,7,6000,MEDIUM),
+        M16=modern("m16",54,3,6,6000,MEDIUM),
+        M14=modern("m14",64,6,18,4000,HEAVY),
+        M249=modern("m249",48,3,4,10000,MEDIUM),
+        M60=modern("m60",52,6,9,10000,HEAVY);
+    private static DeferredItem<Gun> modern(String id,int range,int power,int delay,int durability,DeferredItem<Item> ammo) {
+        return ITEMS.register(id,()->new Gun(range,power,delay,1,durability,ammo));
+    }
     public static final DeferredItem<Bomb> FRAG=ITEMS.register("burst_grenade",Bomb::new),
         SMOKE=ITEMS.register("smoke_bomb",Bomb::new);
 
@@ -41,21 +56,26 @@ public final class Arsenal {
     }
     public static final class Gun extends Item {
         public final int range,power,delay,pellets;
-        Gun(int range,int power,int delay,int pellets) {
-            super(new Properties().stacksTo(1));
+        private final DeferredItem<Item> ammo;
+        Gun(int range,int power,int delay,int pellets) { this(range,power,delay,pellets,0,ROUND); }
+        Gun(int range,int power,int delay,int pellets,int durability,DeferredItem<Item> ammo) {
+            super(durability>0?new Properties().durability(durability):new Properties().stacksTo(1));
+            this.ammo=ammo;
             this.range=range; this.power=power; this.delay=delay; this.pellets=pellets;
         }
         @Override public InteractionResultHolder<ItemStack> use(Level world,Player p,InteractionHand hand) {
             var gun=p.getItemInHand(hand);
             if(world instanceof ServerLevel level) {
-                var rounds=p.getInventory().items.stream().filter(s->s.is(ROUND.get())).findFirst();
+                if(p.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(gun);
+                var rounds=p.getInventory().items.stream().filter(s->s.is(ammo.get())).findFirst();
                 if(rounds.isEmpty() && !p.isCreative()) {
                     p.displayClientMessage(Component.translatable("guns.rmodded.empty"),true);
                     return InteractionResultHolder.fail(gun);
                 }
                 rounds.ifPresent(s->s.consume(1,p));
                 fire(level,p,p.getLookAngle(),null);
-                for(var type:new Gun[]{PISTOL.get(),MUSKET.get(),SCATTER.get(),SNIPER.get(),SIDEARM.get(),RIFLE.get()})
+                if(gun.isDamageableItem() && !p.isCreative()) gun.hurtAndBreak(1,p,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
+                for(var type:new Gun[]{PISTOL.get(),MUSKET.get(),SCATTER.get(),SNIPER.get(),SIDEARM.get(),RIFLE.get(),GLOCK.get(),DEAGLE.get(),UMP.get(),AK74U.get(),AK47.get(),M16.get(),M14.get(),M249.get(),M60.get()})
                     p.getCooldowns().addCooldown(type,delay);
             }
             return InteractionResultHolder.sidedSuccess(gun,world.isClientSide);
