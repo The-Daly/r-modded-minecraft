@@ -1,6 +1,6 @@
 {
   "updated": "Dec 18, 2026",
-  "task": "Validated build 48164980 (run 50384481286) passed standard and pinned worldgen GameTests. Next: safe opt-in encounter integration, then full-pack compatibility and multiplayer release gates.",
+  "task": "Project REMMY canon established; continue officer event integration, record cleanup and validation before enabling waves.",
   "groups": {
     "Peppers": [
       [
@@ -153,12 +153,12 @@
       [
         "Army compositions",
         1,
-        "Population bounds, optional officers and randomized roster tests passed in run 50384481286; configurable probability tests pending; natural spawning remains legacy"
+        "Opt-in natural roster integration and placement tests passed run 50387727362; terrain playtesting pending"
       ],
       [
         "Officer reinforcements",
-        0,
-        "Bounded waves, persistent encounter state and officer defeat"
+        1,
+        "Budget tests passed run 50389367860; encounter records, SavedData and hostile command registration committed; latest validation pending"
       ],
       [
         "Headquarters",
@@ -333,6 +333,23 @@
         "Dungeon economy and rewards",
         0,
         "Revival Money, cross-mod loot, maps, trophies and guide"
+      ]
+    ],
+    "Project REMMY lore": [
+      [
+        "Canonical world bible",
+        3,
+        "Canonical narrative documented; no gameplay change"
+      ],
+      [
+        "Environmental storytelling",
+        0,
+        "Optional journals, guide introductions and research discoveries"
+      ],
+      [
+        "Faction and regional integration",
+        0,
+        "Distinct fictional factions, occupied settlements and localized anomalies"
       ]
     ]
   },
