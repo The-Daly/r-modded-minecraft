@@ -60,6 +60,14 @@ final class EncounterStorage extends SavedData {
         return granted;
     }
 
+    int reserveWave(UUID id,UUID officer,int requested,int availableSlots,long now,int cooldownTicks) {
+        var record=records.get(id);
+        if(record==null || !record.officer().equals(officer) || record.expired(now)) return 0;
+        int granted=record.budget().reserveWave(requested,availableSlots,now,cooldownTicks);
+        if(granted>0) setDirty();
+        return granted;
+    }
+
     boolean officerDefeated(UUID id,UUID officer) {
         var record=records.get(id);
         if(record==null || !record.officerDefeated(officer)) return false;
