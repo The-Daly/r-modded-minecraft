@@ -82,6 +82,28 @@ public class ArsenalTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void modernAmmunition(GameTestHelper h) {
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        p.setPos(h.absolutePos(BlockPos.ZERO).atY(95).getCenter());
+        var gun=Arsenal.GLOCK.get();
+        var hand=InteractionHand.MAIN_HAND;
+        var stack=new ItemStack(gun);
+        p.setItemInHand(hand,stack);
+        p.getInventory().add(new ItemStack(Arsenal.MEDIUM.get(),2));
+        h.assertTrue(!gun.use(h.getLevel(),p,hand).getResult().consumesAction(),"Wrong ammunition accepted");
+        h.assertTrue(stack.getDamageValue()==0,"Empty shot damaged item");
+        p.getInventory().add(new ItemStack(Arsenal.LIGHT.get(),2));
+        gun.use(h.getLevel(),p,hand);
+        h.assertTrue(p.getInventory().countItem(Arsenal.LIGHT.get())==1,"Wrong light ammo consumption");
+        h.assertTrue(p.getInventory().countItem(Arsenal.MEDIUM.get())==2,"Wrong tier consumed");
+        h.assertTrue(stack.getDamageValue()==1,"Wrong durability cost");
+        h.assertTrue(stack.getMaxDamage()==3000,"Wrong durability limit");
+        h.assertTrue(p.getCooldowns().isOnCooldown(Arsenal.M60.get()),"Modern swap bypassed cooldown");
+        h.assertTrue(Arsenal.GLOCK.get().power==2 && Arsenal.AK47.get().power==3 && Arsenal.M14.get().power==6,"Wrong damage tiers");
+        h.succeed();
+    }
+
     private static void craft(GameTestHelper h,net.minecraft.world.item.Item result,int count,String... rows) {
         var grid=new java.util.ArrayList<ItemStack>();
         for(var row:rows) for(char c:row.toCharArray()) grid.add(new ItemStack(switch(c) {
