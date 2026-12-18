@@ -1,5 +1,7 @@
 # Development standards and roadmap
 
+**Canonical universe:** [Project REMMY](PROJECT_REMMY.md). All future content follows the fictional 2026 setting and progressive integration roadmap; preserve gameplay and existing validation.
+
 Updated December 18, 2026. R Modded Extras targets Minecraft 1.21.1, NeoForge 21.1.268 and Java 21 for Sam and Sean's two-player Hexxit-style pack.
 
 ## Verified baseline
