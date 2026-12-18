@@ -95,3 +95,7 @@ Original models, distinct telegraphed abilities and phases, randomized layouts a
 ## Army-scale encounters (approved direction)
 
 Military encounters should feel like organized Minecraft armies. Proposed initial populations: recon 4–6, army patrol 8–12, camp 10–16, fort 20–30, headquarters 30–40, configurable and subject to server performance and solo/two-player balance. Hostile encounter officers may summon bounded reinforcement waves while alive; defeating the commanding officer stops future waves. Use persistent encounter IDs, finite reinforcement budgets, cooldowns, loaded-area and population caps, no spawning inside player bases, no duplicate rewards or infinite farming, and no respawn on reload. Friendly and toll patrol behavior remains intact. Test officer defeat, reload, caps, peaceful mode and multiplayer before activation. Planned, not implemented.
+
+### Military headquarters landmark
+
+Rare large original Minecraft compound with distinctive silhouette, command building, barracks, watchtowers, armory, vehicle-themed decorative yard, communications tower, underground supply vault and faction banners. Treat as a late-game expedition with officer-controlled bounded encounter waves, readable game objectives, optional cross-mod loot and Revival Money, unique trophy and guide entry. Preserve terrain compatibility, structure spacing, persistent completion and multiplayer reward integrity. Architecture and encounter balance require visual and gameplay testing. Planned only.
