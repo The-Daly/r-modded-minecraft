@@ -62,6 +62,11 @@ public class CampTests {
         h.assertTrue(storage.officerDefeated(id,officer),"Officer not recognized");
         storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
         h.assertTrue(!storage.register(id,officer,20) && storage.reserve(id,1)==0,"Completed encounter reopened");
+        h.assertTrue(!storage.removeRoaming(id,other),"Wrong officer removed encounter");
+        h.assertTrue(storage.removeRoaming(id,officer),"Matching roaming cleanup failed");
+        h.assertTrue(!storage.removeRoaming(id,officer) && storage.reserve(id,1)==0,"Removed encounter still active");
+        storage=EncounterStorage.load(storage.save(new net.minecraft.nbt.CompoundTag(),registries),registries);
+        h.assertTrue(!storage.removeRoaming(id,officer),"Removed encounter restored");
         h.succeed();
     }
 
