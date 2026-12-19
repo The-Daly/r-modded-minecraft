@@ -24,7 +24,7 @@ final class BunkerPiece extends StructurePiece {
     BunkerPiece(BlockPos p,long seed) {
         super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=7;
+        this.architecture=8;
     }
     BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -91,6 +91,7 @@ final class BunkerPiece extends StructurePiece {
         if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).bunker();
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).bunkerScenery();
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).bunkerInterior();
+        if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).bunkerFacade();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
             if(architecture>=5 && clip.isInside(at(17,1,24))) createChest(world,clip,random,at(17,1,24),supply,null);

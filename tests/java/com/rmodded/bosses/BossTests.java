@@ -120,6 +120,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.SPRUCE_PLANKS),"V6 interior signature missing after serialization");
+        var facade=piece.at(35,3,18);
+        if(!level.getBlockState(facade).is(Blocks.GREEN_STAINED_GLASS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.GREEN_STAINED_GLASS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -324,6 +332,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.DARK_OAK_PLANKS),"V6 interior signature missing after serialization");
+        var facade=piece.at(18,7,18);
+        if(!level.getBlockState(facade).is(Blocks.DEEPSLATE_BRICK_SLAB)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.DEEPSLATE_BRICK_SLAB),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
@@ -443,6 +459,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
+        var facade=piece.at(-47,4,25);
+        if(!level.getBlockState(facade).is(Blocks.CHISELED_SANDSTONE)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.CHISELED_SANDSTONE),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
@@ -555,6 +579,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
+        var facade=piece.at(41,8,-5);
+        if(!level.getBlockState(facade).is(Blocks.RED_STAINED_GLASS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.RED_STAINED_GLASS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
@@ -677,6 +709,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.BLUE_ICE),"V6 interior signature missing after serialization");
+        var facade=piece.at(47,4,16);
+        if(!level.getBlockState(facade).is(Blocks.LIGHT_BLUE_STAINED_GLASS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.LIGHT_BLUE_STAINED_GLASS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
@@ -800,6 +840,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.BARREL),"V6 interior signature missing after serialization");
+        var facade=piece.at(-25,8,18);
+        if(!level.getBlockState(facade).is(Blocks.STONE_BRICK_WALL)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.STONE_BRICK_WALL),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
@@ -944,6 +992,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.SMITHING_TABLE),"V6 interior signature missing after serialization");
+        var facade=piece.at(53,4,-16);
+        if(!level.getBlockState(facade).is(Blocks.IRON_BARS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.IRON_BARS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
@@ -1056,6 +1112,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
+        var facade=piece.at(-35,13,0);
+        if(!level.getBlockState(facade).is(Blocks.GRAY_STAINED_GLASS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.GRAY_STAINED_GLASS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
@@ -1195,6 +1259,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(interior).is(Blocks.GRAY_CONCRETE),"V6 interior signature missing after serialization");
+        var facade=piece.at(-46,3,25);
+        if(!level.getBlockState(facade).is(Blocks.TINTED_GLASS)) {
+            var pos=new ChunkPos(facade);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(facade).is(Blocks.TINTED_GLASS),"V8 facade signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");

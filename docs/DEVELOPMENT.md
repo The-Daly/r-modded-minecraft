@@ -118,9 +118,10 @@ Original models, distinct telegraphed abilities and phases, randomized layouts a
 - [x] V5 themed exterior scenes and nine additional supply chests; 45 outer rewards total.
 - [x] V6 furnished interiors and partitioned rooms, with a distinct motif per dungeon.
 - [x] V7 grounded custom ridges, tree roots and platform supports plus salvage-tender depth sampling.
+- [x] Architecture V8 building-specific facade, cornice, glazing, roof and exterior trim details for the nine estates. Not the weapon overhaul V8.
 - [x] Named Creative/Spectator gallery navigation (23 destinations), with completion marker protection.
 - [x] Local simplified block-layout checks: 45 approachable outer supply chests, 36 structure/rotation chunk-placement comparisons. Not real Minecraft collision/fluid testing.
-- [ ] Exact final revision: production compile and both NeoForge GameTest stages. The corrected terrain-only revision compiled; the latest gallery changes need exact-revision validation.
+- [ ] Exact final revision: production compile and both NeoForge GameTest stages. V7 with gallery navigation compiled, V8 awaits exact-revision validation.
 - [ ] In-game screenshot review, real terrain / BoP natural generation, lighting, stairs, boss encounter pacing, two-player saves and loot balance.
 - [ ] Endgame boss concepts, quest progression, and remaining economy/reward integration.
 

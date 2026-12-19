@@ -623,4 +623,188 @@ final class DungeonExpansion {
             p(34,0,z,SOUL_LANTERN);
         }
     }
+    // V8: exterior craftsmanship. Each element is attached to a specific
+    // building already in the estate. Do not alter its existing door openings.
+    void insetX(int x,int z,int y,Block glass,Block frame){
+        box(x,y,z-1,x,y+3,z+1,glass);
+        box(x,y-1,z-2,x,y-1,z+2,frame);
+        box(x,y+4,z-2,x,y+4,z+2,frame);
+        box(x,y,z-2,x,y+3,z-2,frame);
+        box(x,y,z+2,x,y+3,z+2,frame);
+    }
+    void insetZ(int x,int z,int y,Block glass,Block frame){
+        box(x-1,y,z,x+1,y+3,z,glass);
+        box(x-2,y-1,z,x+2,y-1,z,frame);
+        box(x-2,y+4,z,x+2,y+4,z,frame);
+        box(x-2,y,z,x-2,y+3,z,frame);
+        box(x+2,y,z,x+2,y+3,z,frame);
+    }
+    void forestFacade(){
+        // Archive: weathered mullions, stone lintels and overhanging mossy cornice.
+        for(int z:new int[]{26,32,37}){
+            if(z<37)insetX(-45,z,3,GREEN_STAINED_GLASS,MOSSY_STONE_BRICKS);
+            footing(-46,1,z+2,COBBLESTONE);box(-46,1,z+2,-46,6,z+2,MOSSY_COBBLESTONE);
+            p(-46,7,z+2,STONE_BRICK_SLAB);
+        }
+        box(-46,9,23,-45,9,39,MOSSY_STONE_BRICK_SLAB);
+        for(int z:new int[]{27,34})insetX(-43,z,12,LIGHT_GRAY_STAINED_GLASS,CHISELED_STONE_BRICKS);
+        for(int x:new int[]{31,39,43}){
+            footing(x,1,19,COBBLESTONE);box(x,1,19,x,5,19,MOSSY_STONE_BRICKS);
+            p(x,6,19,SHROOMLIGHT);
+        }
+        insetZ(35,18,3,GREEN_STAINED_GLASS,CHISELED_STONE_BRICKS);
+        box(28,7,19,45,7,19,MOSSY_STONE_BRICK_SLAB);
+        // Shrine pediment, flanking pots and asymmetric greenery at the path.
+        for(int x:new int[]{8,18}){p(x,6,28,MOSSY_STONE_BRICK_WALL);p(x,7,28,SHROOMLIGHT);}
+        p(9,1,35,DECORATED_POT);p(19,1,35,FERN);
+    }
+    void castleFacade(){
+        // Northern wall gets tall arched glazing framed in worn stone.
+        for(int z:new int[]{24,30,36}){
+            insetX(-54,z,3,GRAY_STAINED_GLASS,CRACKED_STONE_BRICKS);
+            p(-54,7,z,STONE_BRICKS);
+        }
+        // Deep arched portal, decorative pilasters and shaded entry lamps.
+        for(int x:new int[]{-46,-38}){
+            footing(x,1,41,STONE_BRICKS);box(x,1,41,x,5,41,STONE_BRICKS);p(x,6,41,CHISELED_STONE_BRICKS);
+            p(x,3,42,STONE_BRICKS);p(x,4,42,LANTERN);
+        }
+        box(-46,6,40,-38,6,41,STONE_BRICK_SLAB);
+        box(-44,7,40,-40,7,40,STONE_BRICKS);p(-42,8,40,CHISELED_STONE_BRICKS);
+        for(int z:new int[]{25,35})insetX(-52,z,13,GRAY_STAINED_GLASS,STONE_BRICKS);
+        // Chapel rose window and pointed ribs; keep its central entry underneath.
+        for(int dx=-2;dx<=2;dx++)for(int dy=-2;dy<=2;dy++){
+            int d=Math.abs(dx)+Math.abs(dy);
+            if(d<=2)p(41+dx,8+dy,-5,RED_STAINED_GLASS);
+            else if(d==3)p(41+dx,8+dy,-5,CHISELED_STONE_BRICKS);
+        }
+        for(int z:new int[]{-23,-16,-9}){
+            footing(54,1,z,STONE_BRICKS);box(54,1,z,54,7,z,STONE_BRICKS);p(54,8,z,STONE_BRICK_SLAB);
+        }
+        box(29,11,-29,53,11,-29,STONE_BRICK_SLAB);
+    }
+    void iceFacade(){
+        // Crystal ribs, colored window panels and stepped buttress feet.
+        for(int z:new int[]{17,25,31}){
+            insetX(-47,z,3,LIGHT_BLUE_STAINED_GLASS,QUARTZ_PILLAR);
+            footing(-48,1,z+2,PACKED_ICE);footing(-49,1,z+2,PACKED_ICE);box(-48,1,z+2,-48,6,z+2,PACKED_ICE);box(-49,1,z+2,-49,3,z+2,PACKED_ICE);
+            p(-48,7,z+2,SEA_LANTERN);
+        }
+        box(-48,10,12,-47,10,35,QUARTZ_SLAB);
+        for(int z:new int[]{9,16,23}){
+            insetX(47,z,3,LIGHT_BLUE_STAINED_GLASS,QUARTZ_PILLAR);
+            footing(48,1,z+2,PACKED_ICE);box(48,1,z+2,48,6,z+2,BLUE_ICE);p(48,7,z+2,SEA_LANTERN);
+        }
+        for(int x:new int[]{29,41}){
+            insetZ(x,26,14,CYAN_STAINED_GLASS,QUARTZ_PILLAR);
+            box(x-1,20,26,x+1,22,26,PACKED_ICE);p(x,23,26,SEA_LANTERN);
+        }
+        box(25,18,27,45,18,27,QUARTZ_SLAB);
+    }
+    void fortressFacade(){
+        // Dark basalt piers and recessed grilles on the industrial wings.
+        for(int z:new int[]{16,23,30}){
+            insetX(-52,z,4,IRON_BARS,POLISHED_BLACKSTONE_BRICKS);
+            footing(-53,1,z+2,BLACKSTONE);box(-53,1,z+2,-53,8,z+2,POLISHED_BASALT);p(-53,9,z+2,SHROOMLIGHT);
+        }
+        for(int x=-50;x<=-29;x+=5){
+            footing(x,1,10,BLACKSTONE);box(x,1,10,x,7,10,POLISHED_BASALT);
+            p(x,8,10,POLISHED_BLACKSTONE_BRICK_SLAB);
+        }
+        box(-52,10,10,-27,10,10,POLISHED_BLACKSTONE_BRICK_SLAB);
+        for(int z:new int[]{-23,-16,-11}){
+            insetX(53,z,3,IRON_BARS,POLISHED_BLACKSTONE_BRICKS);
+            footing(54,1,z+2,BLACKSTONE);box(54,1,z+2,54,6,z+2,POLISHED_BASALT);
+        }
+        // Raised ridge of sealed forge chimneys, no liquid lava on walkways.
+        for(int x:new int[]{32,39,46}){
+            box(x-1,13,-21,x+1,13,-19,POLISHED_BLACKSTONE_BRICKS);
+            box(x,14,-20,x,18,-20,POLISHED_BASALT);p(x,19,-20,MAGMA_BLOCK);
+        }
+        for(int x:new int[]{36,44}){
+            footing(x,1,-7,BLACKSTONE);box(x,1,-7,x,5,-7,CHISELED_POLISHED_BLACKSTONE);
+            p(x,6,-7,SHROOMLIGHT);
+        }
+    }
+    void pyramidFacade(){
+        // Carved false doors and blue/gold bands on mortuary walls.
+        for(int z:new int[]{18,25,31}){
+            box(-47,2,z-1,-47,5,z+1,CHISELED_SANDSTONE);
+            p(-47,6,z,BLUE_TERRACOTTA);p(-47,7,z,GOLD_BLOCK);
+        }
+        for(int x=-44;x<=-29;x++)p(x,8,14,x%4==0?BLUE_TERRACOTTA:CUT_SANDSTONE);
+        box(-48,8,14,-48,8,35,SANDSTONE_SLAB);
+        for(int z:new int[]{24,36}){
+            footing(47,1,z,SANDSTONE);box(47,1,z,47,4,z,CHISELED_SANDSTONE);
+            p(47,5,z,BLUE_TERRACOTTA);p(47,6,z,GOLD_BLOCK);
+        }
+        box(26,7,42,45,7,42,CUT_SANDSTONE);
+        for(int x:new int[]{30,40}){
+            box(x,9,40,x,13,40,CHISELED_SANDSTONE);
+            p(x,14,40,BLUE_TERRACOTTA);
+        }
+        for(int x:new int[]{14,19})p(x,5,44,SANDSTONE_SLAB);
+    }
+    void bunkerFacade(){
+        // Concrete columns, smoked observation windows and low roof vents.
+        for(int z:new int[]{18,25,30})insetX(-46,z,2,TINTED_GLASS,LIGHT_GRAY_CONCRETE);
+        for(int x:new int[]{-43,-28}){
+            footing(x,1,35,STONE);box(x,1,35,x,5,35,GRAY_CONCRETE);
+            p(x,6,35,LIGHT_GRAY_CONCRETE);p(x,3,36,GRAY_CONCRETE);p(x,4,36,SEA_LANTERN);
+        }
+        box(-45,6,34,-26,6,35,POLISHED_ANDESITE_SLAB);
+        for(int x:new int[]{30,42}){
+            insetZ(x,-7,2,TINTED_GLASS,LIGHT_GRAY_CONCRETE);
+            box(x-2,6,-7,x+2,6,-6,SMOOTH_STONE_SLAB);
+        }
+        for(int x:new int[]{30,42}){
+            box(x-1,8,-17,x+1,8,-15,GRAY_CONCRETE);
+            box(x-1,9,-17,x+1,9,-15,IRON_BARS);
+            box(x-1,10,-17,x+1,10,-15,SMOOTH_STONE_SLAB);
+        }
+    }
+    void goblinFacade(){
+        // Timber caravan shelter with layered eaves and a rough stone chimney.
+        box(9,4,18,20,4,18,DARK_OAK_SLAB);
+        box(9,4,22,20,4,22,DARK_OAK_SLAB);
+        for(int x:new int[]{10,19}){
+            p(x,3,19,DARK_OAK_FENCE);p(x,4,19,STRIPPED_DARK_OAK_LOG);
+        }
+        box(18,1,18,18,6,18,COBBLED_DEEPSLATE);
+        p(18,7,18,DEEPSLATE_BRICK_SLAB);
+        // Underground lintel and sconces at the side-hall threshold.
+        int f=HoldPiece.FLOOR;
+        for(int z:new int[]{7,12}){box(22,f+1,z,22,f+4,z,DARK_OAK_LOG);p(23,f+4,z,LANTERN);}
+        box(22,f+5,7,22,f+5,12,STRIPPED_DARK_OAK_LOG);
+    }
+    void mineFacade(){
+        // Stepped timber gable, exposed crossbeam and furnace chimney.
+        for(int i=0;i<5;i++){
+            box(-27+i,5+i,17,-15-i,5+i,17,SPRUCE_PLANKS);
+            box(-27+i,5+i,31,-15-i,5+i,31,SPRUCE_PLANKS);
+        }
+        box(-27,4,17,-15,4,17,STRIPPED_SPRUCE_LOG);
+        box(-25,1,18,-25,7,18,COBBLESTONE);p(-25,8,18,STONE_BRICK_WALL);
+        box(-16,4,18,-16,4,30,SPRUCE_SLAB);
+        for(int z:new int[]{22,28}){p(-16,3,z,STRIPPED_SPRUCE_LOG);p(-17,3,z,LANTERN);}
+        // Stone and timber lintel at the mine's distant underground rail junction.
+        int f=MinePiece.FLOOR;
+        for(int z:new int[]{-6,-2})box(23,f+1,z,23,f+4,z,DARK_OAK_LOG);
+        box(23,f+5,-6,23,f+5,-2,DARK_OAK_LOG);
+    }
+    void shipFacade(){
+        // The raised captain's cabin gets tall glazed stern windows and molding.
+        for(int z:new int[]{-4,0,4})p(-35,13,z,GRAY_STAINED_GLASS);
+        box(-35,12,-6,-35,12,6,STRIPPED_DARK_OAK_LOG);
+        box(-36,16,-6,-35,16,6,DARK_OAK_SLAB);
+        for(int x:new int[]{-34,-30,-26}){
+            p(x,6,-8,GRAY_STAINED_GLASS);p(x,7,-8,GRAY_STAINED_GLASS);
+            p(x,5,-9,DARK_OAK_SLAB);
+        }
+        for(int x:new int[]{-36,-24}){p(x,11,-8,DARK_OAK_FENCE);p(x,12,-8,SOUL_LANTERN);}
+        // Mooring posts at the salvage boat, no new collision across the gangway.
+        for(int x:new int[]{-22,-14}){
+            p(x,4,22,STRIPPED_DARK_OAK_LOG);p(x,5,22,DARK_OAK_FENCE);
+        }
+    }
 }

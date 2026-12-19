@@ -43,7 +43,7 @@ New gallery worlds now instantiate the same Concept A pieces as new normal-world
 
 ### Architecture V3 — distinct routes
 
-All nine exhibits above use the current production piece constructors (Architecture=7); the coordinates above replace V3. Create a fresh gallery to see V7. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
+All nine exhibits above use the current production piece constructors (Architecture=8); the coordinates above replace V3. Create a fresh gallery to see V8. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
 
 ### Architecture V4 — larger estates
 
@@ -60,3 +60,6 @@ New starts retain V6 interiors and support V4/V5 landscape ridges, tree roots an
 
 ### Named gallery navigation
 After the ready message, use `/remmy_gallery visit forest_temple` (Tab suggests all exhibit IDs). Other examples: `goblin_stronghold`, `haunted_warship`, `camp_1`, `hq`, `volcano`, `start`. Visits require a completed singleplayer Superflat gallery and Creative or Spectator. Arrivals are placed above the exhibit so you can fly down and inspect it. The generation command also detects the completion marker at the terrain top, preventing unintended rebuilding.
+
+### Architecture V8 — exterior detailing
+All nine production dungeon exhibits use the new building-specific exterior trim, windows, eaves, roof details and lanterns. Gallery coordinates, named visits and structure bounds are unchanged. Create a fresh gallery to see V8.
