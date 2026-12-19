@@ -111,8 +111,9 @@ public final class CasinoClient {
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
-            root.addOrReplaceChild(left?"left_leg":"right_leg",CubeListBuilder.create(),
-                PartPose.offset(side*1.75F,12,0));
+            root.addOrReplaceChild(left?"left_leg":"right_leg",CubeListBuilder.create()
+                .texOffs(left?16:0,left?48:16).addBox(-1.6F,0,-1.75F,3.2F,6,3.5F)
+                .texOffs(left?20:4,left?56:24).addBox(-1.3F,6,-1.5F,2.6F,6,3.0F),PartPose.offset(side*1.75F,12,0));
         }
         return LayerDefinition.create(mesh,64,64);
     }
@@ -129,9 +130,6 @@ public final class CasinoClient {
     }
     private static final class StaffModel extends HierarchicalModel<Staff> {
         private static final int MESH_STEPS=32;
-        private static final float[] LEG_HEIGHTS={0,2,4,6,7.5F,9.5F,11,12};
-        private static final float[] LEG_WIDTHS={1.7F,1.65F,1.48F,1.2F,1.18F,1.35F,0.94F,0.88F};
-        private static final float[] LEG_DEPTHS={1.72F,1.67F,1.42F,1.17F,1.22F,1.36F,0.96F,0.9F};
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
         private final ModelPart leftChest,rightChest,hair;
         private final float chestDepth,chestScale;
@@ -154,8 +152,6 @@ public final class CasinoClient {
                 renderChest(pose,vertices,light,overlay,color,leftChest,20);
                 renderChest(pose,vertices,light,overlay,color,rightChest,24);
             }
-            renderLeg(pose,vertices,light,overlay,color,leftLeg,16);
-            renderLeg(pose,vertices,light,overlay,color,rightLeg,0);
         }
         private void renderChest(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
                                  ModelPart part,int atlasU) {
@@ -186,31 +182,6 @@ public final class CasinoClient {
                 .setColor(color).setUv((atlasU+u*4)/64F,(22+v*5)/64F)
                 .setOverlay(overlay).setLight(light)
                 .setNormal(pose.last(),nx/length,ny/length,nz/length);
-        }
-        private void renderLeg(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
-                               ModelPart part,int atlasU) {
-            pose.pushPose();part.translateAndRotate(pose);
-            int vertical=24,radial=32;
-            for(int y=0;y<vertical;y++)for(int a=0;a<radial;a++){
-                float y0=y*0.5F,y1=(y+1)*0.5F;
-                float a0=a*((float)(Math.PI*2)/radial),a1=(a+1)*((float)(Math.PI*2)/radial);
-                legVertex(pose,vertices,light,overlay,color,atlasU,y0,a0);
-                legVertex(pose,vertices,light,overlay,color,atlasU,y1,a0);
-                legVertex(pose,vertices,light,overlay,color,atlasU,y1,a1);
-                legVertex(pose,vertices,light,overlay,color,atlasU,y0,a1);
-            }
-            pose.popPose();
-        }
-        private void legVertex(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
-                               int atlasU,float y,float angle) {
-            int i=0;while(i<LEG_HEIGHTS.length-2 && y>LEG_HEIGHTS[i+1])i++;
-            float t=(y-LEG_HEIGHTS[i])/(LEG_HEIGHTS[i+1]-LEG_HEIGHTS[i]);
-            float rx=Mth.lerp(t,LEG_WIDTHS[i],LEG_WIDTHS[i+1]);
-            float rz=Mth.lerp(t,LEG_DEPTHS[i],LEG_DEPTHS[i+1]);
-            float nx=Mth.cos(angle),nz=Mth.sin(angle);
-            vertices.addVertex(pose.last(),nx*rx/16F,y/16F,nz*rz/16F)
-                .setColor(color).setUv((atlasU+(angle/(float)(Math.PI*2))*8)/64F,(40+y)/64F)
-                .setOverlay(overlay).setLight(light).setNormal(pose.last(),nx,0,nz);
         }
         @Override public void setupAnim(Staff staff,float stride,float amount,float age,float yaw,float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
