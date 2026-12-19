@@ -44,13 +44,13 @@ final class Camp extends StructurePiece {
         final BoundingBox clip;
         final RandomSource random;
         final Marine.Mood mood;
-        final Block canvas;
+        final Block marker;
         final BlockPos center=boundingBox.getCenter().atY(boundingBox.minY()+6);
         Site(WorldGenLevel world,BoundingBox clip,RandomSource random) {
             this.world=world; this.clip=clip; this.random=random;
             mood=fort?Marine.Mood.HOSTILE:Marine.choose(Math.floorMod(seed>>>2,100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
-            canvas=switch(mood) {
-                case FRIENDLY -> CYAN_WOOL;
+            marker=switch(mood) {
+                case FRIENDLY -> GREEN_WOOL;
                 case TOLL -> YELLOW_WOOL;
                 case HOSTILE -> RED_WOOL;
             };
@@ -83,9 +83,7 @@ final class Camp extends StructurePiece {
                 default -> com.rmodded.guns.Arsenal.AK47.get();
             };
             guard.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(gun));
-            guard.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND,new net.minecraft.world.item.ItemStack(
-                role==2?com.rmodded.guns.Arsenal.FRAG.get():com.rmodded.guns.Arsenal.SMOKE.get()));
-            guard.setDropChance(net.minecraft.world.entity.EquipmentSlot.OFFHAND,0.25F);
+            guard.reserveUtility(role==2?2:1);
             guard.guard(p);
             world.addFreshEntity(guard);
         }
@@ -93,8 +91,8 @@ final class Camp extends StructurePiece {
             for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) {
                 int top=4-Math.abs(i);
                 put(x+i,0,z+j,SPRUCE_PLANKS);
-                put(x+i,top,z+j,j==-2 || j==2?canvas:LIGHT_GRAY_WOOL);
-                if(Math.abs(i)==2 || j==-2) pillar(x+i,z+j,top-1,GRAY_WOOL);
+                put(x+i,top,z+j,Math.floorMod(i*13+j*7+(int)seed,5)==0?BROWN_WOOL:GREEN_WOOL);
+                if(Math.abs(i)==2 || j==-2) pillar(x+i,z+j,top-1,Math.floorMod(i+j,3)==0?BROWN_WOOL:GREEN_WOOL);
             }
             put(x-1,1,z-1,CRAFTING_TABLE);
             put(x+1,1,z-1,LANTERN);
@@ -108,7 +106,7 @@ final class Camp extends StructurePiece {
             }
             put(x,6,z,LANTERN);
             pillar(x,z,4,STONE_BRICKS);
-            put(x,10,z,RED_WOOL);
+            put(x,10,z,marker);
         }
         void armory() {
             for(int x=-5;x<=5;x++) for(int z=-13;z<=-6;z++) {
@@ -138,7 +136,7 @@ final class Camp extends StructurePiece {
                 put(x,5,z,DARK_OAK_PLANKS);
                 if(Math.abs(x)==6 || z==-15 || z==-8) put(x,6,z,STONE_BRICK_WALL);
             }
-            for(int i=-2;i<=2;i++) put(i,4,-8,canvas);
+            for(int i=-2;i<=2;i++) put(i,4,-8,GREEN_TERRACOTTA);
             for(int side:new int[]{-1,1}) {
                 put(side*2,1,-9,LANTERN);
                 put(side*5,1,-14,BARREL);
@@ -147,7 +145,7 @@ final class Camp extends StructurePiece {
                 put(side*3,2,-11,LANTERN);
             }
             pillar(4,-13,10,IRON_BARS);
-            put(4,11,-13,REDSTONE_TORCH);
+            put(4,11,-13,marker);
             for(int y=1;y<=5;y++) put(-5,y,-14,BOOKSHELF);
             put(0,1,-14,LECTERN);
             put(0,2,-15,SEA_LANTERN);
@@ -165,7 +163,7 @@ final class Camp extends StructurePiece {
             tent(east,ez);
             chest(west,wz,"field_supplies");
             tower(-aid,8);
-            put(-aid,10,8,canvas);
+            
             tent(aid,6);
             put(aid,1,5,BARREL);
             put(aid-1,1,6,BREWING_STAND);
@@ -182,7 +180,7 @@ final class Camp extends StructurePiece {
             switch(plan) {
                 case 0 -> { // Covered mess with open sides and benches.
                     for(int x=-4;x<=4;x++) for(int z=5;z<=9;z++) {
-                        put(x,5,z,x%2==0?canvas:LIGHT_GRAY_WOOL);
+                        put(x,5,z,x%2==0?GREEN_WOOL:BROWN_WOOL);
                         if(Math.abs(x)==4 && (z==5 || z==9)) pillar(x,z,4,SPRUCE_FENCE);
                         if(Math.abs(x)==3 && z>5 && z<9) put(x,1,z,SPRUCE_SLAB);
                     }
@@ -201,14 +199,14 @@ final class Camp extends StructurePiece {
                 }
                 case 2 -> { // Second watchtower overlooking the northern approach.
                     tower(-12,-7);
-                    put(-12,10,-7,canvas);
+                    
                     for(int x=8;x<=12;x++) pillar(x,3,1,STONE_BRICKS);
                     put(12,2,3,LANTERN);
                 }
                 default -> { // Freight checkpoint with a clear three-block gate.
                     for(int x=-4;x<=4;x++) {
                         put(x,6,11,STRIPPED_SPRUCE_LOG);
-                        put(x,7,11,canvas);
+                        put(x,7,11,GREEN_TERRACOTTA);
                         if(Math.abs(x)==4) pillar(x,11,5,STONE_BRICKS);
                         if(Math.abs(x)==3) {
                             put(x,1,8,BARREL);
@@ -235,10 +233,6 @@ final class Camp extends StructurePiece {
                 for(int y=1;y<=12;y++) put(x,y,z,AIR);
             }
             put(0,1,0,CAMPFIRE);
-            pillar(-3,1,6,SPRUCE_FENCE);
-            put(-2,6,1,canvas);
-            put(-1,6,1,canvas);
-            put(-2,5,1,canvas);
             if(!fort && r>=16) { fieldCamp(); return; }
             for(int side:new int[]{-1,1}) {
                 int layout=(int)((seed>>>8)&3);
@@ -252,7 +246,7 @@ final class Camp extends StructurePiece {
             if(!fort) {
                 if(r<12) return;
                 tower(-8,8);
-                put(-8,10,8,canvas);
+                
                 int layout=(int)((seed>>>8)&3);
                 int fieldTentX=layout%2==0?7:6;
                 tent(fieldTentX,6);
@@ -267,7 +261,7 @@ final class Camp extends StructurePiece {
                     pillar(2*side,11,3,SPRUCE_FENCE);
                     put(2*side,4,11,LANTERN);
                     if(r<16) for(int i=4;i<=8;i++) put(side*i,1,-9,i%2==0?BARREL:SPRUCE_PLANKS);
-                    if(r<16) put(side*6,2,-9,canvas);
+                    if(r<16) put(side*6,2,-9,BROWN_WOOL);
                 }
                 put(-4,1,4,SMOKER);
                 put(-5,1,4,CAULDRON);
@@ -289,8 +283,9 @@ final class Camp extends StructurePiece {
                 sentry(side*5,3,side<0?1:0);
                 pillar(side*3,15,6,POLISHED_BASALT);
             }
-            for(int x=-3;x<=3;x++) put(x,7,15,RED_WOOL);
+            for(int x=-3;x<=3;x++) put(x,7,15,GREEN_TERRACOTTA);
             armory();
         }
     }
 }
+
