@@ -2,6 +2,8 @@ package com.rmodded.towns;
 
 import com.rmodded.RModded;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -32,20 +34,28 @@ final class District extends StructurePiece {
     }
     final Style style;
     final int variant;
-    District(BlockPos p,Style style,int variant) {
-        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-22,p.getY()-6,p.getZ()-22,
-            p.getX()+22,p.getY()+14,p.getZ()+22));
+    final int layoutVersion;
+    final int[] approaches;
+    District(BlockPos p,Style style,int variant,int[] approaches) {
+        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-30,p.getY()-6,p.getZ()-30,
+            p.getX()+30,p.getY()+28,p.getZ()+30));
         this.style=style;
         this.variant=variant;
+        this.layoutVersion=3;
+        this.approaches=approaches.clone();
     }
     District(CompoundTag tag) {
         super(TownsModule.PIECE.get(),tag);
         style=Style.valueOf(tag.getString("Style"));
         variant=tag.getInt("Variant");
+        layoutVersion=tag.getInt("LayoutVersion");
+        approaches=tag.getIntArray("Approaches");
     }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) {
         tag.putString("Style",style.name());
         tag.putInt("Variant",variant);
+        tag.putInt("LayoutVersion",layoutVersion);
+        tag.putIntArray("Approaches",approaches);
     }
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
@@ -68,6 +78,10 @@ final class District extends StructurePiece {
         void put(int x,int y,int z,Block b) {
             var p=pos(x,y,z);
             if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2);
+        }
+        void putState(int x,int y,int z,net.minecraft.world.level.block.state.BlockState state) {
+            var p=pos(x,y,z);
+            if(clip.isInside(p)) world.setBlock(p,state,2);
         }
         void column(int x,int z,int low,int high,Block b) {
             for(int y=low;y<=high;y++) put(x,y,z,b);
@@ -138,6 +152,83 @@ final class District extends StructurePiece {
             world.addFreshEntity(vendor);
         }
 
+        // The new quarter uses narrow shops, a planted square and covered walks.
+        // These have different massing from the residential house template.
+        void shop(int x,int z,int w,boolean taller) {
+            int front=z<0?1:-1;
+            int h=taller?6:4;
+            for(int a=-w;a<=w;a++) for(int b=-3;b<=3;b++) {
+                put(x+a,0,z+b,style.wall);
+                boolean outer=Math.abs(a)==w || Math.abs(b)==3;
+                if(outer) {
+                    column(x+a,z+b,1,h,Math.abs(a)==w && Math.abs(b)==3?style.post:style.wall);
+                    if(Math.abs(a)<w && b==front*3) {
+                        put(x+a,2,z+b,GLASS_PANE);
+                        if(taller) put(x+a,5,z+b,GLASS_PANE);
+                    }
+                }
+                if(a==0 && b==front*3) column(x+a,z+b,1,2,AIR);
+                put(x+a,h+1,z+b,style.roof);
+                if(taller && Math.abs(a)==w) put(x+a,h+2,z+b,style.roof);
+            }
+            for(int a=-w-1;a<=w+1;a++) {
+                put(x+a,3,z+front*4,a%3==0?style.roof:WHITE_WOOL);
+                if(Math.abs(a)==w+1) column(x+a,z+front*4,1,2,OAK_FENCE);
+                put(x+a,0,z+front*4,POLISHED_ANDESITE);
+            }
+            put(x-w+1,1,z,style.station);
+            put(x+w-1,1,z,BARREL);
+            put(x,1,z-front*2,LANTERN);
+            put(x,2,z+front*4,LANTERN);
+            if(taller) {
+                for(int a=-w;a<=w;a++) put(x+a,h+2,z-front*2,style.post);
+                put(x,h+3,z-front*2,style.roof);
+            }
+            for(int step=5;step<Math.abs(z)-19;step++)
+                for(int a=-1;a<=1;a++) put(x+a,0,z+front*step,style.road);
+        }
+
+        void square(int x,int z) {
+            for(int a=-3;a<=3;a++) for(int b=-3;b<=3;b++) {
+                int edge=Math.max(Math.abs(a),Math.abs(b));
+                put(x+a,0,z+b,edge==3?POLISHED_ANDESITE:style.road);
+                if(edge==3 && (Math.abs(a)+Math.abs(b))%3==0)
+                    put(x+a,1,z+b,(a+b)%2==0?FLOWER_POT:OAK_LEAVES);
+            }
+            switch(style) {
+                case ORCHARD -> {
+                    column(x,z,1,3,OAK_LOG);
+                    for(int a=-2;a<=2;a++) for(int b=-2;b<=2;b++)
+                        if(Math.abs(a)+Math.abs(b)<4) put(x+a,4,z+b,OAK_LEAVES);
+                    put(x,5,z,OAK_LEAVES);
+                }
+                case TIMBER -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,a==0 && b==0?CAMPFIRE:SPRUCE_SLAB);
+                    for(int a:new int[]{-2,2}) column(x+a,z,1,3,SPRUCE_FENCE);
+                    put(x-2,4,z,LANTERN);
+                }
+                case FORGE -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,POLISHED_BLACKSTONE_BRICKS);
+                    column(x,z,2,4,CHISELED_STONE_BRICKS);
+                    put(x,5,z,LANTERN);
+                    put(x+2,1,z,ANVIL);
+                }
+                case ARCHIVE -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,CALCITE);
+                    column(x,z,2,4,QUARTZ_PILLAR);
+                    put(x,5,z,SEA_LANTERN);
+                    put(x-2,1,z,LECTERN);
+                }
+            }
+            for(int side:new int[]{-1,1}) {
+                put(x+side*2,1,z,OAK_STAIRS);
+                put(x,1,z+side*2,style==Style.ORCHARD?COMPOSTER:BARREL);
+            }
+        }
+
         void place() {
             int radius=boundingBox.getXSpan()/2;
             for(int x=-radius;x<=radius;x++) for(int z=-radius;z<=radius;z++) {
@@ -150,6 +241,12 @@ final class District extends StructurePiece {
                 boolean road=Math.abs(z)<=2 || Math.abs(x)<=1 || Math.abs(x)<=5 && Math.abs(z)<=5;
                 put(x,0,z,road?style.road:GRASS_BLOCK);
                 column(x,z,1,14,AIR);
+                if(layoutVersion>=3) for(int y=15;y<=27;y++) {
+                    var p=pos(x,y,z);
+                    if(!clip.isInside(p)) continue;
+                    var state=world.getBlockState(p);
+                    if(state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) put(x,y,z,AIR);
+                }
             }
             if(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(TownsModule.MONEY)) {
                 booth(-1,LIME_WOOL);
@@ -237,6 +334,71 @@ final class District extends StructurePiece {
                 put(x,1,14,BARREL);
                 put(x-side,1,14,side<0?STONECUTTER:CARTOGRAPHY_TABLE);
                 put(x,2,14,LANTERN);
+            }
+            if(radius<30) return;
+            // Outer streets connect four residential blocks to the market ring.
+            for(int x=-28;x<=28;x++) for(int z=-28;z<=28;z++) {
+                if(Math.abs(x)>=27 && Math.abs(x)<=29 && Math.abs(z)>=27 && Math.abs(z)<=29) continue;
+                boolean eastWest=Math.abs(z)>=27 && Math.abs(z)<=29;
+                boolean northSouth=Math.abs(x)>=27 && Math.abs(x)<=29;
+                if(eastWest || northSouth) {
+                    boolean edge=Math.abs(z)==29 || Math.abs(x)==29;
+                    put(x,0,z,edge?POLISHED_ANDESITE:style.road);
+                }
+            }
+            for(int side:new int[]{-1,1}) {
+                // The short connector makes each street accessible from the original loop.
+                for(int lane=-2;lane<=2;lane++) for(int step=21;step<=28;step++) {
+                    put(lane,0,side*step,style.road);
+                    put(side*step,0,lane,style.road);
+                }
+                house(0,side*22,3,4,false);
+                house(side*22,0,3,4,false);
+                for(int corner:new int[]{-20,20}) {
+                    column(corner,side*28,1,4,style.post);
+                    put(corner,5,side*26,LANTERN);
+                    column(side*28,corner,1,4,style.post);
+                    put(side*28,5,corner,LANTERN);
+                }
+            }
+            if(layoutVersion>=3 && approaches.length==4) for(int direction=0;direction<4;direction++) {
+                int delta=approaches[direction];
+                int sx=direction==1?1:direction==3?-1:0;
+                int sz=direction==2?1:direction==0?-1:0;
+                var origin=pos(0,0,0);
+                var outside=pos(sx,0,sz);
+                var facing=Direction.getNearest(outside.getX()-origin.getX(),0,outside.getZ()-origin.getZ());
+                if(delta<0) facing=facing.getOpposite();
+                for(int step=26;step<=30;step++) {
+                    int rise=Math.round(delta*(step-25)/5.0f);
+                    int previous=Math.round(delta*(step-26)/5.0f);
+                    for(int lane=-2;lane<=2;lane++) {
+                        int x=sx*step+sz*lane, z=sz*step+sx*lane;
+                        for(int y=-1;y<rise;y++) put(x,y,z,COBBLESTONE);
+                        putState(x,rise,z,rise!=previous?
+                            (style==Style.FORGE?STONE_BRICK_STAIRS:style==Style.ARCHIVE?QUARTZ_STAIRS:OAK_STAIRS)
+                                .defaultBlockState().setValue(StairBlock.FACING,facing):style.road.defaultBlockState());
+                        for(int y=rise+1;y<=Math.max(14,rise+2);y++) put(x,y,z,AIR);
+                    }
+                }
+            }
+            // Existing districts have no LayoutVersion tag and retain their plan.
+            if(layoutVersion<2) return;
+            int plan=(variant>>>5)&3;
+            for(int side:new int[]{-1,1}) {
+                shop((plan&1)==0?-11:11,side*23,2,side>0);
+                shop((plan&1)==0?11:-11,side*23,2,side<0);
+                for(int x=-17;x<=17;x++) {
+                    if(Math.abs(x)>14) continue;
+                    put(x,0,side*21,x%5==0?POLISHED_ANDESITE:style.road);
+                }
+                square(side*21,side*21);
+                for(int x:new int[]{-15,15}) {
+                    column(x,side*26,1,3,OAK_FENCE);
+                    put(x,4,side*26,LANTERN);
+                    for(int z=side*23;z!=side*26;z+=side)
+                        put(x,1,z,style==Style.FORGE?STONE_BRICK_WALL:OAK_LEAVES);
+                }
             }
         }
     }

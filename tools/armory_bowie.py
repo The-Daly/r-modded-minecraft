@@ -1,0 +1,409 @@
+"""Build REMMY V6 firearm detail overlay for NeoForge 1.21.1. Input is V4 ZIP."""
+import sys,zipfile,json,io,random
+import numpy as np
+from math import *
+from PIL import Image
+from collections import defaultdict
+src=zipfile.ZipFile(sys.argv[1])
+out=zipfile.ZipFile(sys.argv[2],'w',8)
+root='assets/rmodded/'
+base=root+'models/item/'
+palette=dict(iron='404650',black='22252a',rubber='17191c',steel='69737a',nickel='b9bec0',wood='ac582a',walnut='683522',olive='606343',sand='a39064',gold='bf9148',copper='b2683e',red='e4482e',mint='a2e9cd',blue='1b4051',rim='87919a',ink='0c1014')
+colors={k:np.array(list(bytes.fromhex(v))) for k,v in palette.items()}
+rng=np.random.default_rng(606)
+atlas=np.zeros((512,512,3))
+Y,X=np.mgrid[:32,:64]
+for i,(m,c) in enumerate(colors.items()):
+ for level in range(8):
+  v=rng.normal(0,2.1,X.shape)
+  if m in ['wood','walnut']:v+=9*np.sin(2*Y+np.sin(X*.12+Y*.2))+6*np.cos(Y*.65+X*.09)
+  if m in ['steel','iron','black','nickel','gold','copper','rim']:
+   v+=rng.normal(0,1.7,(32,1))+np.where(Y==0,13,0)+np.where(Y==31,-10,0)
+  if m=='blue':
+   v+=44*np.exp(-((X+Y*2-43)/6)**2)+18*np.sin(Y/9)-32*((X/32-1)**2+(Y/16-1)**2)
+  atlas[32*i:32*i+32,64*level:64*level+64]=c*(.58+.12*level)+v[...,None]
+buf=io.BytesIO()
+Image.fromarray(atlas.clip(0,255).astype('uint8')).save(buf,'PNG')
+out.writestr(root+'textures/item/remmy/field.png',buf.getvalue())
+out.writestr(base+'field.mtl','newmtl field\nKa 0 0 0\nKd 1 1 1\nmap_Kd rmodded:item/remmy/field\n')
+F=[]
+def face(points,m,shine=0):
+ p=np.array(points,float)
+ n=np.cross(p[1]-p[0],p[2]-p[0])
+ assert np.linalg.norm(n)>1e-8
+ n/=np.linalg.norm(n)
+ level=max(0,min(7,round(3+1.5*n[1]+shine)))
+ F.append((p,m,level))
+def sweep(stations,m,n=18,axis=0,offset=0,flat=False):
+ # Stations are art-space axial position, height, vertical and transverse radii.
+ rings=[]
+ for a,h,r,w in stations:
+  ring=[]
+  for j in range(n):
+   t=(j+.5)*2*pi/n
+   y,z=cos(t),sin(t)
+   if flat:y,z=[max(-1,min(1,k*1.39)) for k in (y,z)]
+   ring.append([(a,h+y*r,offset+z*w),(h+y*r,a,offset-z*w),(offset-z*w,h+y*r,a)][axis])
+  rings.append(np.array(ring))
+ for A,B in zip(rings,rings[1:]):
+  for j in range(n):
+   k=(j+1)%n
+   face([A[j],A[k],B[k],B[j]],m,0 if flat else 1.8*cos(4*(j+1)*pi/n))
+ for A,rev in [(rings[0],True),(rings[-1],False)]:
+  for j in range(1,n-1):
+   p=[A[0],A[j],A[j+1]]
+   p=p[::-1] if rev else p
+   face(p,m)
+   frame=A[:,[[2,1],[0,2],[0,1]][axis]]
+   uv=(np.array(p)[:,[[2,1],[0,2],[0,1]][axis]]-frame.min(0))/np.ptp(frame,axis=0)
+   F[-1]=(*F[-1],uv)
+def tube(a,b,h,r,m='iron',z=0,n=18,axis=0):
+ sweep([(a,h,r,r),(b,h,r,r)],m,n,axis,z)
+def block(a,b,y,h,w,m='black',z=0):
+ # eight-sided chamfered section
+ sweep([(a,y,h/2,w/2),(b,y,h/2,w/2)],m,12,0,z,True)
+def stock(st,m='black',z=0):
+ sweep(st,m,8,0,z,True)
+def rod(x,y,u,v,r,m='iron',z=0):
+ if abs(u-x)>=abs(v-y):sweep(sorted([(x,y,r,r),(u,v,r,r)]),m,8,0,z)
+ else:sweep(sorted([(y,x,r,r),(v,u,r,r)]),m,8,1,z)
+def pin(x,y,w,r=.13,m='steel'):
+ tube(-w,w,y,r,m,x,8,2)
+def groove(a,b,y,w,num,m='rubber',h=.26):
+ for u in np.linspace(a,b,num):block(u,u+.095,y,h,w,m)
+def grip(x,y,h,lean,m='rubber',w=1.35):
+ sweep([(y-h,x-lean,.97,w*.51),(y-h+.25,x-lean,.99,w*.53),(y-.55,x,.79,w*.48),(y,x+.05,.91,w*.51)],m,12,1,0,True)
+ for j in range(4):
+  f=.26+.16*j
+  block(x-lean*f-.6,x-lean*f+.55,y-h*f,.085,w*1.04,'iron' if m=='rubber' else 'walnut')
+def trigger(x,y):
+ rod(x,y-1.22,x+2.2,y-1.22,.115)
+ rod(x+2.2,y-1.22,x+2.36,y,.12)
+ rod(x+.96,y,x+.73,y-.8,.115,'steel')
+def optic(a,b,y,r=1):
+ for u in [a+2.5,b-3.4]:
+  block(u-.36,u+.36,y-.97,1.26,1.13,'iron')
+  tube(u-.32,u+.32,y,.68*r,'steel')
+  pin(u,y-.73,.63,.14)
+ sweep([(a,y,.88*r,.88*r),(a+1.6,y,.88*r,.88*r),(a+2.3,y,.49*r,.49*r),(b-3,y,.49*r,.49*r),(b-1.8,y,r,r),(b,y,r,r)],'black',20)
+ for u in [a,a+.28,a+.56,b-.36]:tube(u,u+.14,y,(.93 if u<b-1 else 1.06)*r,'rubber',n=20)
+ tube(a-.035,a,y,.73*r,'blue',n=24)
+ tube(b,b+.03,y,.87*r,'blue',n=20)
+ q=(a+b)/2
+ tube(y+.24,y+1.13,q,.48,'iron',axis=1)
+ tube(y+.94,y+1.18,q,.51,'rubber',axis=1)
+ pin(q,y,1,.42,'iron')
+ for j in range(7):
+  t=2*pi*j/7
+  block(q+.47*cos(t)-.034,q+.47*cos(t)+.034,y+1.1,.16,.075,'steel',.47*sin(t))
+ block(q-.05,q+.05,y+1.2,.05,.74,'nickel')
+def muzzle(x,y=0,r=.46):
+ tube(x-1.25,x,y,r,'iron')
+ tube(x-.12,x+.02,y,r*1.04,'steel')
+ tube(x+.02,x+.05,y,r*.68,'ink')
+ for j in range(3):block(x-1.1+j*.27,x-.96+j*.27,y,.23,2*r+.02,'ink')
+def bipod(x,y):
+ for z in [-.76,.76]:
+  rod(x,y,x-6,y-.9,.18,'iron',z)
+  rod(x-6,y-.9,x-7,y-1.04,.22,'black',z)
+  block(x-7.3,x-6.8,y-1.04,.68,.37,'rubber',z)
+def detail(a,b,y,z):
+ # recessed port, sliding bolt and bright witness edge
+ block(a,b,y,.45,.08,'ink',z)
+ block(a+.24,b-.38,y+.03,.28,.1,'steel',z)
+ block(a+.15,b-.08,y+.25,.055,.11,'rim',z)
+ for u in np.linspace(a+.30,b-.48,4):
+  pin(u,y-.20,.11,.075,'steel')
+def pistol(name):
+ de=name=='desert_eagle'
+ h=name=='harrier'
+ c='nickel' if de else 'iron' if h else 'black'
+ b=6.6 if de else 4.9 if h else 4.25
+ grip(-2.4,-.48,4.95 if de else 4.3,1.22,'walnut' if h else 'rubber',1.83)
+ trigger(-1.95,-.66)
+ stock([(-4.7,-.39,.29,.81),(-3,-.55,.61,.93),(0,-.5,.48,.9),(b-.28,-.54,.36,.83)],'steel' if de else 'black')
+ stock([(-4.35,.51,.67,.87),(-3.9,.62,.83,.91),(.5,.62,.83,.91),(b-.35,.61,.79 if de else .72,.9),(b,.55,.71,.81)],c)
+ if de:
+  stock([(-.1,1.4,.21,.62),(b,1.38,.17,.5)],'steel')
+  groove(1,b-.7,1.56,.99,8,'iron',.08)
+ if h:tube(b-.1,b+2,.67,.55,'rubber')
+ tube(b,b+.09,.67,.51,'steel')
+ tube(b+.09,b+.12,.67,.35,'ink')
+ for side in [-1,1]:
+  for j in range(7):rod(-4+j*.22,.07,-3.8+j*.22,1.21,.049,'iron' if not de else 'steel',side*.91)
+  block(-4.21,-3.65,1.61,.4,.38,'black',side*.53)
+  block(-4.22,-4.20,1.65,.14,.13,'mint',side*.53)
+ block(b-.68,b-.26,1.59,.4,.2,'black')
+ block(b-.7,b-.68,1.67,.14,.13,'red')
+ block(-1.55,.34,1.44,.055,1.08,'steel')
+ block(-1.55,.34,.98,.72,.06,'steel',.91)
+ pin(-2.07,-.46,.987,.14)
+ block(-2.87,-1.36,-.15,.18,1.96,'iron')
+ pin(-3.81,.47,.935,.16,'steel')
+ if de:
+  for z in [-.93,.93]:
+   rod(-3.7,.91,-2.88,.67,.115,'iron',z)
+ if not de:groove(.77,b-.8,-.86,1.55,5,'rubber',.16)
+def kalash(short):
+ b=9.6 if short else 14.6
+ if short:
+  for y in (-2.4,.22):rod(-12,y,-5,-.32,.22,'iron')
+  rod(-12,-2.63,-12,.41,.32,'rubber')
+ else:
+  stock([(-13,-1.1,1.82,.92),(-12,-1,1.8,.93),(-8,-.25,.9,.77),(-5,-.32,.74,.81)],'wood')
+  block(-13.4,-13,-1.1,3.7,1.96,'rubber')
+ block(-5.3,3,-.39,1.82,1.74,'iron')
+ tube(-5.14,3,.43,.76,'black')
+ grip(-4,-1.23,3.56,.91,'walnut')
+ trigger(-3.62,-1.27)
+ sweep([(-6.9,4.23,1.32,.65),(-5.7,3.37,1.4,.66),(-4.1,2.44,1.42,.66),(-2.6,1.99,1.41,.67),(-1,1.92,1.41,.68)],'black',10,1,0,True)
+ for z in [-.68,.68]:
+  for k in [-.85,-.25,.35,.95]:
+   for x,y,u,v in [(1.93,-1.7,2.44,-4),(2.44,-4,4.08,-6.58)]:rod(x+k,y,u+k,v,.06,'iron',z)
+ tube(2,b,0,.32)
+ end=b-2.3 if short else 8.9
+ stock([(3,-.35,.7,.93),(4,-.37,.76,.98),(end,-.18,.61,.8)],'walnut' if short else 'wood')
+ tube(3,end+.65,.72,.48,'wood')
+ for k in [3,end]:block(k,k+.25,.03,2,1.79,'black')
+ tube(end,b-1.6,.65,.27,'iron')
+ rod(b-1.7,.73,b-1.25,0,.29)
+ rod(b-1.4,0,b-1.4,1.64,.17)
+ pin(b-1.4,1.49,.46,.23,'black')
+ muzzle(b)
+ block(1.7,3.3,1.23,.39,.76)
+ for i in (-4.7,-4.25,-1.5,2.47):pin(i,-.43,.915)
+ rod(-3.58,.1,1.41,-.49,.104,'steel',.91)
+ detail(-2.6,1.94,.17,-.87)
+ for z in [-.39,.39]:rod(2.11,1.42,2.21,1.68,.1,'black',z)
+ tube(.5,1.53,.58,.16,'steel',-.8)
+def machine(saw):
+ stock([(-13,-.91,1.65,.97),(-11,-.76,1.51,.98),(-8,-.12,.86,.78),(-5,0,.99,.88)],'rubber' if saw else 'olive')
+ block(-13.47,-13,-.91,3.38,2.05,'black')
+ block(-5.3,4.46,-.14,2.66,2.34,'iron')
+ block(-5.25,4.25,1.31,.47,2.07)
+ if saw:groove(-3.4,3.6,1.62,1.61,19,'steel',.16)
+ else:tube(-4.5,4,1.22,.79,'black')
+ grip(-4,-1.39,3.28,.69)
+ trigger(-3.54,-1.37)
+ block(-.72,3.87,-3.33,4.1,4.19,'olive' if saw else 'walnut',-.72)
+ for h in [-5.32,-1.45]:block(-.84,3.97,h,.23,4.4,'black',-.72)
+ for j in range(9):
+  z=-1.04-.289*j
+  h=1.11-j*j*.037
+  tube(.24,2.43,h,.17,'gold',z,8)
+  tube(.75,1.18,h,.187,'black',z,8)
+  sweep([(2.43,h,.129,.129),(2.94,h,.025,.025)],'copper',8,0,z)
+ tube(4,14,0,.39)
+ tube(4,12,-.83,.32,'black')
+ block(4.4,9.61,-.39,1.73,1.98,'black' if saw else 'olive')
+ groove(4.6,9.38,.5,1.93,12,'iron',.51)
+ detail(-3.49,.22,.36,1.18)
+ block(-4.65,-3.9,1.97,.13,1.39,'steel')
+ for z in (-.86,.86):
+  for k in range(3):block(-4.11+k*.27,-3.96+k*.27,1.52,.15,.12,'rim',z)
+ rod(4,.72,4.52,2.92,.19,'steel',.86)
+ tube(1.32,4.57,2.88,.31,'rubber',.86)
+ for z in [-.74,.74]:block(-4.98,-4.11,1.83,.81,.27,'black',z)
+ for k in [-4,-2,0,2,4]:pin(k,-.43,1.23)
+ rod(12,0,12,1.99,.17)
+ bipod(11.83,-.87)
+ muzzle(14,0,.56)
+def modern(ump):
+ end=9 if ump else 14
+ if ump:
+  for h,v in [(.54,.32),(-2.3,-.91)]:rod(-10.8,h,-4.7,v,.36,'black')
+  block(-11.36,-10.6,-1,3.8,1.57,'rubber')
+  pin(-4.83,0,1.03,.38)
+  block(-5,6.5,.18,1.98,1.86)
+  block(-4.4,3.4,-.84,1.13,1.72,'iron')
+  grip(5.3,-.42,3.12,.04)
+  sweep([(-6.5,2.88,.91,.68),(-1,2.27,.91,.66)],'rubber',8,1,0,True)
+  for h in (-6.33,-5.99):block(1.89,3.91,h,.2,1.5,'iron')
+  groove(-3.3,4.96,1.28,1.26,18,'iron',.22)
+  for k in (5.9,-4.08):
+   block(k-.29,k+.29,1.46,.78,.85)
+   for z in (-.42,.42):block(k-.28,k+.28,1.99,.62,.17,'iron',z)
+  block(-1.7,1.33,.61,.4,.1,'rubber',-.93)
+  tube(6.5,9,.34,.41)
+  muzzle(9,.34,.53)
+ else:
+  stock([(-13,-.67,1.69,.88),(-12.5,-.61,1.72,.92),(-6,.18,.84,.75),(-5,.18,.84,.75)],'rubber')
+  block(-13.44,-13,-.67,3.55,1.9)
+  block(-5.22,3,-.44,1.96,1.71,'iron')
+  tube(-5.18,3,.42,.85,'black')
+  tube(3,14,.39,.29)
+  sweep([(3,.36,1.16,1.13),(10,.38,.74,.79)],'rubber')
+  for j in range(14):tube(3.24+j*.48,3.4+j*.48,.37,1.19-.03*j,'black')
+  rod(10,.41,10.46,2.41,.16)
+  rod(11.47,.37,10.46,2.41,.16)
+  block(10.27,10.65,2.5,.53,.49)
+  rod(-4.55,1,-4.64,2.47,.33)
+  rod(.77,1,1.54,2.42,.29)
+  block(-4.91,1.81,2.45,.43,1.18)
+  block(-4.64,-3.43,2.85,.44,.93,'iron')
+  sweep([(-5.89,2.88,1.33,.62),(-4.42,2.24,1.32,.64),(-2.1,1.81,1.34,.65),(-1,1.81,1.34,.65)],'steel',8,1,0,True)
+  for z in [-.65,.65]:
+   for u in (-.87,-.31,.31,.87):rod(1.83+u,-2.14,2.75+u,-5.43,.065,'iron',z)
+  block(.33,3.17,-1.36,1.52,1.76)
+  muzzle(14,.39)
+ if not ump:
+  detail(-3.18,.33,.26,.87)
+  block(-5.76,-4.9,1.01,.21,2.14,'steel')
+  pin(-4.08,2.56,.76,.29,'iron')
+  for z in (-.34,.34):rod(10.45,2.27,10.49,2.84,.095,'black',z)
+ grip(-3.07,-1.21,3.39,1.21)
+ trigger(-2.91,-1.36)
+ for k in [-4,-2.59,1.21,2.64]:pin(k,-.49,.94)
+def marksman(name):
+ m14=name=='m14'
+ long=name=='longwatch'
+ if m14:
+  stock([(-14,-1.43,1.76,.88),(-10,-1.06,1.47,.9),(-8,-.55,.69,.71),(-5,-.59,.85,.86),(1,-.72,.83,1),(9,-.46,.55,.76)],'olive')
+  block(-14.49,-14,-1.44,3.67,1.91,'rubber')
+  block(-13.5,-9.15,.32,.91,1.68,'rubber')
+  grip(-6.3,-.92,2.94,.63,'olive')
+  tube(.5,9,.1,.72,'walnut')
+  tube(7,13,-.53,.26)
+  block(12.57,13.18,.51,2.21,.54,'black')
+  for x in (1,8.7):block(x,x+.32,-.16,1.96,1.63)
+  trigger(-5.98,-1.23)
+ elif long:
+  block(-14,-13,-1.32,4.24,1.74,'rubber')
+  for y in [.12,-2.34]:rod(-13,y,-7.01,y*.41,.45,'iron')
+  block(-12.7,-8.1,.63,1.22,1.63,'black')
+  block(-7.71,6.88,-.22,2.29,2.11,'iron')
+  grip(-6.36,-1.33,3.55,.86)
+  trigger(-6.31,-1.28)
+  for z in [-1.08,1.08]:
+   for j in range(6):block(1.3+j*.91,1.87+j*.91,-.12,.54,.06,'ink',z)
+  bipod(6.8,-1.14)
+  block(14.42,16.5,0,1.63,1.87,'iron')
+  for j in range(3):block(14.68+j*.55,14.95+j*.55,0,.81,1.94,'ink')
+ else:
+  stock([(-13,-1,1.78,.97),(-9,-.96,1.57,.86),(-7,-.24,.71,.74),(-6,-.44,.96,.8),(-1,-.45,.97,1),(8.8,-.41,.54,.78)],'olive')
+  block(-13.52,-13,-1,3.62,2.03,'rubber')
+  block(-12,-8.28,.58,1.05,1.72,'olive')
+  grip(-6.08,-.75,3.32,.41,'olive')
+  trigger(-6.02,-1.25)
+  rod(-6,.38,-8,-2.33,.31,'olive')
+  rod(-9,-2.36,-6.4,-3.72,.26,'olive')
+  bipod(8,-.85)
+  pin(-4.4,.52,1.61,.16)
+  rod(-4.4,.48,-4.73,-.69,.18,'steel',1.55)
+  pin(-4.73,-.68,1.87,.34,'black')
+ detail(-4.86,-1.01,.16,1.05 if long else .84)
+ if long:
+  for j in range(5):pin(-6.71+j*1.21,-.72,1.1,.11,'steel')
+  for side in (-1,1):block(-13,-7.62,-.23,.22,.23,'rim',.55*side)
+ tube(-6.22,2,.37,.74,'black')
+ tube(1.8,15,0,.42 if long else .32,'iron')
+ if not long:muzzle(15)
+ block(-3.18,-.23,-2.47,3.06 if long else 2.59,1.43)
+ for k in (-2.86,-2.28,-1.7,-1.12):block(k,k+.14,-2.51,2.17,1.51,'iron')
+ block(-6.46,2.76,1.22,.29,1.44,'iron')
+ groove(-6.42,2.56,1.41,1.46,22,'black',.19)
+ optic(-8.4,3.47 if m14 else 5.6,2.89,1.03 if m14 else 1.32)
+ for k in [-5.7,-3.5,1.31]:pin(k,-.47,1.13)
+ for z in (-.89,.89):
+  block(-3.9,-1.9,-.25,.15,.10,'steel',z)
+  pin(-2.92,-.40,1.0,.10,'black')
+def historic(name):
+ small=name=='flintlock'
+ horn=name=='blunderbuss'
+ b=5 if small else 10 if horn else 15
+ a=-4 if small else -13
+ if small:
+  sweep([(-4.9,-4.26,.99,.83),(-4.51,-4.43,1.12,.94),(-2.3,-3.85,.96,.91),(-1,-2.81,1.06,.97),(0,-2.01,1.16,.93)],'walnut')
+  tube(-5.12,-4.72,-4.25,.99,'gold',axis=1)
+ else:
+  stock([(-13,-1.72,1.46,.96),(-10,-1.52,1.35,.89),(-6,-.54,.71,.71),(-4,-.44,.91,.86)],'walnut')
+  block(-13.26,-13,-1.72,3.18,1.94,'gold')
+ stock([(a if small else -5,-.52,.69,.86),(0,-.67,.87,.98),(b-2,-.39,.51,.74)],'wood')
+ tube(-3.64,b,.31,.61,'gold' if horn else 'iron')
+ for x in np.linspace(0,b-2,3):tube(x,x+.24,.31,.68,'gold')
+ if horn:sweep([(5,.31,.62,.62),(8,.31,.97,.97),(10,.31,1.84,1.84),(10.3,.31,1.89,1.89)],'gold',16)
+ tube(b+(.3 if horn else 0),b+.34,.31,1.63 if horn else .48,'ink')
+ trigger(-2.8,-1.16)
+ pin(-2,.06,1.04,.47,'gold')
+ rod(-2,.04,-2.45,1.52,.2,'iron',-.73)
+ block(-2.86,-1.65,1.56,.34,.46,'gold',-.73)
+ rod(-1,.06,-.87,1.47,.18,'steel',-.73)
+def rocket():
+ tube(-14,10,0,.83,'olive')
+ sweep([(-16,0,1.65,1.65),(-15.6,0,1.69,1.69),(-12,0,.85,.85)],'iron')
+ tube(-11,-3,0,1,'wood')
+ grip(-.78,-.74,3.91,.75)
+ grip(4,-.67,3.51,.24)
+ trigger(-.51,-.91)
+ for x in [-11,-3,2,8]:tube(x,x+.36,0,1.09,'black')
+ sweep([(8,0,.66,.66),(10,0,1.53,1.53),(11,0,1.58,1.58),(16,0,.21,.21)],'olive',16)
+ rod(4,0,4,2.48,.13)
+def ammo(i):
+ r=[1.19,1,1.25,1.38][i]
+ a=[-4,-4.9,-6,-5][i]
+ b=[1.12,1.63,2.49,.35][i]
+ def lathe(rows,m):sweep([(x,0,r*w,r*w) for x,w in rows],m,20)
+ lathe([(a,1),(a+.26,1),(a+.34,.84),(a+.54,.84),(a+.64,1),(b-.5,.96),(b,.71 if i else .96)],'nickel' if i==3 else 'gold')
+ lathe([(b,.71 if i else .96),(b+.59,.71 if i else .96)],'gold')
+ lathe([(b+.59,.68 if i else .91),(b+1.6,.59 if i else .79),(b+(4 if i else 2.36),.17)],'copper' if i!=3 else 'iron')
+ tube(a-.09,a,0,r*.43,'steel',n=16)
+ tube(a+.66,a+.87,0,r*1.013,['black','olive','red','blue'][i],n=16)
+def bowie():
+ # Use the original handle anchor and side grip. Local axes are -Z, Y, X.
+ sweep([(-8.05,0,.89,.64),(-7.65,0,1,.72),(-5.3,0,.85,.61),(-3.25,0,.93,.65),(-2.98,0,.89,.6)],'walnut',16,1)
+ tube(-8.25,-7.98,0,.91,'iron',axis=1)
+ for y in (-7.31,-5.48,-3.63):pin(0,y,.74,.13,'gold')
+ block(-2.16,2.16,-2.87,.48,1.32,'gold')
+ # Continuous bevel and concave clip. Each cross section contracts toward the point.
+ rings=[]
+ for y,edge,spine,w in [(-2.7,1.75,-1.45,.2),(1.9,1.75,-1.45,.2),(3.1,1.72,-1.45,.19),
+        (4.1,1.66,-.98,.18),(5.2,1.51,-.60,.16),(6.1,1.29,-.36,.13),
+        (6.95,.93,-.19,.096),(7.45,.59,-.12,.06),(7.92,.07,-.04,.012)]:
+  mid=edge-.23*(edge-spine)
+  top=spine+.13*(edge-spine)
+  rings.append([(edge,y,0),(mid,y,-w),(top,y,-w),(spine,y,-w*.35),
+                (spine,y,w*.35),(top,y,w),(mid,y,w)])
+ for a,b in zip(rings,rings[1:]):
+  for k,m in enumerate(['nickel','steel','rim','iron','rim','steel','nickel']):
+   j=(k+1)%7
+   face([a[k],a[j],b[j],b[k]],m)
+ for k in range(1,6):face([rings[0][0],rings[0][k+1],rings[0][k]],'steel')
+ for k in range(1,6):face([rings[-1][0],rings[-1][k],rings[-1][k+1]],'steel')
+
+names='glock desert_eagle harrier flintlock ak47 ak74u m14 m16 ump45 m249 m60 musket blunderbuss longwatch sentinel rpg light_round medium_round heavy_round fleet_round bowie'.split()
+def pose(r,t,s):return dict(rotation=r,translation=t,scale=[s]*3)
+for i,name in enumerate(names):
+ F.clear()
+ if i<3:pistol(name)
+ elif i in [3,11,12]:historic(name)
+ elif i in [4,5]:kalash(i==5)
+ elif i in [6,13,14]:marksman(name)
+ elif i in [7,8]:modern(i==8)
+ elif i in [9,10]:machine(i==9)
+ elif i==15:rocket()
+ elif name=='bowie':bowie()
+ else:ammo(i-16)
+ V={};T={};lines=[]
+ scale=.77 if 4<=i<16 else .97
+ for points,m,l,*tex in F:
+  indices=[]
+  for (u,y,w),(s,t) in zip(points,tex[0] if tex else [(0,0),(0,1),(1,1),(1,0)]):
+   xyz=(.5+w*scale/16,.5+(y*scale+.4)/16,.5-u*scale/16)
+   uv=((64*l+2+s*59)/512,(32*list(colors).index(m)+2+t*27)/512)
+   indices.append('%d/%d'%(V.setdefault(xyz,len(V)+1),T.setdefault(uv,len(T)+1)))
+  lines.append('f '+' '.join(indices))
+ obj=['mtllib field.mtl']+['v %.6f %.6f %.6f'%p for p in V]+['vt %.6f %.6f'%p for p in T]+['g body','usemtl field']+lines
+ out.writestr(base+name+'.obj','\n'.join(obj)+'\n')
+ print(name,len(F))
+ size=min(1.4, .93/(max(x[2] for x in V)-min(x[2] for x in V)))
+ d=dict(gui=pose([11,-77,0] if i<16 else [0,-90,41],[0,1,0],size),ground=pose([0,0,0],[0,3,0],.55),fixed=pose([0,90,0],[0,0,0],size))
+ for hand in ('right','left'):
+  d['firstperson_'+hand+'hand']=pose([0,0,0],[-2.65,.65,-4.4],.98) if i<16 else pose([6,-77,56],[-1,1,-4],.57)
+  d['thirdperson_'+hand+'hand']=pose([75,0,0],[0,3,0],.85 if i<16 else .45)
+ if name=='bowie':d=json.loads(src.read(base+'bowie.json'))['display']
+ data=dict(loader='neoforge:obj',model='rmodded:models/item/'+name+'.obj',automatic_culling=False,emissive_ambient=False,shade_quads=True,textures={'particle':'rmodded:item/remmy/field','field':'rmodded:item/remmy/field'},display=d)
+ out.writestr(base+name+'.json',json.dumps(data))
+for path in src.namelist():
+ if path not in out.namelist() and path!='pack.mcmeta':out.writestr(path,src.read(path))
+out.writestr('pack.mcmeta',json.dumps({'pack':{'pack_format':34,'description':'REMMY V6  /  Field Armory  •  NeoForge 1.21.1'}}))
+out.close()

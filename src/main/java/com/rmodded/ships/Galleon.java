@@ -37,7 +37,7 @@ public final class Galleon extends ChestBoat implements Deck.Vessel {
     @Override public InteractionResult interactAt(Player p,Vec3 at,InteractionHand hand) {
         return deck.target(p,hand);
     }
-    private static final Vec3[] SEATS={new Vec3(0,0.4,1.07),new Vec3(-0.55,0.4,0.26),new Vec3(0.55,0.4,0.26),new Vec3(-0.55,0.4,-0.65),new Vec3(0.55,0.4,-0.65)};
+    private static final Vec3[] SEATS={new Vec3(0,1.8,2.14),new Vec3(-1.1,1.8,0.52),new Vec3(1.1,1.8,0.52),new Vec3(-1.1,1.8,-1.3),new Vec3(1.1,1.8,-1.3)};
     public Galleon(EntityType<? extends Galleon> type,Level level) { super(type,level); }
     @Override protected int getMaxPassengers() { return SEATS.length; }
     @Override protected Vec3 getPassengerAttachmentPoint(Entity rider, EntityDimensions size,float scale) {
