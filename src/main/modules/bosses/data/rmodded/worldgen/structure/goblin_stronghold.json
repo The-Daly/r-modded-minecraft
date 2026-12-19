@@ -1,0 +1,6 @@
+{
+  "type": "rmodded:goblin_stronghold",
+  "biomes": "#rmodded:has_goblin_stronghold",
+  "step": "underground_structures",
+  "spawn_overrides": {}
+}

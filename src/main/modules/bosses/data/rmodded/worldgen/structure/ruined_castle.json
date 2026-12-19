@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:ruined_castle",
+  "biomes": "#rmodded:has_ruined_castle",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

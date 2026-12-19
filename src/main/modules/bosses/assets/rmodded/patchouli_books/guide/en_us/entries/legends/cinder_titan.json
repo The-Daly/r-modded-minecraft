@@ -1,0 +1,23 @@
+{
+  "name": "The Cinder Titan",
+  "category": "rmodded:legends",
+  "icon": "rmodded:titan_core",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Blackstone fortresses with magma-crowned towers stand in badlands and on high savanna. Inside is an open forge arena over sealed lava vents. The Cinder Titan works the forge. This is an advanced fight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Eruption: lava drips from the ground under each of you. About a second later every mark bursts for heavy damage and fire. Keep moving and step off the drip. At half health ember wisps join from above."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a quarter health he slams the ground every five seconds, hurling anyone within 7 blocks away. Fight from range, and keep fire resistance (Volcano peppers) handy. He never sets blocks alight and his lava stays sealed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Titan Core, loot and 35 to 70 Revival Money. Gilded blackstone in the back wall marks a sealed forge cache."
+    }
+  ]
+}

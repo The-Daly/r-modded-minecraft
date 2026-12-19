@@ -1,0 +1,23 @@
+{
+  "name": "The Hollow Guardian",
+  "category": "rmodded:legends",
+  "icon": "rmodded:hollow_heartwood",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Deep in forests and taiga stand mossy stone temples around an open courtyard. Four shroomlight pillars light the court, and the Hollow Guardian waits on the dais at its centre. It never despawns, and a boss bar appears within 48 blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Root Slam: green motes ring the guardian and the ground rumbles for about a second. Then every player within 6 blocks takes heavy damage and is slowed. Step out of the ring when you see it. At half health it calls forest gnomes; at a quarter it enrages and slams more often."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Pull it more than 20 blocks from its dais and it returns. Leave the area for ten seconds and it heals fully and resets. Everyone who dealt at least 5% of its health and stays nearby gets their own reward: Hollow Heartwood, gear, valuables and 5 to 15 Revival Money."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Temples hide a secret cache. Look in the corners of the courtyard for a loose mossy cobblestone block; the chest is buried beneath it."
+    }
+  ]
+}

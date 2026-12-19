@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:ice_palace",
+  "biomes": "#rmodded:has_ice_palace",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

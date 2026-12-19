@@ -1,0 +1,6 @@
+{
+  "type": "rmodded:abandoned_mine",
+  "biomes": "#rmodded:has_abandoned_mine",
+  "step": "underground_structures",
+  "spawn_overrides": {}
+}
