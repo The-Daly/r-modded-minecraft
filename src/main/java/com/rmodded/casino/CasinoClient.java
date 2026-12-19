@@ -2,6 +2,7 @@ package com.rmodded.casino;
 
 import com.rmodded.RModded;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -28,13 +29,13 @@ public final class CasinoClient {
         private final StaffModel bouncer,hostess,cardHost;
         private final StaffModel[] dancers=new StaffModel[5];
         StaffRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new StaffModel(layer(false,0,0).bakeRoot()),0.5F);
+            super(ctx,new StaffModel(layer(false,0,0).bakeRoot(),0),0.5F);
             bouncer=this.model;
-            hostess=new StaffModel(layer(true,4.6F,11).bakeRoot());
+            hostess=new StaffModel(layer(true,4.6F,11).bakeRoot(),4.6F);
             float[] chests={3.9F,3.5F,4.2F,3.7F,4.0F};
             float[] skirts={6,8,9,7,10};
-            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,chests[i],skirts[i]).bakeRoot());
-            cardHost=new StaffModel(layer(true,2.3F,5).bakeRoot());
+            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,chests[i],skirts[i]).bakeRoot(),chests[i]);
+            cardHost=new StaffModel(layer(true,2.3F,5).bakeRoot(),2.3F);
         }
         @Override public void render(Staff staff,float yaw,float partialTicks,PoseStack pose,MultiBufferSource buffer,int light) {
             this.model=switch(staff.role()) {
@@ -81,20 +82,8 @@ public final class CasinoClient {
         }
         var torso=root.addOrReplaceChild("torso",torsoShape,PartPose.ZERO);
         if(performer) {
-            for(boolean right:new boolean[]{false,true}) {
-                var sculpt=CubeListBuilder.create();
-                for(int iy=0;iy<12;iy++) for(int ix=0;ix<10;ix++) {
-                    float dx=(ix-4.5F)/5.1F,dy=(iy-6F)/6.7F;
-                    float round=1-dx*dx-dy*dy;
-                    if(round<=0) continue;
-                    float projection=chestDepth*(float)Math.sqrt(round)*(0.83F+iy*0.023F);
-                    sculpt.texOffs((right?24:20)+(ix*4/10),22+(iy*5/12))
-                        .addBox(-2F+ix*0.4F,-2.5F+iy*(5F/12F),-projection,
-                            0.398F,0.414F,projection+0.15F);
-                }
-                torso.addOrReplaceChild(right?"chest_right":"chest_left",sculpt,
-                    PartPose.offset(right?2F:-2F,3.8F,-2));
-            }
+            torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-2));
+            torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-2));
             var tiers=CubeListBuilder.create();
             for(int i=0;i<(int)(skirtLength*2);i++) {
                 float y=i*0.5F;
@@ -145,10 +134,13 @@ public final class CasinoClient {
         return 3.38F+(y-8)*0.2F;
     }
     private static final class StaffModel extends HierarchicalModel<Staff> {
+        private static final int MESH_STEPS=32;
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
         private final ModelPart leftChest,rightChest,skirt,hair;
-        StaffModel(ModelPart root) {
+        private final float chestDepth;
+        StaffModel(ModelPart root,float chestDepth) {
             this.root=root;
+            this.chestDepth=chestDepth;
             head=root.getChild("head"); torso=root.getChild("torso");
             leftArm=root.getChild("left_arm"); rightArm=root.getChild("right_arm");
             leftForearm=leftArm.getChild("forearm"); rightForearm=rightArm.getChild("forearm");
@@ -159,6 +151,43 @@ public final class CasinoClient {
             hair=head.hasChild("hair_back")?head.getChild("hair_back"):null;
         }
         @Override public ModelPart root() { return root; }
+        @Override public void renderToBuffer(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color) {
+            root.render(pose,vertices,light,overlay,color);
+            if(leftChest!=null) {
+                renderChest(pose,vertices,light,overlay,color,leftChest,20);
+                renderChest(pose,vertices,light,overlay,color,rightChest,24);
+            }
+        }
+        private void renderChest(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
+                                 ModelPart part,int atlasU) {
+            pose.pushPose();
+            torso.translateAndRotate(pose);
+            part.translateAndRotate(pose);
+            for(int y=0;y<MESH_STEPS;y++) for(int x=0;x<MESH_STEPS;x++) {
+                float u0=x/(float)MESH_STEPS,u1=(x+1)/(float)MESH_STEPS;
+                float v0=y/(float)MESH_STEPS,v1=(y+1)/(float)MESH_STEPS;
+                float uc=(u0+u1)*0.5F,vc=(v0+v1)*0.5F;
+                float dx=uc*2-1,dy=vc*2-1;
+                if(dx*dx+dy*dy>=1) continue;
+                chestVertex(pose,vertices,light,overlay,color,atlasU,u0,v0);
+                chestVertex(pose,vertices,light,overlay,color,atlasU,u0,v1);
+                chestVertex(pose,vertices,light,overlay,color,atlasU,u1,v1);
+                chestVertex(pose,vertices,light,overlay,color,atlasU,u1,v0);
+            }
+            pose.popPose();
+        }
+        private void chestVertex(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
+                                 int atlasU,float u,float v) {
+            float dx=u*2-1,dy=v*2-1;
+            float round=Mth.sqrt(Math.max(0,1-dx*dx-dy*dy));
+            float z=-chestDepth*round*(0.83F+v*0.276F);
+            float nx=dx*0.65F,ny=dy*0.55F,nz=-Math.max(0.12F,round);
+            float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
+            vertices.addVertex(pose.last(),(u*4-2)/16F,(v*5-2.5F)/16F,z/16F)
+                .setColor(color).setUv((atlasU+u*4)/64F,(22+v*5)/64F)
+                .setOverlay(overlay).setLight(light)
+                .setNormal(pose.last(),nx/length,ny/length,nz/length);
+        }
         @Override public void setupAnim(Staff staff,float stride,float amount,float age,float yaw,float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
             head.yRot=yaw*Mth.DEG_TO_RAD;
