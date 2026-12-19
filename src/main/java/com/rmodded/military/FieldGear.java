@@ -89,8 +89,9 @@ final class FieldGear extends HumanoidModel<Marine> {
         // Anchor the V5/V6 mesh at the palm. Undo the inward crossbow yaw,
         // then compensate for the item layer and the OBJ display transform.
         pose.translate(-1/16F, 8/16F, 0);
-        pose.mulPose(Axis.YP.rotation(.3F));
-        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.mulPose(Axis.XP.rotation(-rightArm.xRot));
+        pose.mulPose(Axis.YP.rotation(head.yRot - rightArm.yRot));
+        pose.mulPose(Axis.XP.rotation(head.xRot));
         pose.translate(0, -2.1F/16, -3.5F/16);
         pose.mulPose(Axis.XP.rotationDegrees(-105));
         pose.translate(1/16F, -5/16F, -10/16F);
