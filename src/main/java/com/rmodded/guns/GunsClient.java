@@ -20,12 +20,12 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 
 /** First-person aim, recoil and attached field sleeves. No network or save state. */
 @EventBusSubscriber(modid=RModded.MODID,value=Dist.CLIENT)
 public final class GunsClient {
     private GunsClient() {}
-    private static final ResourceLocation SCOPE=ResourceLocation.withDefaultNamespace("textures/misc/spyglass_scope.png");
     private static final ResourceLocation SLEEVES=RModded.id("textures/entity/combat_sleeves.png");
     private static ItemStack previous=ItemStack.EMPTY;
     private static boolean cooling;
@@ -34,17 +34,30 @@ public final class GunsClient {
     private static boolean aiming() {
         var mc=Minecraft.getInstance();
         return mc.player!=null && mc.options.getCameraType().isFirstPerson()
-            && mc.player.isShiftKeyDown() && mc.player.getMainHandItem().getItem() instanceof Arsenal.Gun;
+            && mc.screen==null && mc.options.keyUse.isDown() && mc.player.getMainHandItem().getItem() instanceof Arsenal.Gun;
     }
     private static boolean scoping() {
         var mc=Minecraft.getInstance();
-        return aiming() && Arsenal.Gun.scoped(mc.player,mc.player.getMainHandItem());
+        return aiming() && Arsenal.Gun.hasScope(mc.player.getMainHandItem());
     }
     private static float kick(ItemStack item) {
         if(item.is(Arsenal.DEAGLE.get()) || item.is(Arsenal.SNIPER.get()) || item.is(Arsenal.M14.get())) return 2.2F;
         if(item.is(Arsenal.M249.get()) || item.is(Arsenal.M60.get())) return 0.7F;
         if(item.is(Arsenal.SCATTER.get()) || item.is(Arsenal.MUSKET.get())) return 2.6F;
         return item.is(Arsenal.GLOCK.get()) || item.is(Arsenal.SIDEARM.get()) ? 1.3F : 1.0F;
+    }
+
+    @SubscribeEvent public static void input(InputEvent.InteractionKeyMappingTriggered event) {
+        var mc=Minecraft.getInstance();
+        if(mc.player==null || mc.gameMode==null || mc.player.isSpectator() || mc.screen!=null
+            || !(mc.player.getMainHandItem().getItem() instanceof Arsenal.Gun)) return;
+        if(event.isUseItem()) { event.setCanceled(true); event.setSwingHand(false); }
+        if(event.isAttack()) {
+            event.setCanceled(true); event.setSwingHand(false);
+            var item=mc.player.getMainHandItem();
+            if(!mc.player.getCooldowns().isOnCooldown(item.getItem()))
+                mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND);
+        }
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -71,6 +84,7 @@ public final class GunsClient {
 
     @SubscribeEvent public static void hand(RenderHandEvent event) {
         if(event.getHand()!=InteractionHand.MAIN_HAND || !(event.getItemStack().getItem() instanceof Arsenal.Gun)) return;
+        if(scoping()) { event.setCanceled(true); return; }
         var mc=Minecraft.getInstance();
         if(mc.player==null) return;
         float sign=mc.player.getMainArm()==HumanoidArm.RIGHT?1F:-1F;
@@ -106,13 +120,17 @@ public final class GunsClient {
         var g=event.getGuiGraphics();
         int w=g.guiWidth(), h=g.guiHeight(), size=Math.min(w,h);
         int x=(w-size)/2, y=(h-size)/2;
-        g.blit(SCOPE,x,y,-90,0F,0F,size,size,size,size);
-        g.fill(0,0,x,h,-90,0xFF000000);
-        g.fill(x+size,0,w,h,-90,0xFF000000);
-        g.fill(x,0,x+size,y,-90,0xFF000000);
-        g.fill(x,y+size,x+size,h,-90,0xFF000000);
-        int cx=w/2, cy=h/2;
+        int cx=w/2, cy=h/2, radius=Math.max(1,size*43/100);
+        // Draw an opaque circular housing only outside the lens. The center remains the live world.
+        for(int row=0;row<h;row++) {
+            int dy=row-cy;
+            if(Math.abs(dy)>=radius) { g.fill(0,row,w,row+1,0xFF101114); continue; }
+            int half=(int)Math.sqrt((double)radius*radius-(double)dy*dy);
+            g.fill(0,row,cx-half,row+1,0xFF101114);
+            g.fill(cx+half,row,w,row+1,0xFF101114);
+        }
         g.fill(cx-size/4,cy,cx+size/4,cy+1,0xCC000000);
         g.fill(cx,cy-size/4,cx+1,cy+size/4,0xCC000000);
     }
 }
+
