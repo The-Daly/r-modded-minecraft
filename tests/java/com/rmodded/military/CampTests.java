@@ -342,7 +342,7 @@ public class CampTests {
                 h.assertTrue(guards.size()==(fort?7:4),"Wrong sentry count "+guards.size());
                 for(var guard:guards) {
                     h.assertTrue(guard.getMainHandItem().getItem() instanceof com.rmodded.guns.Arsenal.Gun,"Unarmed sentry");
-                    h.assertTrue(!guard.getOffhandItem().isEmpty(),"Missing utility");
+                    h.assertTrue(guard.getOffhandItem().isEmpty() && guard.hasUtility(),"Utility must be stowed");
                 }
                 guards.forEach(Marine::discard);
             }
@@ -377,3 +377,4 @@ public class CampTests {
         h.succeed();
     }
 }
+
