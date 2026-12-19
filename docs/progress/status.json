@@ -1,6 +1,6 @@
 {
   "updated": "Dec 19, 2026 · V8 review checkpoint / civilian-town candidate",
-  "task": "NEXT: V8 exterior visual overhaul. PR #69 preserves V7/V8 as review-only art assets. PR #68 passed validation; client review pending. No new ZIP. Sean’s independently validated work still needs integration.",
+  "task": "NEXT: V8 exterior visual overhaul AND first-person arm pose correction together. Use Sam's prior playtest screenshots; validate natural arm placement, clear sight picture and item-specific poses. PR #69 review only; no new ZIP.",
   "groups": {
     "Peppers": [
       [
@@ -242,7 +242,7 @@
       [
         "First-person arms",
         3,
-        "#67: smaller repositioned arms; requires client screenshot acceptance."
+        "#67 initial repositioning exists; V8 STEP 1: redesign first-person poses together with weapon geometry. Use Sam's screenshots as failure reference; check grip placement, arm proportions, skin sleeves, hip-fire/ADS/recoil, knife/grenades, no clipping. Show actual first-person comparisons before approval."
       ],
       [
         "Projectile appearance and effects",
@@ -435,7 +435,7 @@
     ]
   },
   "release": [
-    "NEXT — V8 exterior sculpt and material pass, smaller visual sniper accessories, more distinct silhouettes; offline comparisons then user approval and in-game test.",
+    "NEXT — V8 exterior sculpt and material pass AND first-person arm pose correction together. Compare actual first-person renders to Sam's earlier playtest screenshots, refine proportions and silhouette, then visual approval and in-game test.",
     "Check civilian V3 models and randomized town layouts in actual gallery and fresh normal worlds.",
     "Merge independent branch work safely with the current candidate; keep main and develop untouched until reviewed.",
     "Test fresh normal BOP/Terralith/Tectonic seeds; compare optional ocean settings.",
