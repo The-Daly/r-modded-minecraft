@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.world.level.storage.loot.*;
 import net.minecraft.world.level.storage.loot.parameters.*;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.*;
@@ -369,6 +370,52 @@ public class CampTests {
             }
         }
         h.assertTrue(found,"No valid Overworld outpost candidate for seed "+seed);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void regionalFactions(GameTestHelper h) {
+        for(var faction:MarineFaction.KNOWN) {
+            h.assertTrue(MarineFaction.byIndex(MarineFaction.index(faction)).equals(faction),"Faction index round trip failed");
+            var seen=new java.util.HashSet<net.minecraft.world.item.Item>();
+            for(var role:MarineRole.values()) {
+                var item=FactionEquipment.primary(faction,role,Marine.Mood.HOSTILE,1);
+                h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("rmodded"),"Non-custom faction equipment");
+                seen.add(item);
+            }
+            h.assertTrue(seen.size()>=4,"Faction loadout lacks variety");
+            for(var mood:Marine.Mood.values()) {
+                var name=Marine.squadName(faction,mood).getContents();
+                h.assertTrue(name instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && net.minecraft.locale.Language.getInstance().has(t.getKey()),"Missing squad name for "+faction+" "+mood);
+            }
+        }
+        h.assertTrue(MarineFaction.index(ResourceLocation.parse("rmodded:future_faction"))==0,"Unknown faction must render as baseline");
+        h.assertTrue(MarineFaction.textureStem(0).equals("marine_"),"American textures changed");
+        var counts=new java.util.HashMap<String,Integer>();
+        for(int roll=0;roll<100;roll++) for(int region=0;region<3;region++) {
+            var f=MarineFaction.choose(region==1,region==2,roll);
+            h.assertTrue(MarineFaction.KNOWN.contains(f),"Unknown regional faction");
+            counts.merge(region+":"+f.getPath(),1,Integer::sum);
+        }
+        h.assertTrue(counts.getOrDefault("0:american",0)==70,"Temperate patrols should stay mostly American");
+        h.assertTrue(counts.getOrDefault("1:russian_expeditionary",0)==55,"Cold regions favour the expeditionary force");
+        h.assertTrue(counts.getOrDefault("2:free_company",0)==50,"Dry regions favour the free company");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void factionDeploymentSync(GameTestHelper h) {
+        for(var faction:MarineFaction.KNOWN) for(var role:MarineRole.values()) {
+            var marine=MilitaryModule.MARINE.get().create(h.getLevel());
+            marine.deployClass(java.util.UUID.randomUUID(),faction,Marine.Mood.TOLL,null,0,role,2);
+            h.assertTrue(marine.factionIndex()==MarineFaction.index(faction),"Uniform index not synced");
+            h.assertTrue(marine.getMainHandItem().is(FactionEquipment.primary(faction,role,Marine.Mood.TOLL,2)),"Wrong faction equipment");
+            var copy=MilitaryModule.MARINE.get().create(h.getLevel());
+            copy.load(marine.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            h.assertTrue(copy.faction().equals(faction) && copy.factionIndex()==marine.factionIndex(),"Faction lost after reload");
+            h.assertTrue(copy.getMainHandItem().is(marine.getMainHandItem().getItem()),"Equipment lost after reload");
         }
         h.succeed();
     }

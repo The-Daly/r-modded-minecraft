@@ -41,15 +41,23 @@ final class Marine extends PathfinderMob {
         }
     }
     ResourceLocation faction() { return faction; }
-    void setFaction(ResourceLocation identity) { faction=java.util.Objects.requireNonNull(identity); }
+    void setFaction(ResourceLocation identity) {
+        faction=java.util.Objects.requireNonNull(identity);
+        getEntityData().set(FACTION,MarineFaction.index(faction));
+    }
+    /** Client-visible uniform index; unknown identities use the American baseline. */
+    int factionIndex() { return getEntityData().get(FACTION); }
     private BlockPos exit;
     private long expires;
     private BlockPos post;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK=
         net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FACTION=
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(LOOK,0);
+        b.define(FACTION,0);
     }
     int kit() { return getEntityData().get(LOOK)%4; }
     int trim() { return switch(getEntityData().get(LOOK)/4) {
@@ -102,7 +110,13 @@ final class Marine extends PathfinderMob {
         }
         setItemSlot(EquipmentSlot.MAINHAND,weapon);
         setDropChance(EquipmentSlot.MAINHAND,mood==Mood.FRIENDLY?0:0.12F);
-        setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
+        setCustomName(squadName(faction,mood));
+    }
+    static Component squadName(ResourceLocation identity,Mood attitude) {
+        var mood=attitude.name().toLowerCase(java.util.Locale.ROOT);
+        return MarineFaction.index(identity)>0
+            ?Component.translatable("marine.rmodded."+identity.getPath()+"."+mood)
+            :Component.translatable("marine.rmodded."+mood);
     }
     /** Explicit class deployment for future faction encounters.
      * Existing patrol and camp callers continue using legacy deployment.
@@ -142,7 +156,7 @@ final class Marine extends PathfinderMob {
             catch(IllegalArgumentException ignored) { mood=Mood.FRIENDLY; }
         }
         var savedFaction=ResourceLocation.tryParse(tag.getString("Faction"));
-        faction=tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction;
+        setFaction(tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction);
         getEntityData().set(LOOK,mood.ordinal()*4+(tag.getInt("Kit")&3));
         role=MarineRole.fromId(tag.getString("Role"),MarineRole.legacyKit(kit()));
         expires=tag.getLong("Until");
