@@ -59,7 +59,58 @@ def heartwood():
     im.save(ROOT / 'textures/item/hollow_heartwood.png')
 
 
+def goblin_king():
+    rng = random.Random(4417)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    skin = [(92, 128, 60), (104, 140, 66), (84, 116, 54)]
+    robe = [(112, 34, 40), (128, 42, 46), (98, 28, 34)]
+    for y in range(64):
+        for x in range(64):
+            if y < 16:
+                c = skin[rng.randrange(3)]
+            elif y < 32 and 16 <= x < 40:
+                c = robe[rng.randrange(3)]
+            elif y < 32 and x < 16:
+                c = (70, 52, 38) if rng.random() < 0.8 else (56, 40, 30)  # legs
+            else:
+                c = skin[rng.randrange(3)] if x >= 40 else robe[rng.randrange(3)]
+            px[x, y] = c + (255,)
+    for x in range(20, 28):
+        px[x, 26] = (214, 170, 60, 255)  # gold belt
+    for x in (10, 13):
+        px[x, 11] = (250, 214, 60, 255)  # eyes
+    for x in range(10, 14):
+        px[x, 14] = (40, 30, 20, 255)
+    px[9, 12] = px[14, 12] = (70, 100, 44, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):  # crown band on the hat layer front
+        px[x, 8] = (230, 186, 64, 255)
+        if x % 2 == 0:
+            px[x, 7] = (250, 214, 90, 255)
+    (ROOT / 'textures/entity').mkdir(parents=True, exist_ok=True)
+    im.save(ROOT / 'textures/entity/goblin_king.png')
+
+
+def crown():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for x in range(2, 14):
+        for y in range(9, 13):
+            px[x, y] = (214, 170, 60, 255) if y != 12 else (170, 128, 40, 255)
+    for x in (2, 5, 8, 11, 13):
+        for y in range(5, 9):
+            px[x, y] = (230, 186, 64, 255)
+    px[7, 10] = (200, 40, 50, 255)
+    px[4, 10] = px[10, 10] = (60, 120, 210, 255)
+    im.save(ROOT / 'textures/item/goblin_crown.png')
+
+
 if __name__ == '__main__':
     hollow_guardian()
     heartwood()
+    goblin_king()
+    crown()
     print('wrote boss textures')

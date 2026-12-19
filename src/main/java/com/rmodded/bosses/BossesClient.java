@@ -15,6 +15,7 @@ public final class BossesClient {
     private BossesClient() {}
     @SubscribeEvent public static void render(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(BossesModule.HOLLOW_GUARDIAN.get(),Guardian::new);
+        event.registerEntityRenderer(BossesModule.GOBLIN_KING.get(),King::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -26,6 +27,18 @@ public final class BossesClient {
         }
         @Override public ResourceLocation getTextureLocation(HollowGuardian boss) {
             return RModded.id("textures/entity/hollow_guardian.png");
+        }
+    }
+    static final class King extends HumanoidMobRenderer<GoblinKing,HumanoidModel<GoblinKing>> {
+        static final float SCALE=1.25F;
+        King(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+        }
+        @Override protected void scale(GoblinKing boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override public ResourceLocation getTextureLocation(GoblinKing boss) {
+            return RModded.id("textures/entity/goblin_king.png");
         }
     }
 }

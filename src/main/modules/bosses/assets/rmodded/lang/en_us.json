@@ -1,5 +1,7 @@
 {
   "entity.rmodded.hollow_guardian": "Hollow Guardian",
   "item.rmodded.hollow_heartwood": "Hollow Heartwood",
-  "boss.rmodded.reward": "Your share of the spoils from %s has been placed in your pack."
+  "boss.rmodded.reward": "Your share of the spoils from %s has been placed in your pack.",
+  "entity.rmodded.goblin_king": "Goblin King",
+  "item.rmodded.goblin_crown": "Goblin Crown"
 }
