@@ -89,7 +89,8 @@ final class Cone extends StructurePiece {
                             block=ores.get().get(Math.floorMod(hash/61,ores.get().size())).value();
                     }
                     if(y>4 && r>radius-1.2 && Math.sin(11*angle+y*0.055)>0.96) block=Blocks.MAGMA_BLOCK;
-                    if(r<18 && y>=-2) block=Blocks.LAVA;
+                    // Lava sources only belong in the sealed three-layer basal basin.
+                    if(r<18 && y>=-2 && y<=0) block=Blocks.LAVA;
                 } else {
                     // Two layers per step, with a four-block-wide route along the wall.
                     block=r>=inner-4 && Math.floorMod(step-y,22)<2 ? Blocks.POLISHED_BLACKSTONE : Blocks.AIR;
