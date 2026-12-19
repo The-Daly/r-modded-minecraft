@@ -3,8 +3,10 @@ package com.rmodded.bosses;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 @GameTestHolder("rmodded")
+@PrefixGameTestTemplate(false)
 public final class BossGalleryTests {
     @GameTest(template="empty",templateNamespace="rmodded")
     public static void galleryFitsShallowFlatWorld(GameTestHelper h) {
