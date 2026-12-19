@@ -56,7 +56,10 @@ public final class Arsenal {
     }
     public static final class Gun extends Item {
         public static boolean scoped(LivingEntity user,ItemStack stack) {
-            return user.isShiftKeyDown() && (stack.is(SNIPER.get()) || stack.is(M14.get()));
+            return user.isShiftKeyDown() && hasScope(stack);
+        }
+        public static boolean hasScope(ItemStack stack) {
+            return stack.is(SNIPER.get()) || stack.is(M14.get()) || stack.is(RIFLE.get());
         }
 
         public final int range,power,delay,pellets;
@@ -132,3 +135,4 @@ public final class Arsenal {
         }
     }
 }
+
