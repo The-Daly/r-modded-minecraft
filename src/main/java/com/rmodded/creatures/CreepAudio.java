@@ -16,7 +16,7 @@ public final class CreepAudio {
         var id=sound.getLocation();
         if(!id.getNamespace().equals("morecreeps")) return;
         var name=id.getPath();
-        if(name.contains("welcome") || name.contains("intro") || name.contains("login"))
+        if(name.equals("message.welcome.welcome"))
             event.setSound(null);
     }
 }

@@ -12,7 +12,7 @@ public final class Headquarters extends Structure {
     /** Half-width of the compound footprint, in blocks. */
     static final int RADIUS=32;
     /** Maximum height difference tolerated across the footprint before the site is rejected. */
-    static final int MAX_SLOPE=5;
+    static final int MAX_SLOPE=8;
 
     public Headquarters(StructureSettings settings) { super(settings); }
     @Override public StructureType<?> type() { return MilitaryModule.HQ_TYPE.get(); }
