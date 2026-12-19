@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw
 import zipfile,json,io,random,sys
 z=zipfile.ZipFile(sys.argv[1],'w',8)
-z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Field Edition V3'))))
+z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Field Edition V4'))))
 root='assets/rmodded/'
 def png(path,im):
  b=io.BytesIO();im.save(b,'PNG');z.writestr(root+'textures/'+path+'.png',b.getvalue())
@@ -10,15 +10,23 @@ for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak=
  im=Image.new('RGB',(16,16),'#'+c)
  for y in range(16):
   for x in range(16):
-   v=rng.randrange(-5,6)+(14 if y==0 else -15 if y==15 else 0)
+   v=rng.randrange(-3,4)+(14 if y==0 else -15 if y==15 else 0)
    if name in ('wood','oak'):v+=((y*7+x//6)%13-6)*3
-   if name=='green':v+=((x//4+3*(y//3))%5-2)*6
+   if name=='green':v+=((x//4+3*(y//3))%5-2)*3
    if name=='glass':
     dist=((x-7.5)**2+(y-7.5)**2)**.5
     col=(10,19,28) if dist>6.7 else (18,38,49) if x+y>12 else (37,72,83)
     if 3<=x<=7 and x+y in (8,9):col=(106,155,158)
     im.putpixel((x,y),col);continue
    im.putpixel((x,y),tuple(k+v for k in im.getpixel((x,y))))
+ if name=='glass':
+  im=Image.new('RGB',(64,64))
+  for y in range(64):
+   for x in range(64):
+    r=((x-31.5)**2+(y-31.5)**2)**.5
+    k=max(0,1-r/32)
+    glint=max(0,1-abs(x+y-39)/5)*min(1,k*5)
+    im.putpixel((x,y),(int(10+14*k+72*glint),int(17+39*k+92*glint),int(23+47*k+86*glint)))
  png('item/remmy/'+name,im)
 def box(x,y,a,w,h,l,c):
  assert min(w,h,l)>0 and min(8+x-w/2,y,a)>=-16 and max(8+x+w/2,y+h,a+l)<=32
@@ -32,8 +40,8 @@ def roundbar(y,a,l,w,c,steps=7):
  for j in range(steps):
   box(0,y-w/2+j*w/steps,a,w*(1-((2*j+1)/steps-1)**2)**.5,w/steps,l,c)
 def drum(y,h,r,c):
- for j in range(9):
-  box(0,y,8-r+j*2*r/9,2*r*(1-((j-4)/4.5)**2)**.5,h,2*r/9,c)
+ for j in range(13):
+  box(0,y,8-r+j*2*r/13,2*r*(1-((j-6)/6.5)**2)**.5,h,2*r/13,c)
 def model(name,scale):
  colors={f['texture'][1:] for b in e for f in b['faces'].values()}
  def pose(r,t,s):return dict(rotation=r,translation=t,scale=[s]*3)
@@ -42,7 +50,7 @@ def model(name,scale):
   d['firstperson_'+hand+'hand']=pose([0,0,0],[-2.65,.65,-4.4],.98)
   if name in ('bowie','brass_knuckles','burst_grenade','smoke_bomb'):
    knife=name=='bowie'
-   d['firstperson_'+hand+'hand']=pose([4,-63,-18] if knife else [8,-56,-9],[-1,1,-3],.83 if knife else .59)
+   d['firstperson_'+hand+'hand']=pose([-45,-18,58] if knife else [8,-56,-9],[-2.3,1.7,-4] if knife else [-1,1,-3],.86 if knife else .59)
    d['thirdperson_'+hand+'hand']=pose([0,0,0],[0,2,0],.72)
    continue
   d['thirdperson_'+hand+'hand']=pose([75,0,0],[0,3,0],.85)
@@ -146,8 +154,8 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
     roundbar(10.42,a,.57,1.36,'steel')
    roundbar(10.42,3.25,7.9,1.08,'rubber')
    for a,l,w,c in [(1.2,2.1,2.04,'park'),(1,.32,2.14,'rubber'),(3.3,.48,1.65,'dark'),(10.56,1.9,1.79,'park'),(12.46,.31,1.9,'rubber')]:
-    roundbar(10.42,a,l,w,c,11)
-   for j in range(4):roundbar(10.42,10.72+j*.27,.11,1.86,'dark')
+    roundbar(10.42,a,l,w,c,15)
+   for j in range(4):roundbar(10.42,10.72+j*.27,.11,1.86,'dark',11)
    box(0,9.68,12.771,1.48,1.48,.02,'glass')
    box(0,10.84,7.1,.91,.71,.92,'park')
    box(0,11.51,7,1.08,.14,1.13,'edge')
@@ -190,11 +198,20 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
   for j in range(8):roundbar(8,-5-j*.59,.6,3.65-j*.43,'green')
   box(0,3.4,7,1.45,3.7,1.62,'dark')
   box(0,8.95,6,.45,1.65,.52,'steel')
+ if i==6:
+  for j in range(5):box(-.47,10.58,7.16+j*.18,.09,.62,.055,'edge')
+  for j in range(3):box(0,11.37,10.81+j*.27,.13,.025,.07,'edge')
+ if i==9:
+  for side in (-1,1):
+   box(side*1.19,8.63,4,.12,.14,6.4,'steel')
+   for a in (4.4,8.6,10):box(side*1.23,8.48,a,.13,.23,.22,'edge')
+  for j in range(7):
+   box(-1.43-j*.29,8.32-.14*j-.025*j*j,6.14,.23,.25,.08,'bronze')
  model(n,.62 if front<1 else .92)
 for n in ['burst_grenade','smoke_bomb','bowie','brass_knuckles']:
  e=[]
  if n=='bowie':
-  for j in range(10):box(0,.5+j*.48,7.1,1.31,.49,1.8,'oak' if j%2 else 'wood')
+  for j in range(10):box(0,.5+j*.48,7.1,1.31,.48,1.8,'oak' if j%2 else 'wood')
   box(0,.15,7,1.42,.4,2,'dark')
   box(0,5.3,5.74,1.38,.48,4.55,'bronze')
   for j in range(30):
@@ -222,6 +239,8 @@ for n in ['burst_grenade','smoke_bomb','bowie','brass_knuckles']:
    for j in range(13):drum(3+j*.6,.6,3.81*(1-((j-6)/7)**2)**.5,'green')
    drum(6.8,.19,3.88,'park')
    drum(10.75,.3,2.07,'gold')
+  box(0,12.83,7.12,1.53,.17,.51,'park')
+  for side in (-1,1):box(side*.73,12.48,7.18,.18,.39,.38,'silver')
   drum(11,1.49,1.42,'park')
   box(0,12.48,6.57,1.36,.35,5.22,'edge')
   box(0,7,11.48,1.36,5.49,.34,'steel')
@@ -272,4 +291,5 @@ for i,n in enumerate(['block/cinderite_ore','item/cinderite_ingot','item/cinderi
   for x in [7,11,15,21]:d.line((x-1,30-x,x+2,33-x),'#ffa438',2)
  png(n,im);sheet.paste(im,(32*(i+1),32),im)
 z.close()
-sheet.resize((480,192),Image.Resampling.NEAREST).save('harvest-v3.png')
+sheet.resize((480,192),Image.Resampling.NEAREST).save('harvest-v4.png')
+
