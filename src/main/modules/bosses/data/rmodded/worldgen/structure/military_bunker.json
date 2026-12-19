@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:military_bunker",
+  "biomes": "#rmodded:has_military_bunker",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

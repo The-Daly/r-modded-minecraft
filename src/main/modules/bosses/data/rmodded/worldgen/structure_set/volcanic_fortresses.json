@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "rmodded:volcanic_fortress",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 28,
+    "salt": 97011205,
+    "exclusion_zone": {
+      "other_set": "rmodded:volcanoes",
+      "chunk_count": 4
+    }
+  }
+}
