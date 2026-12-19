@@ -88,6 +88,8 @@ final class DungeonExpansion {
         path(-19,13,-16,43,0,MOSSY_STONE_BRICKS,COBBLESTONE);
         path(-42,40,-16,43,0,STONE_BRICKS,COBBLESTONE);
         hall(-45,0,23,-24,39,10,MOSSY_STONE_BRICKS,STONE_BRICKS,STONE_BRICKS,CHISELED_STONE_BRICKS,SHROOMLIGHT);
+        box(-44,1,26,-38,5,26,CHISELED_BOOKSHELF);box(-44,1,35,-38,5,35,CHISELED_BOOKSHELF);
+        for(int z=28;z<=33;z+=5){p(-42,1,z,LECTERN);p(-41,1,z,DECORATED_POT);}
         doorZ(-34,0,39,2);doorX(-24,0,31,2);path(-24,29,-16,33,0,MOSSY_STONE_BRICKS,COBBLESTONE);
         hall(-43,10,24,-26,37,7,STONE_BRICKS,MOSSY_STONE_BRICKS,STONE_BRICK_SLAB,MOSSY_STONE_BRICKS,SHROOMLIGHT);
         doorX(-26,10,31,2);path(-25,29,-21,33,10,STONE_BRICKS,STONE_BRICKS);
@@ -105,6 +107,8 @@ final class DungeonExpansion {
         path(-4,20,4,54,0,COBBLESTONE,STONE_BRICKS);
         path(-48,42,0,48,0,STONE_BRICKS,COBBLESTONE);
         hall(-54,0,20,-31,40,10,STONE_BRICKS,POLISHED_ANDESITE,STONE_BRICKS,CRACKED_STONE_BRICKS,LANTERN);
+        for(int x=-51;x<=-35;x+=4){box(x,1,23,x,8,23,STRIPPED_SPRUCE_LOG);p(x,1,24,SPRUCE_STAIRS);p(x,2,24,LANTERN);}
+        box(-51,1,34,-46,4,34,STONE_BRICKS);doorZ(-48,0,34,1);
         doorZ(-42,0,40,2);path(-44,40,-40,48,0,COBBLESTONE,STONE_BRICKS);
         hall(-52,10,22,-33,38,10,STONE_BRICKS,SPRUCE_PLANKS,STONE_BRICKS,CHISELED_STONE_BRICKS,LANTERN);
         doorX(-33,10,30,2);rise(-29,41,0,11,0,-1,STONE_BRICKS,STONE_BRICK_STAIRS);path(-33,29,-28,33,10,STONE_BRICKS,STONE_BRICKS);
@@ -121,12 +125,14 @@ final class DungeonExpansion {
         path(-3,17,3,53,0,PACKED_ICE,PACKED_ICE);
         for(int z=23;z<=52;z++){p(-4,1,z,QUARTZ_BLOCK);p(4,1,z,QUARTZ_BLOCK);}
         hall(-47,0,12,-24,35,11,PACKED_ICE,POLISHED_DIORITE,BLUE_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
+        for(int z=16;z<=30;z+=5){box(-44,1,z,-44,6,z,BLUE_ICE);p(-43,1,z,SEA_LANTERN);p(-42,1,z,QUARTZ_STAIRS);}
         doorX(-24,0,24,2);path(-24,22,-3,26,0,QUARTZ_BLOCK,PACKED_ICE);
         hall(23,0,4,47,28,11,PACKED_ICE,POLISHED_DIORITE,BLUE_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
         doorX(23,0,17,2);path(3,15,23,19,0,QUARTZ_BLOCK,PACKED_ICE);
         hall(25,11,6,45,26,8,BLUE_ICE,QUARTZ_BLOCK,PACKED_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
-        doorZ(35,11,26,2);rise(35,40,0,12,0,-1,PACKED_ICE,QUARTZ_STAIRS);path(33,26,37,28,11,QUARTZ_BLOCK,PACKED_ICE);
-        for(int x:new int[]{-40,39})for(int z:new int[]{-32,-22,39})ridge(x,z,8,8,18,PACKED_ICE,BLUE_ICE);
+        doorZ(35,11,26,2);path(0,42,35,45,0,QUARTZ_BLOCK,PACKED_ICE);path(33,40,37,45,0,QUARTZ_BLOCK,PACKED_ICE);rise(35,40,0,12,0,-1,PACKED_ICE,QUARTZ_STAIRS);box(33,11,26,37,11,28,QUARTZ_BLOCK);box(33,12,26,37,15,28,AIR);
+        for(int x:new int[]{-40,39})for(int z:new int[]{-32,-22})ridge(x,z,8,8,18,PACKED_ICE,BLUE_ICE);
+        ridge(-40,44,8,8,18,PACKED_ICE,BLUE_ICE);ridge(50,43,7,7,18,PACKED_ICE,BLUE_ICE);
         lamps(-5,25,0,4,0,1,QUARTZ_BLOCK,SEA_LANTERN);
     }
     void fortress(){
@@ -134,9 +140,11 @@ final class DungeonExpansion {
         path(-3,20,3,55,0,POLISHED_BLACKSTONE_BRICKS,BLACKSTONE);
         path(-46,36,-3,40,0,BASALT,BLACKSTONE);
         hall(-52,0,11,-27,35,11,POLISHED_BLACKSTONE_BRICKS,POLISHED_BLACKSTONE,BLACKSTONE,IRON_BARS,SHROOMLIGHT);
+        for(int z=15;z<=30;z+=5){box(-49,1,z,-46,2,z,POLISHED_BASALT);p(-48,3,z,BLAST_FURNACE);p(-46,3,z,ANVIL);}
+        box(-44,1,18,-44,5,21,IRON_BARS);
         doorZ(-39,0,35,2);path(-41,35,-37,40,0,BASALT,BLACKSTONE);
         hall(-50,11,13,-29,33,9,POLISHED_BLACKSTONE_BRICKS,POLISHED_BLACKSTONE,BLACKSTONE,GILDED_BLACKSTONE,SHROOMLIGHT);
-        doorX(-29,11,23,2);rise(-23,36,0,12,0,-1,BLACKSTONE,POLISHED_BLACKSTONE_BRICK_STAIRS);path(-29,23,-21,27,11,POLISHED_BLACKSTONE,BLACKSTONE);
+        doorX(-29,11,23,2);rise(-23,36,0,12,0,-1,BLACKSTONE,POLISHED_BLACKSTONE_BRICK_STAIRS);box(-29,11,23,-21,11,25,POLISHED_BLACKSTONE);box(-29,12,23,-21,15,25,AIR);
         for(int x=-49;x<=-31;x+=6){box(x,21,17,x+2,29,19,POLISHED_BASALT);box(x,30,17,x+2,30,19,MAGMA_BLOCK);}
         path(20,-2,45,2,0,BASALT,BLACKSTONE);
         hall(28,0,-28,53,-8,10,POLISHED_BLACKSTONE_BRICKS,POLISHED_BLACKSTONE,BLACKSTONE,IRON_BARS,SHROOMLIGHT);
@@ -148,12 +156,14 @@ final class DungeonExpansion {
         // Processional avenue with a pair of differently sized mortuary buildings.
         path(-3,20,3,50,0,CUT_SANDSTONE,SANDSTONE);
         hall(-47,0,14,-26,35,9,CUT_SANDSTONE,SMOOTH_SANDSTONE,CUT_SANDSTONE,CHISELED_SANDSTONE,LANTERN);
+        for(int z=18;z<=30;z+=4){box(-44,1,z,-41,2,z,CUT_SANDSTONE);p(-43,3,z,DECORATED_POT);p(-42,3,z,BLUE_TERRACOTTA);}
+        box(-39,1,18,-39,5,21,CHISELED_SANDSTONE);
         doorX(-26,0,25,2);path(-26,23,-3,27,0,CUT_SANDSTONE,SANDSTONE);
         hall(24,0,21,46,42,8,SMOOTH_SANDSTONE,CUT_SANDSTONE,CUT_SANDSTONE,BLUE_TERRACOTTA,LANTERN);
         doorX(24,0,31,2);path(3,29,24,33,0,CUT_SANDSTONE,SANDSTONE);
         // Raised subsidiary tomb and exterior stair; the roof leaves a real walkable chamber.
         hall(26,8,23,44,40,7,CUT_SANDSTONE,SMOOTH_SANDSTONE,CUT_SANDSTONE,CHISELED_SANDSTONE,LANTERN);
-        doorZ(35,8,40,2);rise(35,49,0,9,0,-1,SANDSTONE,SANDSTONE_STAIRS);
+        doorZ(35,8,40,2);path(0,47,35,50,0,CUT_SANDSTONE,SANDSTONE);rise(35,49,0,9,0,-1,SANDSTONE,SANDSTONE_STAIRS);
         for(int i=0;i<6;i++)box(26+i,16+i,23+i,44-i,16+i,40-i,CUT_SANDSTONE);
         ridge(-37,-28,14,12,9,SANDSTONE,SMOOTH_SANDSTONE);ridge(36,-33,12,10,8,SANDSTONE,CUT_SANDSTONE);
         lamps(-5,23,0,4,0,1,CHISELED_SANDSTONE,LANTERN);
@@ -162,6 +172,7 @@ final class DungeonExpansion {
         path(-4,20,4,49,0,GRAY_CONCRETE,STONE);
         path(-43,35,-4,40,0,GRAY_CONCRETE,STONE);
         hall(-46,0,13,-25,34,7,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE,TINTED_GLASS,SEA_LANTERN);
+        for(int z=16;z<=29;z+=4){box(-44,1,z,-42,2,z,GRAY_CONCRETE);p(-43,3,z,REDSTONE_LAMP);p(-41,1,z,IRON_TRAPDOOR);}
         doorZ(-35,0,34,2);path(-37,34,-33,40,0,GRAY_CONCRETE,STONE);
         // Below-grade research and stores: separate route descending from the loading apron.
         a.room(-45,-12,-13,-25,-6,10,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE);
@@ -171,10 +182,10 @@ final class DungeonExpansion {
             int y=-12+i,z=13+i;box(-37,y-1,z,-33,y-1,z,GRAY_CONCRETE);box(-37,y,z,-33,y+3,z,AIR);
             for(int x=-37;x<=-33;x++)a.stair(x,y,z,STONE_STAIRS,0,1);
         }
-        box(-37,-11,10,-33,-8,13,AIR);
-        box(-37,-5,9,-33,-2,19,AIR);
+        box(-37,-12,10,-33,-12,12,SMOOTH_STONE);box(-37,-11,10,-33,-8,13,AIR);
+        box(-37,-5,9,-33,-2,18,AIR);
         // Open the lower and upper landings; upper stair emerges through the loading hall floor.
-        box(-37,0,21,-33,0,24,AIR);box(-37,1,24,-33,4,25,AIR);
+        box(-37,0,21,-33,0,23,AIR);box(-37,1,24,-33,4,25,AIR);
         for(int z=-10;z<=6;z+=4){p(-43,-11,z,CRAFTING_TABLE);p(-42,-11,z,CAULDRON);p(-43,-10,z,SEA_LANTERN);}
         path(20,-2,45,2,0,GRAY_CONCRETE,STONE);
         hall(26,0,-24,48,-7,7,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE,TINTED_GLASS,SEA_LANTERN);
@@ -196,17 +207,19 @@ final class DungeonExpansion {
         int f=HoldPiece.FLOOR;
         cave(-49,f,-17,-22,15,10,DEEPSLATE_BRICKS,COBBLED_DEEPSLATE);
         tunnel(-24,f,-9,-9,-3,DEEPSLATE_BRICKS,COBBLED_DEEPSLATE);
-        box(-23,f+1,-8,-9,f+4,-4,AIR);
+        box(-25,f+1,-8,-7,f+4,-6,AIR);
+        box(-8,f+1,-8,-3,f+4,-7,AIR);
         cave(22,f,5,49,30,11,COBBLED_DEEPSLATE,DEEPSLATE_BRICKS);
         tunnel(9,f,6,24,12,DEEPSLATE_BRICKS,COBBLED_DEEPSLATE);
         // Keep east-side seeded cache outside the new connection (z >= 8).
-        box(9,f+1,8,23,f+4,10,AIR);
+        box(7,f+1,9,25,f+4,10,AIR);
         // Gallery over the hoard chamber, reached by supported stair within its own shell.
         box(-45,f+5,-14,-25,f+5,-10,DARK_OAK_PLANKS);
         for(int x=-44;x<=-26;x++)p(x,f+6,-10,DARK_OAK_FENCE);
         for(int i=0;i<5;i++){int x=-39+i;box(x,f+1,-9,x,f+i,-7,DARK_OAK_PLANKS);for(int z=-9;z<=-7;z++)a.stair(x,f+1+i,z,DARK_OAK_STAIRS,1,0);}
         box(-34,f+5,-10,-34,f+5,-7,DARK_OAK_PLANKS);
         for(int x=-46;x<=-25;x+=5){box(x,f+1,-15,x,f+9,-15,DARK_OAK_LOG);p(x,f+2,-14,LANTERN);}
+        for(int x=-45;x<=-25;x+=5){p(x,f+1,11,RAW_GOLD_BLOCK);p(x+1,f+1,11,GILDED_BLACKSTONE);p(x,f+2,11,LANTERN);}
         for(int x=25;x<=46;x+=6){p(x,f+1,27,BARREL);p(x,f+2,27,LANTERN);}
         // Surface landmark surrounds the original scaffold mouth, without obstructing it.
         ridge(-20,23,10,9,8,COBBLESTONE,MOSS_BLOCK);
@@ -215,10 +228,11 @@ final class DungeonExpansion {
         int f=MinePiece.FLOOR;
         cave(23,f,-20,42,8,10,TUFF,STONE);
         tunnel(10,f,-7,25,-1,STONE,GRAVEL);
-        box(10,f+1,-6,24,f+4,-2,AIR);
+        box(4,f+1,-4,26,f+4,-3,AIR);
+        box(10,f+1,-6,26,f+4,-2,AIR);
         cave(-42,f,8,-23,36,10,STONE,GRAVEL);
         tunnel(-25,f,8,-10,14,STONE,GRAVEL);
-        box(-24,f+1,9,-10,f+4,11,AIR);
+        box(-26,f+1,9,-10,f+4,11,AIR);
         for(int x=12;x<=39;x++)p(x,f+1,-4,RAIL);
         for(int x=-39;x<=-12;x++)p(x,f+1,10,RAIL);
         for(int z=-16;z<=4;z+=5){box(25,f+1,z,25,f+8,z,DARK_OAK_LOG);box(40,f+1,z,40,f+8,z,DARK_OAK_LOG);box(25,f+8,z,40,f+8,z,DARK_OAK_LOG);p(26,f+2,z,LANTERN);}
@@ -226,6 +240,7 @@ final class DungeonExpansion {
         box(-35,f+5,17,-26,f+5,21,DARK_OAK_PLANKS);
         for(int i=0;i<5;i++)for(int z=18;z<=20;z++){box(-40+i,f+1,z,-40+i,f+i,z,DARK_OAK_PLANKS);a.stair(-40+i,f+1+i,z,DARK_OAK_STAIRS,1,0);}
         for(int x=-39;x<=-26;x+=3){p(x,f+6,21,DARK_OAK_FENCE);p(x,f+1,33,COBWEB);p(x,f+2,33,COBWEB);}
+        for(int z=-17;z<=4;z+=4){p(41,f+2,z,COPPER_ORE);p(41,f+3,z,IRON_ORE);p(40,f+1,z,COBBLED_DEEPSLATE);}
         ridge(19,20,8,9,7,STONE,GRAVEL);
     }
     void ship(){
@@ -247,7 +262,7 @@ final class DungeonExpansion {
         box(25,3,-2,29,3,2,AIR);
         for(int i=0;i<6;i++)for(int z=-1;z<=1;z++){box(25+i,-1+i,z,25+i,2+i,z,AIR);a.stair(25+i,-2+i,z,DARK_OAK_STAIRS,1,0);}
         a.room(-37,3,-8,-23,10,8,DARK_OAK_PLANKS,SPRUCE_PLANKS,DARK_OAK_SLAB);
-        doorX(-23,3,0,2);
+        doorX(-23,3,0,2);for(int x=-34;x<=-26;x+=4){p(x,4,-6,BARREL);p(x,4,6,BARREL);p(x,5,-6,SOUL_LANTERN);}
         a.room(-35,10,-6,-25,16,6,DARK_OAK_PLANKS,SPRUCE_PLANKS,DARK_OAK_SLAB);
         doorX(-25,10,0,1);
         for(int i=0;i<7;i++)for(int z=-1;z<=1;z++){box(-18-i,5+i,z,-18-i,7+i,z,AIR);a.stair(-18-i,4+i,z,DARK_OAK_STAIRS,-1,0);}
