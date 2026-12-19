@@ -21,9 +21,9 @@ final class PyramidPiece extends StructurePiece {
     final long seed;
     final int architecture;
     PyramidPiece(BlockPos p,long seed) {
-        super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+R+2,p.getZ()+R));
+        super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+18,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -77,6 +77,7 @@ final class PyramidPiece extends StructurePiece {
             if(!(dx==2 && dy==0 && dz==0)) put.accept(at(-HALL-dx,1+dy,cz+dz),SANDSTONE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramid();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidGrand();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/pyramid_cache")),null);
         put.accept(marker(),CHISELED_RED_SANDSTONE);

@@ -23,7 +23,7 @@ final class HoldPiece extends StructurePiece {
     HoldPiece(BlockPos p,long seed) {
         super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -84,6 +84,7 @@ final class HoldPiece extends StructurePiece {
         // Secret cache behind a cracked brick.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).goblin();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinGrand();
         var cache=cache();
         int cz=cacheZ();
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)

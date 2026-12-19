@@ -18,9 +18,9 @@ public final class Temple extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        if(y-8<c.heightAccessor().getMinBuildHeight() || y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        if(y-8<c.heightAccessor().getMinBuildHeight() || y+24>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         int sea=c.chunkGenerator().getSeaLevel();
-        for(int dx=-RADIUS;dx<=RADIUS;dx+=RADIUS) for(int dz=-RADIUS;dz<=RADIUS;dz+=RADIUS) {
+        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
             int h=ground(c,x+dx,z+dz);
             if(h<sea || Math.abs(h-y)>MAX_SLOPE) return Optional.empty();
         }

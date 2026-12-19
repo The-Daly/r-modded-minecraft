@@ -241,4 +241,181 @@ final class DungeonArchitecture {
             if((x*11+z*7)%5==0)p(x,10,z,MOSS_CARPET);
         for(int x=-2;x<=2;x++)for(int z=10;z<=15;z++)p(x,0,z,GRAY_CONCRETE);
     }
+
+    /** Larger rooms and approach surfaces. Only this feature's bounded footprint is touched. */
+    void terrace(int x1,int z1,int x2,int z2,Block floor,Block foundation) {
+        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++){
+            p(x,0,z,floor);
+            for(int y=-1;y>=-8;y--){
+                var pos=anchor.at(x,y,z);
+                if(!clip.isInside(pos)||!bounds.isInside(pos)||world.getBlockState(pos).isSolidRender(world,pos))break;
+                p(x,y,z,foundation);
+            }
+        }
+    }
+    void room(int x1,int y1,int z1,int x2,int y2,int z2,Block wall,Block floor,Block rim) {
+        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++)for(int y=y1;y<=y2;y++){
+            boolean edge=x==x1||x==x2||z==z1||z==z2;
+            p(x,y,z,y==y1?floor:y==y2?rim:edge?wall:AIR);
+        }
+    }
+    void forestGrand() {
+        terrace(-20,-20,-14,20,MOSS_BLOCK,MOSSY_COBBLESTONE); terrace(14,-20,20,20,MOSS_BLOCK,MOSSY_COBBLESTONE); terrace(-13,-20,13,-14,MOSS_BLOCK,MOSSY_COBBLESTONE); terrace(-13,14,13,20,MOSS_BLOCK,MOSSY_COBBLESTONE);
+        for(int x=-3;x<=3;x++)for(int z=10;z<=20;z++)p(x,0,z,STONE_BRICKS);
+        for(int s:new int[]{-1,1}){
+            int x=s*16;
+            room(x-4,0,-9,x+4,8,8,MOSSY_STONE_BRICKS,STONE_BRICKS,STONE_BRICK_SLAB);
+            box(x-1,1,8,x+1,4,8,AIR);p(x-2,1,-7,DECORATED_POT);p(x+2,1,-7,SEA_LANTERN);
+            for(int z=-6;z<=5;z+=4){int wx=s*12;box(wx,3,z,wx,5,z+1,AIR);pillar(s*20,z,1,8,STONE_BRICKS,MOSSY_STONE_BRICKS,STONE_BRICK_SLAB);p(x,1,z,LANTERN);p(x+1,1,z,CHISELED_BOOKSHELF);}
+            for(int a=0;a<4;a++)box(x-3+a,9+a,-8,x+3-a,9+a,7,MOSSY_STONE_BRICKS);
+            pillar(s*5,17,1,10,CHISELED_STONE_BRICKS,MOSSY_STONE_BRICKS,SHROOMLIGHT);
+        }
+        room(-8,0,-20,8,11,-11,MOSSY_STONE_BRICKS,STONE_BRICKS,STONE_BRICKS);
+        box(-2,1,-11,2,5,-11,AIR);box(-2,1,-9,2,5,-9,AIR);
+        for(int s:new int[]{-1,1})for(int z=-18;z<=-13;z+=4)pillar(s*5,z,1,9,CHISELED_STONE_BRICKS,MOSSY_STONE_BRICKS,SHROOMLIGHT);
+        for(int a=0;a<6;a++)box(-7+a,12+a,-19+a/2,7-a,12+a,-12-a/2,MOSSY_STONE_BRICKS);
+        p(0,18,-16,SHROOMLIGHT);box(-5,10,17,5,10,17,STONE_BRICKS);box(-4,11,17,4,11,17,MOSSY_STONE_BRICKS);
+    }
+    void goblinGrand() {
+        // Upper galleries remain enclosed; carve a staircase on the west side.
+        room(-10,-10,-10,10,-2,3,DEEPSLATE_BRICKS,DARK_OAK_PLANKS,COBBLED_DEEPSLATE);
+        for(int z=-8;z<=1;z+=3)for(int s:new int[]{-1,1}){
+            pillar(s*9,z,-9,-3,DARK_OAK_PLANKS,STRIPPED_DARK_OAK_LOG,DARK_OAK_PLANKS);
+            p(s*8,-4,z,LANTERN);p(s*9,-9,z,BARREL);p(s*10,-9,z,DARK_OAK_TRAPDOOR);
+        }
+        for(int i=0;i<8;i++){
+            int z=5-i,y=-17+i;
+            stair(-7,y,z,DARK_OAK_STAIRS,0,-1);
+            box(-7,y+1,z,-7,y+3,z,AIR);
+        }
+        box(-8,-10,-3,-6,-10,-2,AIR);
+        // Surface guard lodge and weathered cave-mouth facade.
+        room(-8,0,4,-4,5,10,COBBLED_DEEPSLATE,DARK_OAK_PLANKS,DARK_OAK_SLAB);
+        box(-6,1,10,-6,3,10,AIR);
+        room(4,0,4,8,5,10,COBBLED_DEEPSLATE,DARK_OAK_PLANKS,DARK_OAK_SLAB);
+        box(6,1,10,6,3,10,AIR);
+    }
+    void pyramidGrand() {
+        for(int s:new int[]{-1,1}){
+            int x=s*18;
+            terrace(x-3,1,x+3,18,CUT_SANDSTONE,SANDSTONE);
+            room(x-3,0,2,x+3,7,12,CUT_SANDSTONE,SMOOTH_SANDSTONE,SMOOTH_SANDSTONE);
+            box(x-1,1,12,x+1,4,12,AIR);p(x-2,1,3,DECORATED_POT);p(x+2,1,3,DECORATED_POT);
+            for(int z=4;z<=10;z+=3)pillar(x,z,1,6,CHISELED_SANDSTONE,CUT_SANDSTONE,GOLD_BLOCK);
+            for(int z=13;z<=19;z+=3) {pillar(x,z,1,5,CUT_SANDSTONE,CHISELED_SANDSTONE,GOLD_BLOCK);p(x,6,z,ORANGE_TERRACOTTA);}
+            for(int y=0;y<=4;y++)box(s*15-1,y,-13+y,s*15+1,y,10-y,SMOOTH_SANDSTONE);
+        }
+        terrace(-12,15,12,21,SMOOTH_SANDSTONE,SANDSTONE);
+        for(int x=-2;x<=2;x++)for(int z=15;z<=21;z++)p(x,0,z,BLUE_TERRACOTTA);
+        for(int s:new int[]{-1,1}){box(s*5-1,1,17,s*5+1,9,19,CUT_SANDSTONE);p(s*5,10,18,GOLD_BLOCK);}
+        box(-5,9,18,5,9,19,CHISELED_SANDSTONE);box(-4,10,18,4,10,18,CUT_SANDSTONE);
+    }
+    void castleGrand(){
+        for(int s:new int[]{-1,1}){
+            int x=s*19;
+            terrace(x-2,-8,x+2,11,COBBLESTONE,COBBLESTONE);
+            room(x-2,0,-8,x+2,7,1,STONE_BRICKS,SPRUCE_PLANKS,STONE_BRICKS);
+            box(x-1,1,1,x+1,3,1,AIR);p(x-1,1,-6,BARREL);p(x+1,1,-6,LECTERN);
+            room(x-2,0,4,x+2,6,11,MOSSY_STONE_BRICKS,SPRUCE_PLANKS,STONE_BRICKS);
+            box(x-1,1,11,x+1,3,11,AIR);
+            for(int z=-6;z<=0;z+=4){p(x,4,z,IRON_BARS);p(x,5,z,IRON_BARS);}
+            for(int side:new int[]{-1,1}){
+                int tx=s*14,tz=side*14;
+                for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++)if(Math.max(Math.abs(a),Math.abs(b))==2)
+                    for(int y=14;y<=19;y++)if(side!=1||y<17||a+b>0)p(tx+a,y,tz+b,STONE_BRICKS);
+                box(tx-1,18,tz-1,tx+1,18,tz+1,SPRUCE_PLANKS);
+                for(int a=-2;a<=2;a+=2){p(tx+a,20,tz-2,STONE_BRICK_WALL);p(tx+a,20,tz+2,STONE_BRICK_WALL);}
+            }
+        }
+        // Roofed high great hall with a pointed roof and open arena approach.
+        for(int s:new int[]{-1,1})box(s*6,8,-12,s*6,14,-4,STONE_BRICKS);
+        for(int a=0;a<=6;a++){
+            box(-6+a,15+a,-12,-6+a,15+a,-4,DEEPSLATE_TILES);
+            box(6-a,15+a,-12,6-a,15+a,-4,DEEPSLATE_TILES);
+        }
+        for(int x=-2;x<=2;x++)for(int z=14;z<=21;z++)p(x,0,z,STONE_BRICKS);
+        terrace(-4,17,4,21,COBBLESTONE,COBBLESTONE);
+    }
+    void iceGrand(){
+        for(int s:new int[]{-1,1}){
+            int x=s*18;
+            terrace(x-3,-10,x+3,8,PACKED_ICE,PACKED_ICE);
+            room(x-3,0,-10,x+3,9,8,PACKED_ICE,POLISHED_DIORITE,QUARTZ_BLOCK);
+            box(x-1,1,8,x+1,4,8,AIR);p(x-2,1,-7,DECORATED_POT);p(x+2,1,-7,SEA_LANTERN);
+            for(int z=-8;z<=5;z+=4){pillar(x,z,1,8,QUARTZ_BLOCK,BLUE_ICE,SEA_LANTERN);p(s*21,5,z,LIGHT_BLUE_STAINED_GLASS);}
+            for(int a=0;a<4;a++)box(x-3+a,10+a,-9,x+3-a,10+a,7,BLUE_ICE);
+            for(int z:new int[]{-12,12}){box(s*12-1,21,z-1,s*12+1,23,z+1,BLUE_ICE);p(s*12,24,z,PACKED_ICE);p(s*12,25,z,SEA_LANTERN);}
+        }
+        for(int a=0;a<=7;a++){box(-7+a,12+a,-10,-7+a,12+a,1,QUARTZ_BLOCK);box(7-a,12+a,-10,7-a,12+a,1,BLUE_ICE);}
+        for(int y=20;y<=26;y++)p(0,y,-6,BLUE_ICE);p(0,27,-6,SEA_LANTERN);
+        terrace(-4,16,4,21,POLISHED_DIORITE,PACKED_ICE);
+        for(int z=16;z<=21;z++)for(int s:new int[]{-1,1})p(s*4,1,z,BLUE_ICE);
+    }
+    void mineGrand(){
+        room(-11,-14,-11,11,-6,4,STONE,SPRUCE_PLANKS,COBBLED_DEEPSLATE);
+        for(int z=-9;z<=3;z+=4)for(int side:new int[]{-1,1}){
+            pillar(side*9,z,-13,-7,STONE,DARK_OAK_LOG,SPRUCE_PLANKS);
+            p(side*8,-8,z,LANTERN);p(side*10,-13,z,BARREL);
+        }
+        for(int z=-9;z<=3;z++)p(0,-13,z,RAIL);
+        for(int i=0;i<8;i++){int z=5-i,y=-21+i;stair(-7,y,z,SPRUCE_STAIRS,0,-1);box(-7,y+1,z,-7,y+3,z,AIR);}
+        box(-8,-14,-3,-6,-14,-2,AIR);
+        room(-8,0,4,-4,5,11,STRIPPED_DARK_OAK_LOG,SPRUCE_PLANKS,DARK_OAK_PLANKS);box(-6,1,11,-6,3,11,AIR);
+        room(4,0,4,8,5,11,STRIPPED_DARK_OAK_LOG,SPRUCE_PLANKS,DARK_OAK_PLANKS);box(6,1,11,6,3,11,AIR);
+        for(int s:new int[]{-1,1}){box(s*2,1,7,s*2,9,11,STRIPPED_DARK_OAK_LOG);p(s*2,10,9,LANTERN);}
+        box(-2,10,7,2,10,11,SPRUCE_PLANKS);
+    }
+    void fortressGrand(){
+        for(int s:new int[]{-1,1}){
+            int x=s*19;
+            terrace(x-2,-10,x+2,11,BLACKSTONE,BLACKSTONE);
+            room(x-2,0,-10,x+2,9,3,POLISHED_BLACKSTONE_BRICKS,POLISHED_BLACKSTONE,POLISHED_BLACKSTONE_BRICKS);
+            box(x-1,1,3,x+1,4,3,AIR);
+            for(int z=-8;z<=1;z+=3){pillar(x,z,1,8,CHISELED_POLISHED_BLACKSTONE,POLISHED_BASALT,SHROOMLIGHT);p(x,1,z-1,BLAST_FURNACE);p(x,1,z+1,ANVIL);}
+            for(int side:new int[]{-1,1}) {
+                int tx=s*14,tz=side*14;
+                box(tx-1,19,tz-1,tx+1,23,tz+1,POLISHED_BASALT);
+                for(int y=20;y<=22;y++)p(tx,y,tz-side,MAGMA_BLOCK);
+                p(tx,24,tz,SHROOMLIGHT);p(tx,25,tz,POLISHED_BLACKSTONE_WALL);
+            }
+        }
+        for(int s:new int[]{-1,1})box(s*5,11,-12,s*5,18,-4,POLISHED_BLACKSTONE_BRICKS);
+        for(int a=0;a<=5;a++){box(-5+a,19+a,-12,-5+a,19+a,-4,POLISHED_BLACKSTONE_BRICKS);box(5-a,19+a,-12,5-a,19+a,-4,POLISHED_BLACKSTONE_BRICKS);}
+        terrace(-4,16,4,21,POLISHED_BLACKSTONE_BRICKS,BLACKSTONE);
+        for(int z=16;z<=21;z++)for(int s:new int[]{-1,1})p(s*4,0,z,MAGMA_BLOCK);
+    }
+    void shipGrand(){
+        final int d=GhostPiece.DECK;
+        // stern captain's gallery. open route to the original quarterdeck.
+        room(-19,d+5,-5,-15,d+10,5,DARK_OAK_PLANKS,SPRUCE_PLANKS,DARK_OAK_SLAB);
+        box(-15,d+6,-1,-15,d+8,1,AIR);p(-18,d+6,0,LECTERN);p(-18,d+6,-3,BARREL);p(-18,d+6,3,CHISELED_BOOKSHELF);
+        for(int s:new int[]{-1,1}){
+            for(int x=-18;x<=-16;x++){p(x,d+7,s*5,CYAN_STAINED_GLASS);p(x,d+8,s*5,CYAN_STAINED_GLASS);}
+            for(int y=d+1;y<=d+4;y++)p(-17,y,s*6,STRIPPED_DARK_OAK_LOG);
+            for(int i=0;i<4;i++)stair(-11-i,d+2+i,s*4,SPRUCE_STAIRS,-1,0);
+            p(-18,d+11,s*4,SOUL_LANTERN);
+        }
+        for(int y=d+1;y<=d+10;y++)p(16,y,0,DARK_OAK_LOG);
+        for(int z=-3;z<=3;z++)for(int y=d+5;y<=d+9;y++)if((z+y)%4!=0)p(17,y,z,GRAY_WOOL);
+        for(int z=-3;z<=3;z++)p(16,d+10,z,STRIPPED_DARK_OAK_LOG);
+    }
+    void bunkerGrand(){
+        for(int s:new int[]{-1,1}){
+            int x=s*18;
+            terrace(x-3,-10,x+3,11,GRAY_CONCRETE,STONE);
+            room(x-3,0,-10,x+3,6,1,GRAY_CONCRETE,SMOOTH_STONE,SMOOTH_STONE);
+            box(x-1,1,1,x+1,4,1,AIR);
+            room(x-3,0,4,x+3,5,11,LIGHT_GRAY_CONCRETE,SMOOTH_STONE,POLISHED_ANDESITE);
+            box(x-1,1,11,x+1,3,11,AIR);
+            for(int z=-8;z<=-2;z+=3){p(x,1,z,BARREL);p(s*21,3,z,TINTED_GLASS);}
+            for(int z=5;z<=9;z+=3)p(x,1,z,CRAFTING_TABLE);
+            for(int i=0;i<9;i++){stair(s*7,1+i,-i,POLISHED_ANDESITE_STAIRS,0,-1);box(s*7,2+i,-i,s*7,4+i,-i,AIR);}
+        }
+        room(-6,9,-12,6,14,-6,GRAY_CONCRETE,SMOOTH_STONE,SMOOTH_STONE);
+        box(-1,10,-6,1,12,-6,AIR); for(int sign:new int[]{-1,1}){box(sign*6,10,-8,sign*6,12,-8,AIR);p(sign*7,9,-8,SMOOTH_STONE);}
+        for(int x=-4;x<=4;x++){p(x,11,-6,TINTED_GLASS);p(x,11,-12,TINTED_GLASS);}
+        p(0,10,-11,CARTOGRAPHY_TABLE); for(int x=-3;x<=3;x++){p(x,10,-10,POLISHED_ANDESITE);p(x,11,-10,DARK_OAK_TRAPDOOR);} p(-4,10,-11,LECTERN);p(4,10,-11,BARREL); for(int y=15;y<=18;y++)p(4,y,-9,IRON_BARS);
+        terrace(-4,16,4,21,GRAY_CONCRETE,STONE);
+        for(int s:new int[]{-1,1})for(int z=16;z<=21;z++)p(s*3,0,z,WHITE_CONCRETE);
+    }
 }

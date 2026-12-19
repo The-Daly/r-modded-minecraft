@@ -19,8 +19,8 @@ public final class Pyramid extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        if(y<c.chunkGenerator().getSeaLevel() || y-PyramidPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+PyramidPiece.R+4>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
-        int r=PyramidPiece.R;
+        if(y<c.chunkGenerator().getSeaLevel() || y-PyramidPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+18>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        int r=21;
         for(int dx=-r;dx<=r;dx+=r) for(int dz=-r;dz<=r;dz+=r) if(Math.abs(ground(c,x+dx,z+dz)-y)>MAX_SLOPE) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new PyramidPiece(center,c.random().nextLong());

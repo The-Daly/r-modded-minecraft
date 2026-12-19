@@ -22,9 +22,9 @@ final class FortressPiece extends StructurePiece {
     final long seed;
     final int architecture;
     FortressPiece(BlockPos p,long seed) {
-        super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+20,p.getZ()+R));
+        super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+28,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -79,6 +79,7 @@ final class FortressPiece extends StructurePiece {
             if(!(dx==0 && dy==0 && dz==2)) put.accept(at(cx+dx,1+dy,-WALL-dz),POLISHED_BLACKSTONE_BRICKS);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).fortress();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressGrand();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/fortress_cache")),null);
         put.accept(marker(),GILDED_BLACKSTONE);

@@ -24,7 +24,7 @@ final class GhostPiece extends StructurePiece {
         super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-HALF_LENGTH-2,p.getY()+KEEL-1,p.getZ()-HALF_LENGTH-2,
             p.getX()+HALF_LENGTH+2,p.getY()+20,p.getZ()+HALF_LENGTH+2));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -79,6 +79,7 @@ final class GhostPiece extends StructurePiece {
         for(int y=KEEL+3;y<DECK;y++) put.accept(at(4,y,0),DARK_OAK_PLANKS);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).shipGrand();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/ghost_ship_cache")),null);
         put.accept(marker(),MOSSY_COBBLESTONE);

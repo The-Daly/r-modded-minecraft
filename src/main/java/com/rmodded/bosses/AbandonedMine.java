@@ -17,7 +17,7 @@ public final class AbandonedMine extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        if(y<c.chunkGenerator().getSeaLevel() || y+MinePiece.FLOOR-4<c.heightAccessor().getMinBuildHeight()+8 || y+10>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        if(y<c.chunkGenerator().getSeaLevel() || y+MinePiece.FLOOR-4<c.heightAccessor().getMinBuildHeight()+8 || y+12>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-3;dx<=3;dx+=3) for(int dz=MinePiece.SHAFT_Z-3;dz<=MinePiece.SHAFT_Z+3;dz+=3)
             if(Math.abs(ground(c,x+dx,z+dz)-y)>3) return Optional.empty();
         var center=new BlockPos(x,y,z);

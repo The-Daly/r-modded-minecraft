@@ -21,9 +21,9 @@ final class BunkerPiece extends StructurePiece {
     final long seed;
     final int architecture;
     BunkerPiece(BlockPos p,long seed) {
-        super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+14,p.getZ()+R));
+        super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+20,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -83,6 +83,7 @@ final class BunkerPiece extends StructurePiece {
         put.accept(at(cx,1,-10),GRAY_CONCRETE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).bunker();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).bunkerGrand();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/bunker_cache")),null);
         put.accept(marker(),CHISELED_TUFF);

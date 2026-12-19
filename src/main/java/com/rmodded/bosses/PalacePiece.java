@@ -21,9 +21,9 @@ final class PalacePiece extends StructurePiece {
     final long seed;
     final int architecture;
     PalacePiece(BlockPos p,long seed) {
-        super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+24,p.getZ()+R));
+        super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+30,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -80,6 +80,7 @@ final class PalacePiece extends StructurePiece {
             if(!(a==0 && b==0 && y==1)) put.accept(at(tx+a,y,tz+b),PACKED_ICE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ice();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).iceGrand();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/palace_cache")),null);
         put.accept(marker(),BLUE_ICE);

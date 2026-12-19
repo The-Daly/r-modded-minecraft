@@ -18,8 +18,8 @@ public final class Fortress extends Structure {
     @Override public Optional<GenerationStub> findGenerationPoint(GenerationContext c) {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
-        int r=FortressPiece.R;
-        if(y<c.chunkGenerator().getSeaLevel() || y-FortressPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+20>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        int r=21;
+        if(y<c.chunkGenerator().getSeaLevel() || y-FortressPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+28>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-r;dx<=r;dx+=r) for(int dz=-r;dz<=r;dz+=r) if(Math.abs(ground(c,x+dx,z+dz)-y)>MAX_SLOPE) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new FortressPiece(center,c.random().nextLong());

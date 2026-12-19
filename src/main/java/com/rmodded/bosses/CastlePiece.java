@@ -21,9 +21,9 @@ final class CastlePiece extends StructurePiece {
     final long seed;
     final int architecture;
     CastlePiece(BlockPos p,long seed) {
-        super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+16,p.getZ()+R));
+        super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+23,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -89,6 +89,7 @@ final class CastlePiece extends StructurePiece {
         // Cache sealed in the base of one tower; the tower's inner face shows a mossy marker.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).castle();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).castleGrand();
         var cache=cache();
         int t=tower(); int sx=(t&1)==0?-1:1, sz=(t&2)==0?-1:1;
         int tx=sx*(WALL+1), tz=sz*(WALL+1);

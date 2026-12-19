@@ -21,9 +21,9 @@ final class TemplePiece extends StructurePiece {
     final long seed;
     final int architecture;
     TemplePiece(BlockPos p,long seed) {
-        super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-8,p.getZ()-R,p.getX()+R,p.getY()+14,p.getZ()+R));
+        super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-8,p.getZ()-21,p.getX()+21,p.getY()+24,p.getZ()+21));
         this.seed=seed;
-        this.architecture=1;
+        this.architecture=2;
     }
     TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -77,6 +77,7 @@ final class TemplePiece extends StructurePiece {
         // Secret cache under a loose block.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
+        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).forestGrand();
         var cache=cache();
         if(clip.isInside(cache)) {
             put.accept(cache.above(),MOSSY_COBBLESTONE);

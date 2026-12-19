@@ -71,6 +71,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,11,9)).is(Blocks.STONE_BRICK_WALL),"Concept A templeArena signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,18,-16)).is(Blocks.SHROOMLIGHT),"Expanded Concept A templeArena architecture missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -245,6 +246,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,5,10)).is(Blocks.DARK_OAK_LOG),"Concept A goblinHall signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,-10,0)).is(Blocks.DARK_OAK_PLANKS),"Expanded Concept A goblinHall architecture missing");
         for(int y=HoldPiece.FLOOR+1;y<=0;y++)
             h.assertTrue(level.getBlockState(piece.at(0,y,HoldPiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
         var cache=piece.cache();
@@ -335,6 +337,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,8,10)).is(Blocks.GOLD_BLOCK),"Concept A pharaohTomb signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(5,10,18)).is(Blocks.GOLD_BLOCK),"Expanded Concept A pharaohTomb architecture missing");
         for(int z=PyramidPiece.HALL+1;z<=PyramidPiece.R;z++)
             h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)) && level.isEmptyBlock(piece.at(0,2,z)),"Entrance corridor blocked at "+z);
         h.assertTrue(level.isEmptyBlock(piece.at(0,1,0)),"Tomb hall not hollow");
@@ -421,6 +424,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,11,14)).is(Blocks.STONE_BRICK_WALL),"Concept A knightCastle signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(14,20,12)).is(Blocks.STONE_BRICK_WALL),"Expanded Concept A knightCastle architecture missing");
         for(int z=CastlePiece.WALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
@@ -507,6 +511,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,16,10)).is(Blocks.QUARTZ_BLOCK),"Concept A frostPalace signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,27,-6)).is(Blocks.SEA_LANTERN),"Expanded Concept A frostPalace architecture missing");
         for(int z=PalacePiece.HALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Arch path blocked at "+z);
         int melt=0;
         for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
@@ -609,6 +614,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,6,7)).is(Blocks.DARK_OAK_SLAB),"Concept A broodMine signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,10,9)).is(Blocks.SPRUCE_PLANKS),"Expanded Concept A broodMine architecture missing");
         for(int y=MinePiece.FLOOR+1;y<=0;y++)
             h.assertTrue(level.getBlockState(piece.at(0,y,MinePiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
         var cache=piece.cache();
@@ -713,6 +719,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(0,14,14)).is(Blocks.SHROOMLIGHT),"Concept A titanFortress signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(14,25,14)).is(Blocks.POLISHED_BLACKSTONE_WALL),"Expanded Concept A titanFortress architecture missing");
         int lava=0;
         int r=FortressPiece.R;
         for(var p:BlockPos.betweenClosed(center.offset(-r,-FortressPiece.FOUNDATION,-r),center.offset(r,20,r))) {
@@ -807,6 +814,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(-18,10,5)).is(Blocks.SOUL_LANTERN),"Concept A admiralShip signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(16,13,0)).is(Blocks.STRIPPED_DARK_OAK_LOG),"Expanded Concept A admiralShip architecture missing");
         for(int side:new int[]{-1,1}) {
             h.assertTrue(level.getBlockState(piece.at(0,GhostPiece.DECK-2,side*(GhostPiece.HALF_WIDTH+2))).isSolid(),"Missing boarding step");
             h.assertTrue(level.isEmptyBlock(piece.at(0,GhostPiece.DECK+1,side*GhostPiece.HALF_WIDTH)),"Rail gap blocked");
@@ -918,7 +926,7 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(4,14,-9)).is(Blocks.IRON_BARS),"Concept A commanderBunker signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(4,18,-9)).is(Blocks.IRON_BARS),"Concept A commanderBunker signature detail missing after save and placement");
         for(int z=BunkerPiece.WALL;z>=-1;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
         int cover=0;
         for(var p:BlockPos.betweenClosed(center.offset(-12,1,-12),center.offset(12,2,12))) if(level.getBlockState(p).is(Blocks.BROWN_WOOL)) cover++;
