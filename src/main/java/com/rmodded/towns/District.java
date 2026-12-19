@@ -36,6 +36,7 @@ final class District extends StructurePiece {
     final int variant;
     final int layoutVersion;
     final int[] approaches;
+    District(BlockPos p,Style style,int variant) { this(p,style,variant,new int[4]); }
     District(BlockPos p,Style style,int variant,int[] approaches) {
         super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-30,p.getY()-6,p.getZ()-30,
             p.getX()+30,p.getY()+28,p.getZ()+30));
