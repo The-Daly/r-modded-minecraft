@@ -241,11 +241,11 @@ final class District extends StructurePiece {
             if(radius<30) return;
             // Outer streets connect four residential blocks to the market ring.
             for(int x=-28;x<=28;x++) for(int z=-28;z<=28;z++) {
-                if(Math.abs(x)>=23 && Math.abs(x)<=28 && Math.abs(z)>=23 && Math.abs(z)<=28) continue;
-                boolean eastWest=Math.abs(z)>=25 && Math.abs(z)<=27;
-                boolean northSouth=Math.abs(x)>=25 && Math.abs(x)<=27;
+                if(Math.abs(x)>=27 && Math.abs(x)<=29 && Math.abs(z)>=27 && Math.abs(z)<=29) continue;
+                boolean eastWest=Math.abs(z)>=27 && Math.abs(z)<=29;
+                boolean northSouth=Math.abs(x)>=27 && Math.abs(x)<=29;
                 if(eastWest || northSouth) {
-                    boolean edge=Math.abs(z)==27 || Math.abs(x)==27;
+                    boolean edge=Math.abs(z)==29 || Math.abs(x)==29;
                     put(x,0,z,edge?POLISHED_ANDESITE:style.road);
                 }
             }
@@ -255,13 +255,13 @@ final class District extends StructurePiece {
                     put(lane,0,side*step,style.road);
                     put(side*step,0,lane,style.road);
                 }
-                house(0,side*25,3,4,false);
-                house(side*25,0,3,4,false);
+                house(0,side*22,3,4,false);
+                house(side*22,0,3,4,false);
                 for(int corner:new int[]{-20,20}) {
-                    column(corner,side*26,1,4,style.post);
+                    column(corner,side*28,1,4,style.post);
                     put(corner,5,side*26,LANTERN);
-                    column(side*26,corner,1,4,style.post);
-                    put(side*26,5,corner,LANTERN);
+                    column(side*28,corner,1,4,style.post);
+                    put(side*28,5,corner,LANTERN);
                 }
             }
         }
