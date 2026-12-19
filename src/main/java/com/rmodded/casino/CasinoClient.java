@@ -31,11 +31,12 @@ public final class CasinoClient {
         StaffRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
             super(ctx,new StaffModel(layer(false,0,0).bakeRoot(),0),0.5F);
             bouncer=this.model;
-            hostess=new StaffModel(layer(true,4.6F,11).bakeRoot(),4.6F);
-            float[] chests={3.9F,3.5F,4.2F,3.7F,4.0F};
-            float[] skirts={6,8,9,7,10};
-            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,chests[i],skirts[i]).bakeRoot(),chests[i]);
-            cardHost=new StaffModel(layer(true,2.3F,5).bakeRoot(),2.3F);
+            hostess=new StaffModel(layer(true,0,0).bakeRoot(),4.6F);
+            float[] chests={4.2F,3.4F,4.5F,3.7F,4.0F};
+            float[] waists={-0.65F,0.3F,-0.4F,0.55F,-0.2F};
+            float[] hips={0.8F,-0.4F,0.55F,-0.65F,0.15F};
+            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,waists[i],hips[i]).bakeRoot(),chests[i]);
+            cardHost=new StaffModel(layer(true,0.1F,-0.2F).bakeRoot(),2.3F);
         }
         @Override public void render(Staff staff,float yaw,float partialTicks,PoseStack pose,MultiBufferSource buffer,int light) {
             this.model=switch(staff.role()) {
@@ -54,7 +55,7 @@ public final class CasinoClient {
             return RModded.id("textures/entity/casino_"+staff.role().name().toLowerCase(java.util.Locale.ROOT)+".png");
         }
     }
-    private static LayerDefinition layer(boolean performer,float chestDepth,float skirtLength) {
+    private static LayerDefinition layer(boolean performer,float waistDelta,float hipDelta) {
         var mesh=new MeshDefinition();
         var root=mesh.getRoot();
         var head=root.addOrReplaceChild("head",CubeListBuilder.create()
@@ -74,7 +75,10 @@ public final class CasinoClient {
             // Half-unit slices form shoulders, ribcage, narrow waist and hips.
             for(int i=0;i<24;i++) {
                 float y=i*0.5F;
-                float width=bodyWidth(y),depth=bodyDepth(y);
+                float waistWeight=Math.max(0,1-Mth.abs(y-8)/4);
+                float hipWeight=Mth.clamp((y-7)/5,0,1);
+                float width=bodyWidth(y)+waistDelta*waistWeight+hipDelta*hipWeight;
+                float depth=bodyDepth(y)+hipDelta*hipWeight*0.45F;
                 torsoShape.texOffs(16,16+(int)y).addBox(-width/2,y,-depth/2,width,0.49F,depth);
             }
         } else {
@@ -84,17 +88,6 @@ public final class CasinoClient {
         if(performer) {
             torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-2));
             torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-2));
-            var tiers=CubeListBuilder.create();
-            for(int i=0;i<(int)(skirtLength*2);i++) {
-                float y=i*0.5F;
-                float hip=Math.min(y/2.5F,1F);
-                float hem=Math.max(0,y-3F)/skirtLength;
-                float width=7.0F+hip*1.6F+hem*1.5F;
-                float depth=4.1F+hip*0.8F+hem*0.6F;
-                tiers.texOffs(20,28+(int)y).addBox(-width/2,y,-depth/2,
-                    width,0.49F,depth);
-            }
-            torso.addOrReplaceChild("skirt",tiers,PartPose.offset(0,10,0));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
@@ -136,7 +129,7 @@ public final class CasinoClient {
     private static final class StaffModel extends HierarchicalModel<Staff> {
         private static final int MESH_STEPS=32;
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
-        private final ModelPart leftChest,rightChest,skirt,hair;
+        private final ModelPart leftChest,rightChest,hair;
         private final float chestDepth;
         StaffModel(ModelPart root,float chestDepth) {
             this.root=root;
@@ -147,7 +140,6 @@ public final class CasinoClient {
             leftLeg=root.getChild("left_leg"); rightLeg=root.getChild("right_leg");
             leftChest=torso.hasChild("chest_left")?torso.getChild("chest_left"):null;
             rightChest=torso.hasChild("chest_right")?torso.getChild("chest_right"):null;
-            skirt=torso.hasChild("skirt")?torso.getChild("skirt"):null;
             hair=head.hasChild("hair_back")?head.getChild("hair_back"):null;
         }
         @Override public ModelPart root() { return root; }
@@ -180,7 +172,7 @@ public final class CasinoClient {
                                  int atlasU,float u,float v) {
             float dx=u*2-1,dy=v*2-1;
             float round=Mth.sqrt(Math.max(0,1-dx*dx-dy*dy));
-            float z=-chestDepth*round*(0.83F+v*0.276F);
+            float z=-chestDepth*round*(0.72F+v*0.45F);
             float nx=dx*0.65F,ny=dy*0.55F,nz=-Math.max(0.12F,round);
             float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
             vertices.addVertex(pose.last(),(u*4-2)/16F,(v*5-2.5F)/16F,z/16F)
@@ -195,16 +187,17 @@ public final class CasinoClient {
             float walk=Mth.cos(stride*0.6662F)*amount;
             leftLeg.xRot=walk; rightLeg.xRot=-walk;
             leftArm.xRot=-walk*0.65F; rightArm.xRot=walk*0.65F;
-            float pulse=Mth.abs(Mth.sin(stride*0.6662F))*Mth.clamp(amount,0,1);
+            float step=Mth.sin(stride*0.6662F)*Mth.clamp(amount,0,1);
+            float pulse=Mth.abs(step);
             if(leftChest!=null) {
                 float phase=age*0.12F+staff.variant()*0.8F;
                 float groove=staff.role()==Staff.Role.DANCER?Mth.sin(phase):0;
                 torso.yRot=groove*0.08F;
                 torso.y=pulse*0.16F+groove*0.08F;
-                leftChest.xRot=pulse*0.2F+groove*0.1F;
-                rightChest.xRot=pulse*0.2F-groove*0.1F;
-                leftChest.y=pulse*0.08F; rightChest.y=pulse*0.08F;
-                skirt.xRot=-walk*0.08F;
+                leftChest.xRot=pulse*0.16F+step*0.04F+groove*0.06F;
+                rightChest.xRot=pulse*0.16F-step*0.04F-groove*0.06F;
+                leftChest.y+=pulse*0.12F+step*0.03F;
+                rightChest.y+=pulse*0.12F-step*0.03F;
                 hair.xRot=-pulse*0.05F;
                 leftForearm.xRot=-0.2F-groove*0.2F;
                 rightForearm.xRot=-0.2F+groove*0.2F;
