@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · V8 provisionally approved / integration batch 1",
-  "task": "Combined CI for PR #71; then exact-revision pack staging and client playtest. Weapon remodel deferred.",
+  "updated": "2026-12-19",
+  "task": "Fix laboratory greenhouse regression; rerun integrated CI before assembling the next playtest.",
   "groups": {
     "Peppers": [
       [
@@ -90,7 +90,7 @@
       [
         "Mutated wildlife",
         3,
-        "#71 staged existing feature; combined CI pending. Check natural spawns in normal worlds."
+        "#71 staged existing feature; combined CI greenhouse regression patch awaiting rerun. Check natural spawns in normal worlds."
       ]
     ],
     "Ships": [
@@ -156,12 +156,12 @@
       [
         "Traveling peddlers",
         3,
-        "#71 staged existing feature with source and tests; combined CI pending. Inspect trading and visit frequency in normal world."
+        "#71 staged existing feature with source and tests; combined CI greenhouse regression patch awaiting rerun. Inspect trading and visit frequency in normal world."
       ],
       [
         "Daily requests and friendship",
         3,
-        "#71 staged existing feature, retained newer gallery preview and town layout. Combined CI pending; two-player friendship test needed."
+        "#71 staged existing feature, retained newer gallery preview and town layout. combined CI greenhouse regression patch awaiting rerun; two-player friendship test needed."
       ]
     ],
     "Military": [
@@ -237,7 +237,7 @@
       [
         "ADS, scope and recoil",
         3,
-        "#70: reduced visual/camera motion candidate, shared local pivot, bounded decay; previous commit validated. Latest build and client sight alignment pending."
+        "#70: reduced visual/camera motion, shared local pivot, bounded decay; latest CI passed. Client sight alignment pending."
       ],
       [
         "First-person arms",
@@ -357,7 +357,7 @@
       [
         "Laboratories and secret facilities",
         3,
-        "#71 staged existing validated lab source/data and tests. Combined CI pending; explore fresh normal worlds."
+        "#71 integrated lab source; first combined CI failed 24-crop assertion. Center-chunk placement fix staged; rerun pending."
       ],
       [
         "Faction and regional story integration",
@@ -472,15 +472,24 @@
     "refinement_previous_ci_result": "success",
     "refinement_ci": 50454278126,
     "integration_branch": "feature/v8-playtest-integration",
-    "integration_revision": "e8fb78508b0f431e2931873c2e7b7500375dd83e",
+    "integration_revision": "9be7f5fd865dd91c59e0eee5daea05eeac6e513c",
     "integration_pr": 71,
-    "integration_ci_result": "pending"
+    "integration_ci_result": "pending",
+    "integration_previous_ci": 50455277851,
+    "integration_previous_ci_result": "failure"
   },
   "updates": [
     {
       "date": "Dec 19, 2026",
-      "title": "Combined candidate staged",
+      "title": "Laboratory regression found and patch staged",
       "state": "In validation",
+      "detail": "Combined CI compiled but found 20 of 24 greenhouse crops. Moved the six-crop beds inside the center chunk; rerun pending. No new ZIP.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/71"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Combined candidate staged",
+      "state": "Checkpoint complete",
       "detail": "Labs, town requests and peddlers, and mutated wildlife integrated from existing branches. Newer gallery code preserved. No playtest ZIP.",
       "url": "https://github.com/The-Daly/r-modded-minecraft/pull/71"
     },
@@ -532,7 +541,7 @@
     {
       "title": "Combined build and test workflow",
       "state": "In progress",
-      "detail": "Wait for #71 CI."
+      "detail": "First integrated run failed the greenhouse crop count; fix staged, rerun pending."
     },
     {
       "title": "Verify exact JAR / V8 resource pack / dependencies",
