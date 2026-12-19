@@ -23,5 +23,8 @@
   "item.rmodded.frost_matriarch_spawn_egg": "Frost Matriarch Spawn Egg",
   "item.rmodded.broodmother_spawn_egg": "Broodmother Spawn Egg",
   "item.rmodded.cinder_titan_spawn_egg": "Cinder Titan Spawn Egg",
-  "item.rmodded.drowned_admiral_spawn_egg": "Drowned Admiral Spawn Egg"
+  "item.rmodded.drowned_admiral_spawn_egg": "Drowned Admiral Spawn Egg",
+  "entity.rmodded.iron_commander": "Iron Commander",
+  "item.rmodded.command_star": "Command Star",
+  "item.rmodded.iron_commander_spawn_egg": "Iron Commander Spawn Egg"
 }

@@ -22,6 +22,7 @@ public final class BossesClient {
         event.registerEntityRenderer(BossesModule.BROODMOTHER.get(),Brood::new);
         event.registerEntityRenderer(BossesModule.CINDER_TITAN.get(),Titan::new);
         event.registerEntityRenderer(BossesModule.DROWNED_ADMIRAL.get(),Admiral::new);
+        event.registerEntityRenderer(BossesModule.IRON_COMMANDER.get(),Commander::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -119,6 +120,23 @@ public final class BossesClient {
         }
         @Override public ResourceLocation getTextureLocation(DrownedAdmiral boss) {
             return RModded.id("textures/entity/drowned_admiral.png");
+        }
+    }
+    static final class Commander extends HumanoidMobRenderer<IronCommander,HumanoidModel<IronCommander>> {
+        static final float SCALE=1.35F;
+        Commander(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+        }
+        @Override public void render(IronCommander boss,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,
+                net.minecraft.client.renderer.MultiBufferSource buffers,int light) {
+            getModel().rightArmPose=HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            super.render(boss,yaw,partial,pose,buffers,light);
+        }
+        @Override protected void scale(IronCommander boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override public ResourceLocation getTextureLocation(IronCommander boss) {
+            return RModded.id("textures/entity/iron_commander.png");
         }
     }
 }

@@ -331,7 +331,62 @@ def compass():
     im.save(ROOT / 'textures/item/drowned_compass.png')
 
 
+def commander():
+    rng = random.Random(9934)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    fatigue = [(78, 82, 70), (66, 70, 60), (90, 94, 78), (58, 60, 52)]
+    for y in range(64):
+        for x in range(64):
+            c = fatigue[(x // 2 + y // 3 + rng.randint(0, 1)) % 4]
+            if y < 16 and 8 <= x < 16 and 8 <= y:
+                c = (176, 134, 104)
+            px[x, y] = c + (255,)
+    for x in range(8, 16):
+        px[x, 10] = (40, 40, 44, 255)  # visor band
+    px[10, 11] = px[13, 11] = (30, 30, 30, 255)
+    for x in range(20, 28):
+        for y in range(20, 32):
+            if y in (21, 26):
+                px[x, y] = (40, 40, 40, 255)  # webbing straps
+    px[22, 22] = px[23, 22] = (220, 190, 60, 255)  # rank pin
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(38, 50):  # helmet brim
+        for y in range(6, 9):
+            px[x, y] = (60, 64, 54, 255)
+    px[43, 7] = px[44, 7] = (180, 60, 44, 255)
+    im.save(ROOT / 'textures/entity/iron_commander.png')
+
+
+def star():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    import math
+    pts = []
+    for i in range(10):
+        r = 7 if i % 2 == 0 else 3
+        a = -math.pi / 2 + i * math.pi / 5
+        pts.append((7.5 + r * math.cos(a), 7.5 + r * math.sin(a)))
+    for y in range(16):
+        for x in range(16):
+            inside = False
+            j = len(pts) - 1
+            for i in range(len(pts)):
+                xi, yi = pts[i]; xj, yj = pts[j]
+                if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-9) + xi:
+                    inside = not inside
+                j = i
+            if inside:
+                px[x, y] = (220, 190, 60, 255)
+    px[7, 7] = px[8, 8] = (180, 60, 44, 255)
+    im.save(ROOT / 'textures/item/command_star.png')
+
+
 if __name__ == '__main__':
+    commander()
+    star()
     admiral()
     compass()
     titan()

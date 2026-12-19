@@ -62,6 +62,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<GhostShip>> GHOST_TYPE=SITES.register("haunted_warship",()->()->GhostShip.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> GHOST_PIECE=PIECES.register("ghost_piece",()->(ctx,tag)->new GhostPiece(tag));
     public static final DeferredItem<Item> ADMIRAL_COMPASS=ITEMS.register("drowned_compass",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+    public static final DeferredHolder<EntityType<?>,EntityType<IronCommander>> IRON_COMMANDER=TYPES.register("iron_commander",()->
+        EntityType.Builder.of(IronCommander::new,MobCategory.MONSTER).sized(0.9F,2.6F).clientTrackingRange(12).build("rmodded:iron_commander"));
+    static final DeferredHolder<StructureType<?>,StructureType<Bunker>> BUNKER_TYPE=SITES.register("military_bunker",()->()->Bunker.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> BUNKER_PIECE=PIECES.register("bunker_piece",()->(ctx,tag)->new BunkerPiece(tag));
+    public static final DeferredItem<Item> COMMAND_STAR=ITEMS.register("command_star",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -82,8 +87,10 @@ public final class BossesModule {
         new net.neoforged.neoforge.common.DeferredSpawnEggItem(CINDER_TITAN,0x2E282A,0xE66E1E,new Item.Properties()));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DROWNED_ADMIRAL_EGG=ITEMS.register("drowned_admiral_spawn_egg",()->
         new net.neoforged.neoforge.common.DeferredSpawnEggItem(DROWNED_ADMIRAL,0x1E2C46,0x46C8B4,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> IRON_COMMANDER_EGG=ITEMS.register("iron_commander_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(IRON_COMMANDER,0x4E5246,0xB43C2C,new Item.Properties()));
     public static final java.util.List<DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem>> SPAWN_EGGS=java.util.List.of(
-        HOLLOW_GUARDIAN_EGG,GOBLIN_KING_EGG,FORGOTTEN_PHARAOH_EGG,FALLEN_KNIGHT_EGG,FROST_MATRIARCH_EGG,BROODMOTHER_EGG,CINDER_TITAN_EGG,DROWNED_ADMIRAL_EGG);
+        HOLLOW_GUARDIAN_EGG,GOBLIN_KING_EGG,FORGOTTEN_PHARAOH_EGG,FALLEN_KNIGHT_EGG,FROST_MATRIARCH_EGG,BROODMOTHER_EGG,CINDER_TITAN_EGG,DROWNED_ADMIRAL_EGG,IRON_COMMANDER_EGG);
 
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
@@ -117,5 +124,8 @@ public final class BossesModule {
         event.put(DROWNED_ADMIRAL.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,520).add(Attributes.ARMOR,12)
             .add(Attributes.ARMOR_TOUGHNESS,4).add(Attributes.ATTACK_DAMAGE,12).add(Attributes.MOVEMENT_SPEED,0.27)
             .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,0.9).build());
+        event.put(IRON_COMMANDER.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,540).add(Attributes.ARMOR,16)
+            .add(Attributes.ARMOR_TOUGHNESS,6).add(Attributes.ATTACK_DAMAGE,11).add(Attributes.MOVEMENT_SPEED,0.25)
+            .add(Attributes.FOLLOW_RANGE,40).add(Attributes.KNOCKBACK_RESISTANCE,0.95).build());
     }
 }

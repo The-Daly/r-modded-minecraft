@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
@@ -153,7 +154,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"},{"volcanic_fortress","volcanic_fortresses"},{"haunted_warship","haunted_warships"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"},{"volcanic_fortress","volcanic_fortresses"},{"haunted_warship","haunted_warships"},{"military_bunker","military_bunkers"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -728,7 +729,7 @@ public class BossTests {
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
     public static void bossSpawnEggs(GameTestHelper h) {
         var level=h.getLevel();
-        h.assertTrue(BossesModule.SPAWN_EGGS.size()==8,"Every boss needs a spawn egg");
+        h.assertTrue(BossesModule.SPAWN_EGGS.size()==9,"Every boss needs a spawn egg");
         var seen=new java.util.HashSet<net.minecraft.world.entity.EntityType<?>>();
         int n=0;
         for(var egg:BossesModule.SPAWN_EGGS) {
@@ -743,6 +744,86 @@ public class BossTests {
             var boss=(LegendBoss)mob;
             h.assertTrue(boss.home()!=null && boss.home().closerThan(at,2),"Egg boss not bound to its spawn spot");
             h.assertTrue(!boss.removeWhenFarAway(100000),"Egg boss may despawn");
+            boss.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void commanderBunker(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("military_bunker"));
+        h.assertTrue(site!=null,"Military bunker not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x,origin.z-16);
+        var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
+        var piece=new BunkerPiece(center,0xb0c4L<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Bunker did not survive save");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int z=BunkerPiece.WALL;z>=-1;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
+        int cover=0;
+        for(var p:BlockPos.betweenClosed(center.offset(-12,1,-12),center.offset(12,2,12))) if(level.getBlockState(p).is(Blocks.BROWN_WOOL)) cover++;
+        h.assertTrue(cover>=24,"Yard lacks sandbag cover: "+cover);
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");
+        for(var d:net.minecraft.core.Direction.values())
+            h.assertTrue(level.getBlockState(cache.relative(d)).isSolidRender(level,cache.relative(d)),"Cache exposed on side "+d);
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof IronCommander k && k.distanceToSqr(center.getCenter())<30*30).map(e->(IronCommander)e).toList();
+            h.assertTrue(found.size()==1 && piece.post().equals(found.getFirst().home()),"Expected one commander at his post");
+            found.forEach(IronCommander::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void commanderAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        // High above the test's own (ticking) chunk, like coverAndSmoke: clear air and visible entities.
+        var home=h.absolutePos(BlockPos.ZERO).atY(150);
+        var boss=BossesModule.IRON_COMMANDER.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            // Gun raycasts only see entities in the world, so use real mobs as targets.
+            java.util.function.Function<BlockPos,net.minecraft.world.entity.animal.IronGolem> dummy=at->{
+                var g=EntityType.IRON_GOLEM.create(level); g.moveTo(at.getBottomCenter()); g.setNoAi(true); level.addFreshEntity(g); return g; };
+            var open=dummy.apply(home.offset(10,0,0));
+            boss.shoot(level,open);
+            h.assertTrue(open.getHealth()<open.getMaxHealth(),"Open shot missed");
+            var covered=dummy.apply(home.offset(0,0,10));
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,5),Blocks.STONE.defaultBlockState(),3);
+            boss.shoot(level,covered);
+            h.assertTrue(covered.getHealth()==covered.getMaxHealth(),"Shot went through cover");
+            open.discard(); covered.discard();
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,5),Blocks.AIR.defaultBlockState(),3);
+            var target=player(h,home.offset(-10,0,0));
+            boss.callArtillery(level,target);
+            var mark=boss.strike();
+            h.assertTrue(mark!=null && mark.distanceTo(target.position())<=2,"Flare not beside the target");
+            var onMark=player(h,BlockPos.containing(mark));
+            onMark.moveTo(mark);
+            var clear=player(h,home.offset(-10,0,9));
+            int hit=boss.shell(level,List.of(onMark,clear));
+            h.assertTrue(hit==1 && onMark.getHealth()<onMark.getMaxHealth() && clear.getHealth()==clear.getMaxHealth(),"Artillery radius wrong");
+            h.assertTrue(boss.strike()==null && boss.shell(level,List.of(onMark))==0,"Shell landed twice");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==3,"Phase one should bring 3 conscripts");
+            h.assertTrue(boss.reinforce(level,10)==2 && boss.liveAdds()==IronCommander.MAX_ADDS,"Reinforcements not bounded");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
         }
         h.succeed();
