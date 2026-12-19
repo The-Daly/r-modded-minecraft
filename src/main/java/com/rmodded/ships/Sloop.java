@@ -37,7 +37,7 @@ public final class Sloop extends Boat implements Deck.Vessel {
     @Override public InteractionResult interactAt(Player p,Vec3 at,InteractionHand hand) {
         return deck.target(p,hand);
     }
-    private static final Vec3[] SEATS={new Vec3(0,0.78,1.88),new Vec3(-0.76,0.78,-0.6),new Vec3(0.76,0.78,-0.6)};
+    private static final Vec3[] SEATS={new Vec3(0,1.8,1.88),new Vec3(-0.76,1.8,-0.6),new Vec3(0.76,1.8,-0.6)};
     public Sloop(EntityType<? extends Sloop> type,Level level) { super(type,level); }
     @Override protected int getMaxPassengers() { return SEATS.length; }
     @Override protected Vec3 getPassengerAttachmentPoint(Entity rider, EntityDimensions size,float scale) {
