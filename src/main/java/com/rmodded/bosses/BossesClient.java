@@ -1,0 +1,31 @@
+package com.rmodded.bosses;
+
+import com.rmodded.RModded;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+@EventBusSubscriber(modid=RModded.MODID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
+public final class BossesClient {
+    private BossesClient() {}
+    @SubscribeEvent public static void render(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(BossesModule.HOLLOW_GUARDIAN.get(),Guardian::new);
+    }
+    static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
+        static final float SCALE=1.75F;
+        Guardian(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.9F);
+        }
+        @Override protected void scale(HollowGuardian boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override public ResourceLocation getTextureLocation(HollowGuardian boss) {
+            return RModded.id("textures/entity/hollow_guardian.png");
+        }
+    }
+}
