@@ -22,7 +22,7 @@ public final class Volcano extends Structure {
         int floor = ground(c,x,z) - 8;
         int height = 100 + c.random().nextInt(31);
         if (floor <= c.heightAccessor().getMinBuildHeight()+12 ||
-                floor+height+2 >= c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+                floor+height+12 >= c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         // Reject coastlines and steep sites. Save both tunnel grades so all chunks agree.
         int west = ground(c,x-53,z)-floor, east = ground(c,x+53,z)-floor;
         int sea = c.chunkGenerator().getSeaLevel();

@@ -26,22 +26,26 @@ final class Cone extends StructurePiece {
     private static final TagKey<Block> COMMON = TagKey.create(Registries.BLOCK,RModded.id("volcano_common_ores"));
     private static final TagKey<Block> RARE = TagKey.create(Registries.BLOCK,RModded.id("volcano_rare_ores"));
     private final boolean ascent;
+    private final int summitVersion;
     private final int west, east;
     Cone(BlockPos p, int height, int west, int east) {
         super(VolcanoModule.PIECE.get(),0,new BoundingBox(p.getX()-53,p.getY()-12,p.getZ()-50,
-                p.getX()+53,p.getY()+height+2,p.getZ()+50));
+                p.getX()+53,p.getY()+height+12,p.getZ()+50));
         ascent=true;
+        summitVersion=1;
         this.west=west;
         this.east=east;
     }
     Cone(CompoundTag tag) {
         super(VolcanoModule.PIECE.get(),tag);
         ascent=tag.getBoolean("Ascent");
+        summitVersion=tag.getInt("SummitVersion");
         west=tag.getInt("West");
         east=tag.getInt("East");
     }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) {
         tag.putBoolean("Ascent",ascent);
+        tag.putInt("SummitVersion",summitVersion);
         tag.putInt("West",west);
         tag.putInt("East",east);
     }
@@ -49,7 +53,7 @@ final class Cone extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world, StructureManager manager, ChunkGenerator generator,
             RandomSource random, BoundingBox clip, ChunkPos chunk, BlockPos origin) {
         int cx=boundingBox.minX()+53, cz=boundingBox.minZ()+50, base=boundingBox.minY()+12;
-        int height=boundingBox.maxY()-base-2;
+        int height=boundingBox.maxY()-base-(summitVersion==0?2:12);
         var pos=new BlockPos.MutableBlockPos();
         for(int x=Math.max(clip.minX(),cx-53);x<=Math.min(clip.maxX(),cx+53);x++)
         for(int z=Math.max(clip.minZ(),cz-50);z<=Math.min(clip.maxZ(),cz+50);z++) {
@@ -126,9 +130,46 @@ final class Cone extends StructurePiece {
         }
         // Anchor the arena on the northwest rim, leaving the skylight and smoke vents open.
         BlockPos crown=center.offset(-9,height,-9);
-        platform(world,clip,crown,5);
+        if(summitVersion==0) platform(world,clip,crown,5);
+        else citadel(world,clip,crown);
         guard(world,clip,crown.above(),4);
         cache(world,clip,random,crown.offset(-3,1,3),"end_city_treasure");
+    }
+
+    private void citadel(WorldGenLevel world,BoundingBox clip,BlockPos p) {
+        // Octagonal open-air keep: no roof over the crater or blocked smoke vents.
+        for(int x=-7;x<=7;x++) for(int z=-7;z<=7;z++) {
+            int a=Math.abs(x),b=Math.abs(z);
+            if(a+b>11) continue;
+            boolean rim=a==7 || b==7 || a+b==11;
+            tile(world,clip,p.offset(x,0,z),rim?Blocks.CHISELED_POLISHED_BLACKSTONE:
+                ((a+b)%4==0?Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS:Blocks.POLISHED_BLACKSTONE_BRICKS));
+            if(!rim) continue;
+            boolean gate=(a<=1 && z==7)||(b<=1 && x==7);
+            for(int y=1;y<=3;y++) {
+                if(gate && y<3) continue;
+                tile(world,clip,p.offset(x,y,z),y==3?Blocks.CHISELED_POLISHED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS);
+            }
+            if((x+z)%2==0) tile(world,clip,p.offset(x,4,z),Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
+        }
+        for(int x:new int[]{-5,5}) for(int z:new int[]{-5,5}) {
+            for(int y=1;y<=6;y++) tile(world,clip,p.offset(x,y,z),y%3==0?Blocks.CHISELED_POLISHED_BLACKSTONE:Blocks.POLISHED_BLACKSTONE_BRICKS);
+            tile(world,clip,p.offset(x,7,z),Blocks.SHROOMLIGHT);
+            tile(world,clip,p.offset(x,8,z),Blocks.POLISHED_BLACKSTONE_BRICK_WALL);
+        }
+        // Short paved landing joins the south/east entrances to the summit rim.
+        for(int lane=-1;lane<=1;lane++) for(int step=7;step<=9;step++) {
+            tile(world,clip,p.offset(lane,0,step),Blocks.POLISHED_BLACKSTONE_BRICKS);
+            tile(world,clip,p.offset(step,0,lane),Blocks.POLISHED_BLACKSTONE_BRICKS);
+        }
+        for(int x:new int[]{-3,3}) {
+            tile(world,clip,p.offset(x,0,-3),Blocks.MAGMA_BLOCK);
+            tile(world,clip,p.offset(x,1,-3),Blocks.SOUL_LANTERN);
+        }
+        // A throne-like altar at the northern edge, with a lava-colored focal point.
+        for(int x=-2;x<=2;x++) for(int z=-5;z<=-4;z++)
+            tile(world,clip,p.offset(x,1,z),Blocks.POLISHED_BLACKSTONE_BRICKS);
+        for(int y=2;y<=4;y++) tile(world,clip,p.offset(0,y,-5),y==4?Blocks.SHROOMLIGHT:Blocks.CHISELED_POLISHED_BLACKSTONE);
     }
 
     private void tile(WorldGenLevel world,BoundingBox clip,BlockPos p,Block block) {
@@ -149,7 +190,7 @@ final class Cone extends StructurePiece {
     private void guard(WorldGenLevel world,BoundingBox clip,BlockPos p,int tier) {
         if(!clip.isInside(p) || world.getDifficulty()==Difficulty.PEACEFUL ||
                 !world.getLevel().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
-        var mob=EntityType.HUSK.create(world.getLevel());
+        var mob=tier==4 && summitVersion>=1?VolcanoModule.ASH_MARSHAL.get().create(world.getLevel()):EntityType.HUSK.create(world.getLevel());
         if(mob==null) return;
         mob.setPos(p.getBottomCenter());
         mob.setPersistenceRequired();
@@ -181,3 +222,4 @@ final class Cone extends StructurePiece {
         world.addFreshEntity(mob);
     }
 }
+
