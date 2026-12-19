@@ -1,73 +1,83 @@
 package com.rmodded.military;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.util.zip.GZIPInputStream;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.*;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import org.joml.Vector3f;
 
-// Accessories follow the animated head and torso. The synced coat selects the silhouette.
-final class FieldGear extends RenderLayer<Marine,HumanoidModel<Marine>> {
-    private static final RenderType CLOTH=RenderType.entityCutoutNoCull(
-        com.rmodded.RModded.id("textures/entity/field_cloth.png"));
-    private final ModelPart scarf=box(-4.15f,-2,-4.45f,8.3f,2.75f,8.9f);
-    private final ModelPart patch=box(-3.1f,-4.4f,-4.35f,2.6f,2.3f,0.6f);
-    private final ModelPart band=box(-4.65f,-7,-4.65f,9.3f,2,9.3f);
-    private final ModelPart peak=box(-4.7f,-5,-7,9.4f,1,3);
-    private final ModelPart brim=box(-5.6f,-5,-5.6f,11.2f,1,11.2f);
-    private final ModelPart crown=box(-4.2f,-10,-4.2f,8.4f,1.6f,8.4f);
-    private final ModelPart pack=box(-3.5f,2,3,7,8,4);
-    private final ModelPart flap=box(-3.7f,2,6.9f,7.4f,3,0.7f);
-    private final ModelPart roll=box(-5,-0.5f,3,10,2.5f,4.5f);
-    private final ModelPart pouch=box(-4,7,3,5,4,2);
-    private final ModelPart buckle=box(-1,4,7.6f,2,2,0.4f);
-    private final ModelPart belt=box(-4.2f,9,-3.25f,8.4f,1.5f,0.6f);
-    private final ModelPart straps=box(-3.5f,0,-3.2f,1.25f,9,0.6f);
-    private final ModelPart badge=box(1.25f,2,-3.4f,2,1,0.6f);
+/** Retain vanilla animation pivots, arm poses and hand transforms for held items. */
+final class FieldGear extends HumanoidModel<Marine> {
+    private record Vertex(float x, float y, float z, float u, float v) {
+        Vertex(DataInputStream in) throws IOException {
+            this(in.readFloat()/16, in.readFloat()/16, in.readFloat()/16, in.readFloat(), in.readFloat());
+        }
 
-    FieldGear(MilitaryClient.Renderer parent) { super(parent); }
-    private static ModelPart box(float x,float y,float z,float w,float h,float d) {
-        var mesh=new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("part",CubeListBuilder.create().texOffs(0,0).addBox(x,y,z,w,h,d),PartPose.ZERO);
-        return LayerDefinition.create(mesh,64,64).bakeRoot();
+        Vector3f minus(Vertex other) {
+            return new Vector3f(x-other.x, y-other.y, z-other.z);
+        }
     }
-    @Override public void render(PoseStack pose,MultiBufferSource buffers,int light,Marine m,
-            float walk,float speed,float partial,float bob,float yaw,float pitch) {
-        if(m.isInvisible()) return;
-        int kit=m.kit();
-        int trim=m.trim();
-        var vertex=buffers.getBuffer(CLOTH);
-        int overlay=OverlayTexture.NO_OVERLAY;
-        pose.pushPose();
-        getParentModel().head.translateAndRotate(pose);
-        // Stable facial details also distinguish soldiers wearing the same kit at forts.
-        switch(Math.floorMod(m.getUUID().hashCode(),3)) {
-            case 1 -> scarf.render(pose,vertex,light,overlay,0xff5d6554);
-            case 2 -> patch.render(pose,vertex,light,overlay,0xff211b19);
+
+    private record Face(Vertex[] corners, Vector3f normal, int shade) {}
+    private static final Face[][][] KITS = load();
+    private final ModelPart[] bones = {head, body, rightArm, leftArm, rightLeg, leftLeg};
+    private int kit, badge;
+
+    FieldGear() {
+        super(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot());
+    }
+
+    // Baked once per client. tools/soldier_mesh.py writes a count then four XYZ/UV vertices per quad.
+    private static Face[][][] load() {
+        Face[][][] kits = new Face[4][6][];
+        try (var stream = FieldGear.class.getResourceAsStream("/assets/rmodded/soldier.mesh.gz")) {
+            if (stream == null) throw new IOException("Missing soldier geometry");
+            try (var in = new DataInputStream(new GZIPInputStream(stream))) {
+                for (var parts : kits) {
+                    for (int i=0; i<parts.length; i++) {
+                        var faces = parts[i] = new Face[in.readUnsignedShort()];
+                        for (int j=0; j<faces.length; j++) {
+                            int shade = in.readUnsignedByte();
+                            Vertex[] v = {new Vertex(in), new Vertex(in), new Vertex(in), new Vertex(in)};
+                            var normal = v[1].minus(v[0]).cross(v[2].minus(v[0])).normalize();
+                            faces[j] = new Face(v, normal, shade);
+                        }
+                    }
+                }
+                if (in.read()!=-1) throw new IOException("Unexpected trailing soldier geometry");
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to read soldier geometry", e);
         }
-        band.render(pose,vertex,light,overlay,0xff676a4f);
-        (kit==1?brim:peak).render(pose,vertex,light,overlay,0xff5b604a);
-        if(kit==3 || kit==2) crown.render(pose,vertex,light,overlay,0xff737356);
-        pose.popPose();
-        pose.pushPose();
-        getParentModel().body.translateAndRotate(pose);
-        belt.render(pose,vertex,light,overlay,0xff352722);
-        badge.render(pose,vertex,light,overlay,trim);
-        if(kit==0 || kit==3) pouch.render(pose,vertex,light,overlay,0xff575940);
-        else {
-            pack.render(pose,vertex,light,overlay,kit==1?0xff57583f:0xff565a43);
-            flap.render(pose,vertex,light,overlay,0xff393f34);
-            buckle.render(pose,vertex,light,overlay,0xffa69a77);
-            if(kit==2) roll.render(pose,vertex,light,overlay,0xff969478);
-            straps.render(pose,vertex,light,overlay,0xff4c5544);
-            pose.translate(5.75/16,0,0);
-            straps.render(pose,vertex,light,overlay,0xff614633);
+        return kits;
+    }
+
+    @Override public void setupAnim(Marine marine, float walk, float speed, float age, float yaw, float pitch) {
+        super.setupAnim(marine,walk,speed,age,yaw,pitch);
+        kit = marine.kit();
+        badge = marine.trim();
+    }
+
+    @Override public void renderToBuffer(PoseStack pose, VertexConsumer out, int light, int overlay, int color) {
+        for (int i=0; i<bones.length; i++) {
+            if (!bones[i].visible) continue;
+            pose.pushPose();
+            bones[i].translateAndRotate(pose);
+            var matrix = pose.last();
+            for (Face face : KITS[kit][i]) {
+                int tint = face.shade==0 ? badge : 0xff000000 | face.shade*0x010101;
+                var n = face.normal;
+                for (Vertex v : face.corners) {
+                    out.addVertex(matrix,v.x,v.y,v.z).setColor((color & 0xff000000) | (tint & 0xffffff))
+                        .setUv(v.u,v.v).setOverlay(overlay).setLight(light).setNormal(matrix,n.x,n.y,n.z);
+                }
+            }
+            pose.popPose();
         }
-        pose.popPose();
     }
 }
