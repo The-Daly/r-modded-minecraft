@@ -1,0 +1,19 @@
+{
+  "name": "The Pepper Peddler",
+  "category": "rmodded:towns",
+  "icon": "minecraft:filled_map",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every so often a Pepper Peddler walks in from the wilds, 24 to 40 blocks from one of you, and announces the visit in chat. Only one peddler travels at a time, and each stays about a day and a half before moving on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Peddlers sell ammunition in bulk, rare Ghost and Volcano pepper seeds, Cinderite and smoke bombs, and buy surplus Volcano peppers. They take Revival Money, or emeralds at double price if Money is not installed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When one exists within range, a peddler also carries a Headquarters Chart and a Battleship Chart: explorer maps marked with a red X on the nearest one. Each chart can be bought once per visit."
+    }
+  ]
+}
