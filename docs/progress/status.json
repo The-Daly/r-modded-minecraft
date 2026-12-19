@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Dungeon architecture V10",
-  "task": "ACTIVE: #75 V9 environmental landmarks + V10 nine distinct silhouette refinements. Local checks: 54/54 outer supply chest approaches, 36/36 chunk comparisons. V9 CI 106/107 (forest temple candidate absent on one seed); V10 terrain adjustment and new fixtures in exact CI. No merge or new playtest ZIP.",
+  "updated": "Dec 19, 2026 · V10 combined playtest candidate",
+  "task": "RELEASE PRIORITY: Sam approved option 2. #77 combines architecture V10 and validated outpost scenery with existing Legends, lab, quests and shared gallery. Exact validation queued/running; no new release ZIP until both test suites pass. Pause cosmetic development.",
   "groups": {
     "Peppers": [
       [
@@ -577,9 +577,21 @@
     "dungeon_detail_kit_approval": "Sam approved Detail Kit A Dec 19, 2026",
     "dungeon_layout_v3_replay": "9/9 boss routes found; 18/18 supply chest positions replayed; actual NeoForge CI pending",
     "dungeon_architecture_v10_local": "54/54 outer supply chest approaches; 36/36 simulated uneven-ground chunk comparisons",
-    "dungeon_architecture_v9_server": "106/107; forest temple candidate missing on seed 824913"
+    "dungeon_architecture_v9_server": "106/107; forest temple candidate missing on seed 824913",
+    "v10_combined_branch": "feature/v10-combined-playtest",
+    "v10_combined_pr": 77,
+    "v10_combined_revision": "00117d0bb9d83dcd3f24d78ffeaeb83df4e2c79c",
+    "v10_combined_ci": 50469322233,
+    "v10_combined_ci_result": "pending"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "V10 combined playtest candidate",
+      "state": "In validation",
+      "detail": "Sam selected latest combined build. #77 preserves #75 and #76 histories; #74 already included. Exact validation queued. No merge to develop/main and no release ZIP until green.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/77"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Architecture V10: distinctive main silhouettes",
@@ -738,6 +750,11 @@
       "title": "Dungeon architecture V10 exact validation",
       "state": "In progress",
       "detail": "V9 server 106/107; V10 forest candidate correction and silhouette fixtures awaiting CI. Verify all nine in new gallery and normal BOP."
+    },
+    {
+      "title": "V10 combined exact build",
+      "state": "In progress",
+      "detail": "PR #77 workflow 50469322233; use exact matching kit after both server and terrain suites pass."
     }
   ]
 }
