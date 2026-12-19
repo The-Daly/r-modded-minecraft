@@ -18,6 +18,10 @@
     {
       "type": "patchouli:text",
       "text": "Temples hide a secret cache. Look in the corners of the courtyard for a loose mossy cobblestone block; the chest is buried beneath it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creative and server operators can use boss spawn eggs from the creative menu. A boss spawned from an egg treats the spot it appears on as its arena: it stays leashed there, resets when everyone leaves, and rewards each fighter as usual."
     }
   ]
 }

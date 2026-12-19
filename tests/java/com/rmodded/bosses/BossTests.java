@@ -724,4 +724,27 @@ public class BossTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void bossSpawnEggs(GameTestHelper h) {
+        var level=h.getLevel();
+        h.assertTrue(BossesModule.SPAWN_EGGS.size()==8,"Every boss needs a spawn egg");
+        var seen=new java.util.HashSet<net.minecraft.world.entity.EntityType<?>>();
+        int n=0;
+        for(var egg:BossesModule.SPAWN_EGGS) {
+            var stack=new net.minecraft.world.item.ItemStack(egg.get());
+            var type=egg.get().getType(stack);
+            h.assertTrue(seen.add(type),"Two eggs share "+type);
+            var at=h.absolutePos(new BlockPos(30+n*6,1,30));
+            n++;
+            level.getChunk(at);
+            var mob=type.spawn(level,stack,null,at,net.minecraft.world.entity.MobSpawnType.SPAWN_EGG,true,false);
+            h.assertTrue(mob instanceof LegendBoss,"Egg did not spawn a boss: "+type);
+            var boss=(LegendBoss)mob;
+            h.assertTrue(boss.home()!=null && boss.home().closerThan(at,2),"Egg boss not bound to its spawn spot");
+            h.assertTrue(!boss.removeWhenFarAway(100000),"Egg boss may despawn");
+            boss.discard();
+        }
+        h.succeed();
+    }
 }

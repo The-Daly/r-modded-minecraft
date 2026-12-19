@@ -65,6 +65,26 @@ public final class BossesModule {
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
+    /** Creative spawn eggs; each boss binds to the spot it is spawned on. */
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> HOLLOW_GUARDIAN_EGG=ITEMS.register("hollow_guardian_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(HOLLOW_GUARDIAN,0x4A3422,0x9BD068,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GOBLIN_KING_EGG=ITEMS.register("goblin_king_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(GOBLIN_KING,0x5C803C,0xD6AA3C,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FORGOTTEN_PHARAOH_EGG=ITEMS.register("forgotten_pharaoh_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(FORGOTTEN_PHARAOH,0xCEC09C,0x285AAA,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FALLEN_KNIGHT_EGG=ITEMS.register("fallen_knight_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(FALLEN_KNIGHT,0x6C7078,0x96202A,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FROST_MATRIARCH_EGG=ITEMS.register("frost_matriarch_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(FROST_MATRIARCH,0xAAD2EC,0x2878DC,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> BROODMOTHER_EGG=ITEMS.register("broodmother_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(BROODMOTHER,0x241E24,0xAA1E28,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> CINDER_TITAN_EGG=ITEMS.register("cinder_titan_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(CINDER_TITAN,0x2E282A,0xE66E1E,new Item.Properties()));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DROWNED_ADMIRAL_EGG=ITEMS.register("drowned_admiral_spawn_egg",()->
+        new net.neoforged.neoforge.common.DeferredSpawnEggItem(DROWNED_ADMIRAL,0x1E2C46,0x46C8B4,new Item.Properties()));
+    public static final java.util.List<DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem>> SPAWN_EGGS=java.util.List.of(
+        HOLLOW_GUARDIAN_EGG,GOBLIN_KING_EGG,FORGOTTEN_PHARAOH_EGG,FALLEN_KNIGHT_EGG,FROST_MATRIARCH_EGG,BROODMOTHER_EGG,CINDER_TITAN_EGG,DROWNED_ADMIRAL_EGG);
+
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
         SITES.register(modBus);

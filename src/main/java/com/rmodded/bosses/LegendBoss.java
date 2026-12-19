@@ -66,6 +66,14 @@ public abstract class LegendBoss extends Monster {
     public int phase() { return phase; }
     public Map<UUID,Float> damageDealt() { return damage; }
 
+    /** Bosses from spawn eggs or commands treat the spot they appear on as their arena. */
+    @Override public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level,
+            net.minecraft.world.DifficultyInstance difficulty,net.minecraft.world.entity.MobSpawnType reason,
+            net.minecraft.world.entity.SpawnGroupData data) {
+        var result=super.finalizeSpawn(level,difficulty,reason,data);
+        if(home==null) bind(blockPosition());
+        return result;
+    }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
     @Override public boolean canChangeDimensions(Level from,Level to) { return false; }
     @Override protected boolean shouldDespawnInPeaceful() { return false; }

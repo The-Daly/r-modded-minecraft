@@ -15,5 +15,13 @@
   "entity.rmodded.cinder_titan": "Cinder Titan",
   "item.rmodded.titan_core": "Titan Core",
   "entity.rmodded.drowned_admiral": "Drowned Admiral",
-  "item.rmodded.drowned_compass": "Drowned Compass"
+  "item.rmodded.drowned_compass": "Drowned Compass",
+  "item.rmodded.hollow_guardian_spawn_egg": "Hollow Guardian Spawn Egg",
+  "item.rmodded.goblin_king_spawn_egg": "Goblin King Spawn Egg",
+  "item.rmodded.forgotten_pharaoh_spawn_egg": "Forgotten Pharaoh Spawn Egg",
+  "item.rmodded.fallen_knight_spawn_egg": "Fallen Knight Spawn Egg",
+  "item.rmodded.frost_matriarch_spawn_egg": "Frost Matriarch Spawn Egg",
+  "item.rmodded.broodmother_spawn_egg": "Broodmother Spawn Egg",
+  "item.rmodded.cinder_titan_spawn_egg": "Cinder Titan Spawn Egg",
+  "item.rmodded.drowned_admiral_spawn_egg": "Drowned Admiral Spawn Egg"
 }
