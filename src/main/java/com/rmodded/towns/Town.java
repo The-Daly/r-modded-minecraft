@@ -29,7 +29,7 @@ public final class Town extends Structure {
                 if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>5) return Optional.empty();
         }
         var center=new BlockPos(x,y,z);
-        var piece=new District(center,District.choose(c.random().nextInt(100)),c.random().nextInt(32));
+        var piece=new District(center,District.choose(c.random().nextInt(100)),c.random().nextInt(128));
         return Optional.of(new GenerationStub(center,builder->builder.addPiece(piece)));
     }
 }
