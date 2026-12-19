@@ -36,14 +36,33 @@ public class LabTests {
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
     public static void laboratorySite(GameTestHelper h) {
         var level=h.getLevel();
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x+10,origin.z-10);
+        // Block loading alone does not guarantee server entity sections are active.
+        // Keep these remote test chunks loaded and release only our own tickets.
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(40,()->{
+          try {
+            checkLaboratorySite(h,chunk);
+          } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+          }
+        });
+    }
+
+    private static void checkLaboratorySite(GameTestHelper h,ChunkPos chunk) {
+        var level=h.getLevel();
         var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
         boolean previous=rule.get();
         rule.set(true,level.getServer());
         try {
             var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("laboratory"));
             h.assertTrue(site!=null,"Laboratory not registered");
-            var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
-            var chunk=new ChunkPos(origin.x+10,origin.z-10);
             var center=new BlockPos(chunk.getMiddleBlockX(),70,chunk.getMiddleBlockZ());
             var piece=new LabSite(center,0x1ab0L<<2);
             var ctx=StructurePieceSerializationContext.fromLevel(level);

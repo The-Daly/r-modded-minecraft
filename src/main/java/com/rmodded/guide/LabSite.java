@@ -89,9 +89,9 @@ final class LabSite extends StructurePiece {
             research();
             greenhouse();
             put(-11,1,8,decayed(1,1,1,50)?MOSSY_COBBLESTONE_WALL:COBBLESTONE_WALL);
-            anomaly(CreaturesModule.GREMLIN.get(),6,1,-2);
-            anomaly(CreaturesModule.GREMLIN.get(),6,1,3);
-            anomaly(CreaturesModule.TROLL.get(),-8,1,4);
+            anomaly(CreaturesModule.GREMLIN.get(),5,1,-1);
+            anomaly(CreaturesModule.GREMLIN.get(),5,1,1);
+            anomaly(CreaturesModule.TROLL.get(),-7,1,3);
         }
         void research() {
             // Concrete block, x -10..1, z -6..6, ceiling at y=5, cracked walls and roof.
