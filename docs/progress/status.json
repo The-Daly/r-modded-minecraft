@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · V8 review checkpoint / civilian-town candidate",
-  "task": "NEXT: V8 exterior visual overhaul AND first-person arm pose correction together. Use Sam's prior playtest screenshots; validate natural arm placement, clear sight picture and item-specific poses. PR #69 review only; no new ZIP.",
+  "updated": "Dec 19, 2026 · V8 visual and anchored-arm refinement",
+  "task": "NEXT: Review V8 refinement (#70), validate native first-person grips and candidate visual quality, then approve runtime integration. No new ZIP.",
   "groups": {
     "Peppers": [
       [
@@ -232,7 +232,7 @@
       [
         "V8 weapons visual overhaul",
         2,
-        "#69: all 16 firearm art candidates, V7/V8 archive and actual mesh renders preserved; static asset audit passed. User requested a substantially better silhouette and surface-art pass before approval. No runtime changes."
+        "#70: revised 21 OBJ assets; comparison sheets saved, smaller sniper accessories and revised visual materials. Structural checks passed; native client and user approval pending. Runtime assets untouched."
       ],
       [
         "ADS, scope and recoil",
@@ -242,7 +242,7 @@
       [
         "First-person arms",
         3,
-        "#67 initial repositioning exists; V8 STEP 1: redesign first-person poses together with weapon geometry. Use Sam's screenshots as failure reference; check grip placement, arm proportions, skin sleeves, hip-fire/ADS/recoil, knife/grenades, no clipping. Show actual first-person comparisons before approval."
+        "#70: anchored per-item grip and shared root Java draft; six simulated first-person previews. Native skin widths, handedness, recoil, scoped/unscoped aim, knife and grenade checks pending. Existing #67 initial implementation remains."
       ],
       [
         "Projectile appearance and effects",
@@ -464,6 +464,10 @@
     "latest_feature_ci_result": "success",
     "art_review_branch": "feature/armory-v8-review",
     "art_review_pr": 69,
-    "art_review_revision": "6b17a2f78e4a759bd273170968e7dd9f26a1f119"
+    "art_review_revision": "6b17a2f78e4a759bd273170968e7dd9f26a1f119",
+    "refinement_branch": "feature/armory-v8-anchored-viewmodel",
+    "refinement_pr": 70,
+    "refinement_revision": "ecb681c8a0597cbe625e747d5177541cd4873c92",
+    "refinement_ci_result": "pending"
   }
 }
