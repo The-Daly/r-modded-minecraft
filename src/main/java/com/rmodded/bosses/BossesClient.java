@@ -16,6 +16,7 @@ public final class BossesClient {
     @SubscribeEvent public static void render(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(BossesModule.HOLLOW_GUARDIAN.get(),Guardian::new);
         event.registerEntityRenderer(BossesModule.GOBLIN_KING.get(),King::new);
+        event.registerEntityRenderer(BossesModule.FORGOTTEN_PHARAOH.get(),Pharaoh::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -39,6 +40,18 @@ public final class BossesClient {
         }
         @Override public ResourceLocation getTextureLocation(GoblinKing boss) {
             return RModded.id("textures/entity/goblin_king.png");
+        }
+    }
+    static final class Pharaoh extends HumanoidMobRenderer<ForgottenPharaoh,HumanoidModel<ForgottenPharaoh>> {
+        static final float SCALE=1.3F;
+        Pharaoh(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+        }
+        @Override protected void scale(ForgottenPharaoh boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override public ResourceLocation getTextureLocation(ForgottenPharaoh boss) {
+            return RModded.id("textures/entity/forgotten_pharaoh.png");
         }
     }
 }

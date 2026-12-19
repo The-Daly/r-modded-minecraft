@@ -32,6 +32,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<GoblinHold>> HOLD_TYPE=SITES.register("goblin_stronghold",()->()->GoblinHold.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> HOLD_PIECE=PIECES.register("hold_piece",()->(ctx,tag)->new HoldPiece(tag));
     public static final DeferredItem<Item> GOBLIN_CROWN=ITEMS.register("goblin_crown",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+    public static final DeferredHolder<EntityType<?>,EntityType<ForgottenPharaoh>> FORGOTTEN_PHARAOH=TYPES.register("forgotten_pharaoh",()->
+        EntityType.Builder.of(ForgottenPharaoh::new,MobCategory.MONSTER).sized(0.8F,2.5F).clientTrackingRange(10).build("rmodded:forgotten_pharaoh"));
+    static final DeferredHolder<StructureType<?>,StructureType<Pyramid>> PYRAMID_TYPE=SITES.register("desert_pyramid",()->()->Pyramid.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> PYRAMID_PIECE=PIECES.register("pyramid_piece",()->(ctx,tag)->new PyramidPiece(tag));
+    public static final DeferredItem<Item> PHARAOH_SCARAB=ITEMS.register("golden_scarab",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -49,5 +54,8 @@ public final class BossesModule {
         event.put(GOBLIN_KING.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,240).add(Attributes.ARMOR,6)
             .add(Attributes.ATTACK_DAMAGE,7).add(Attributes.MOVEMENT_SPEED,0.3).add(Attributes.FOLLOW_RANGE,28)
             .add(Attributes.KNOCKBACK_RESISTANCE,0.6).build());
+        event.put(FORGOTTEN_PHARAOH.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,260).add(Attributes.ARMOR,5)
+            .add(Attributes.ATTACK_DAMAGE,7).add(Attributes.MOVEMENT_SPEED,0.25).add(Attributes.FOLLOW_RANGE,28)
+            .add(Attributes.KNOCKBACK_RESISTANCE,0.7).build());
     }
 }

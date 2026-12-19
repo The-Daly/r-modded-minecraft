@@ -3,5 +3,7 @@
   "item.rmodded.hollow_heartwood": "Hollow Heartwood",
   "boss.rmodded.reward": "Your share of the spoils from %s has been placed in your pack.",
   "entity.rmodded.goblin_king": "Goblin King",
-  "item.rmodded.goblin_crown": "Goblin Crown"
+  "item.rmodded.goblin_crown": "Goblin Crown",
+  "entity.rmodded.forgotten_pharaoh": "Forgotten Pharaoh",
+  "item.rmodded.golden_scarab": "Golden Scarab"
 }

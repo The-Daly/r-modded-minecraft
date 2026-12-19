@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -250,6 +250,79 @@ public class BossTests {
         } finally {
             level.getEntitiesOfClass(com.rmodded.creatures.Gremlin.class,king.getBoundingBox().inflate(16)).forEach(e->e.discard());
             king.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void pharaohTomb(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("desert_pyramid"));
+        h.assertTrue(site!=null,"Desert pyramid not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x-12,origin.z+12);
+        var center=new BlockPos(chunk.getMiddleBlockX(),70,chunk.getMiddleBlockZ());
+        var piece=new PyramidPiece(center,0x9a7aL<<4);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Pyramid did not survive save");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int z=PyramidPiece.HALL+1;z<=PyramidPiece.R;z++)
+            h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)) && level.isEmptyBlock(piece.at(0,2,z)),"Entrance corridor blocked at "+z);
+        h.assertTrue(level.isEmptyBlock(piece.at(0,1,0)),"Tomb hall not hollow");
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
+        for(var d:net.minecraft.core.Direction.values()) {
+            var n=cache.relative(d);
+            if(n.equals(piece.marker())) continue;
+            h.assertTrue(level.getBlockState(n).isSolidRender(level,n),"Cache exposed on side "+d);
+        }
+        h.assertTrue(level.getBlockState(piece.marker()).is(Blocks.CHISELED_RED_SANDSTONE),"Missing cache marker");
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof ForgottenPharaoh f && f.distanceToSqr(center.getCenter())<30*30).map(e->(ForgottenPharaoh)e).toList();
+            h.assertTrue(found.size()==1 && piece.sarcophagus().equals(found.getFirst().home()),"Expected one pharaoh on the dais");
+            found.forEach(ForgottenPharaoh::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void pharaohAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var boss=BossesModule.FORGOTTEN_PHARAOH.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            var near=player(h,home.offset(3,0,0));
+            var mid=player(h,home.offset(8,0,0));
+            var far=player(h,home.offset(14,0,0));
+            h.assertTrue(boss.sandCurse(level,List.of(near,mid,far))==2 && near.hasEffect(MobEffects.BLINDNESS)
+                && mid.hasEffect(MobEffects.BLINDNESS) && !far.hasEffect(MobEffects.BLINDNESS),"Curse radius wrong");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==3,"Phase one should raise 3 servants");
+            h.assertTrue(boss.raiseServants(level,10)==1 && boss.liveAdds()==ForgottenPharaoh.MAX_ADDS,"Servants not bounded");
+            boss.setHealth(boss.getMaxHealth()*0.2F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==2,"Life drain phase not reached");
+            float before=boss.getHealth();
+            float nearBefore=near.getHealth();
+            int drained=boss.lifeDrain(level,List.of(near,mid));
+            h.assertTrue(drained==1 && near.getHealth()<nearBefore && mid.getHealth()==mid.getMaxHealth(),"Drain radius wrong");
+            h.assertTrue(boss.getHealth()>before,"Drain did not heal the pharaoh");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            boss.discard();
         }
         h.succeed();
     }

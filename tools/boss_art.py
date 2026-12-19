@@ -108,7 +108,49 @@ def crown():
     im.save(ROOT / 'textures/item/goblin_crown.png')
 
 
+def pharaoh():
+    rng = random.Random(907)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    wrap = [(206, 192, 156), (190, 176, 140), (220, 208, 172), (176, 160, 124)]
+    for y in range(64):
+        for x in range(64):
+            c = wrap[(y + rng.randint(0, 2)) % len(wrap)]
+            if y % 3 == 0 and rng.random() < 0.5:
+                c = (150, 134, 100)  # bandage seams
+            px[x, y] = c + (255,)
+    for x in range(9, 15):  # dark face slit
+        for y in range(10, 13):
+            px[x, y] = (30, 24, 18, 255)
+    px[10, 11] = px[13, 11] = (90, 220, 230, 255)  # glowing eyes
+    for x in range(20, 28):  # gold collar
+        px[x, 20] = (214, 170, 60, 255)
+        px[x, 21] = (40, 90, 170, 255) if x % 2 else (214, 170, 60, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):  # striped headdress band on the hat layer
+        for y in range(8, 10):
+            px[x, y] = (214, 170, 60, 255) if (x + y) % 2 else (40, 90, 170, 255)
+    im.save(ROOT / 'textures/entity/forgotten_pharaoh.png')
+
+
+def scarab():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(3, 14):
+        for x in range(4, 12):
+            if ((x - 7.5) / 4) ** 2 + ((y - 8.5) / 5.5) ** 2 <= 1:
+                px[x, y] = (214, 170, 60, 255) if x != 7 and x != 8 else (170, 128, 40, 255)
+    for (x, y) in [(3, 6), (12, 6), (3, 10), (12, 10), (6, 2), (9, 2)]:
+        px[x, y] = (140, 100, 30, 255)
+    px[6, 5] = px[9, 5] = (40, 90, 170, 255)
+    im.save(ROOT / 'textures/item/golden_scarab.png')
+
+
 if __name__ == '__main__':
+    pharaoh()
+    scarab()
     hollow_guardian()
     heartwood()
     goblin_king()
