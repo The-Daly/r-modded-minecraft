@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class PalacePiece extends StructurePiece {
     static final int R=15, HALL=10, FOUNDATION=8;
     final long seed;
+    final int architecture;
     PalacePiece(BlockPos p,long seed) {
         super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+24,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -76,6 +78,8 @@ final class PalacePiece extends StructurePiece {
         int tx=sx*(HALL+2), tz=sz*(HALL+2);
         for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) for(int y=1;y<=2;y++)
             if(!(a==0 && b==0 && y==1)) put.accept(at(tx+a,y,tz+b),PACKED_ICE);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ice();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/palace_cache")),null);
         put.accept(marker(),BLUE_ICE);

@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class PyramidPiece extends StructurePiece {
     static final int R=14, HALL=6, HALL_HEIGHT=6, FOUNDATION=9;
     final long seed;
+    final int architecture;
     PyramidPiece(BlockPos p,long seed) {
         super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+R+2,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -73,6 +75,8 @@ final class PyramidPiece extends StructurePiece {
         int cz=cacheZ();
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
             if(!(dx==2 && dy==0 && dz==0)) put.accept(at(-HALL-dx,1+dy,cz+dz),SANDSTONE);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramid();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/pyramid_cache")),null);
         put.accept(marker(),CHISELED_RED_SANDSTONE);

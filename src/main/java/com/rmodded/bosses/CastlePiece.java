@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class CastlePiece extends StructurePiece {
     static final int R=16, WALL=13, FOUNDATION=8;
     final long seed;
+    final int architecture;
     CastlePiece(BlockPos p,long seed) {
         super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+16,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -85,6 +87,8 @@ final class CastlePiece extends StructurePiece {
         put.accept(at(0,2,-8),POLISHED_ANDESITE_STAIRS);
         for(int sx:new int[]{-1,1}) { put.accept(at(sx*4,1,-6),LANTERN); put.accept(at(sx*8,1,4),LANTERN); put.accept(at(sx*8,1,-2),ANVIL); }
         // Cache sealed in the base of one tower; the tower's inner face shows a mossy marker.
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).castle();
         var cache=cache();
         int t=tower(); int sx=(t&1)==0?-1:1, sz=(t&2)==0?-1:1;
         int tx=sx*(WALL+1), tz=sz*(WALL+1);

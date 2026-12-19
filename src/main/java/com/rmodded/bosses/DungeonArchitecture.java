@@ -1,0 +1,244 @@
+package com.rmodded.bosses;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import static net.minecraft.world.level.block.Blocks.*;
+
+/** Concept A is the production architectural direction. All accents are local, deterministic
+ * and clipped to the saved piece AND current chunk. No entity or loot work here. */
+final class DungeonArchitecture {
+    @FunctionalInterface interface Anchor { BlockPos at(int x,int y,int z); }
+    private final WorldGenLevel world;
+    private final BoundingBox bounds,clip;
+    private final Anchor anchor;
+    DungeonArchitecture(WorldGenLevel world, BoundingBox bounds, BoundingBox clip, Anchor anchor) {
+        this.world=world;this.bounds=bounds;this.clip=clip;this.anchor=anchor;
+    }
+    void p(int x,int y,int z,Block b) { state(x,y,z,b.defaultBlockState()); }
+    private void state(int x,int y,int z,BlockState s) {
+        var pos=anchor.at(x,y,z);
+        if(bounds.isInside(pos)&&clip.isInside(pos)) world.setBlock(pos,s,2);
+    }
+    void box(int x1,int y1,int z1,int x2,int y2,int z2,Block b) {
+        for(int x=x1;x<=x2;x++) for(int z=z1;z<=z2;z++) for(int y=y1;y<=y2;y++) p(x,y,z,b);
+    }
+    void stair(int x,int y,int z,Block block,int dx,int dz) {
+        var a=anchor.at(0,0,0);var b=anchor.at(dx,0,dz);
+        Direction facing=b.getX()>a.getX()?Direction.EAST:b.getX()<a.getX()?Direction.WEST:b.getZ()>a.getZ()?Direction.SOUTH:Direction.NORTH;
+        state(x,y,z,block.defaultBlockState().setValue(StairBlock.FACING,facing));
+    }
+    void pillar(int x,int z,int floor,int top,Block base,Block shaft,Block cap) {
+        p(x,floor,z,base);for(int y=floor+1;y<top;y++)p(x,y,z,shaft);p(x,top,z,cap);
+    }
+    // Rooted ruin: layered gateway, side colonnades, roofed rear sanctuary, monumental roots.
+    void forest() {
+        for(int z=9;z<=13;z++)for(int x=-2;x<=2;x++)p(x,0,z,(x==0?CHISELED_STONE_BRICKS:MOSSY_STONE_BRICKS));
+        for(int s:new int[]{-1,1}) {
+            box(s*4-1,1,8,s*4+1,7,10,MOSSY_STONE_BRICKS);
+            pillar(s*4,11,1,8,STONE_BRICKS,CHISELED_STONE_BRICKS,STONE_BRICK_SLAB);
+            for(int z=-6;z<=6;z+=4) {
+                pillar(s*8,z,1,7,CHISELED_STONE_BRICKS,MOSSY_STONE_BRICKS,STONE_BRICK_SLAB);
+                p(s*7,6,z,SHROOMLIGHT);
+            }
+            box(s*9-1,8,-7,s*9+1,8,7,MOSSY_STONE_BRICKS);
+            box(s*9,9,-7,s*9,9,7,STONE_BRICK_SLAB);
+        }
+        box(-4,8,8,4,8,10,STONE_BRICKS);box(-3,9,8,3,9,10,MOSSY_STONE_BRICKS);
+        box(-2,10,9,2,10,9,CHISELED_STONE_BRICKS);p(0,11,9,STONE_BRICK_WALL);
+        // Roofed rear gallery: open face and preserved central arena.
+        for(int x=-6;x<=6;x+=4)pillar(x,-7,1,7,CHISELED_STONE_BRICKS,STONE_BRICKS,STONE_BRICK_SLAB);
+        box(-7,8,-9,7,8,-6,MOSSY_STONE_BRICKS);
+        box(-5,9,-9,5,9,-7,STONE_BRICKS);box(-3,10,-9,3,10,-8,MOSSY_STONE_BRICKS);
+        // A sculpted ancient tree behind the sanctuary with exposed roots.
+        box(8,1,-12,10,10,-10,DARK_OAK_LOG);
+        for(int i=0;i<5;i++){box(8-i,1,-11,9-i,Math.max(1,4-i),-11,DARK_OAK_WOOD);box(10,1,-11+i,10,Math.max(1,4-i),-10+i,DARK_OAK_WOOD);}
+        for(int x=5;x<=13;x++)for(int z=-13;z<=-7;z++)for(int y=10;y<=14;y++)
+            if(Math.abs(x-9)+Math.abs(z+10)+Math.abs(y-12)<=7)p(x,y,z,AZALEA_LEAVES);
+        for(int z=-6;z<=6;z++)if(z%2==0){p(-10,1,z,MOSS_BLOCK);p(10,1,z,FERN);}
+        for(int s:new int[]{-1,1}){p(s*3,1,-4,MOSSY_STONE_BRICK_WALL);p(s*3,2,-4,SHROOMLIGHT);}
+    }
+    // Underground citadel: timber balconies, warm lanterns, hoard facade and surface cave portal.
+    void goblin() {
+        final int f=HoldPiece.FLOOR,c=HoldPiece.CEILING,z0=HoldPiece.SHAFT_Z;
+        for(int s:new int[]{-1,1}) {
+            for(int z=-8;z<=4;z+=4) {
+                pillar(s*9,z,f+1,c-1,COBBLED_DEEPSLATE,STRIPPED_DARK_OAK_LOG,DARK_OAK_PLANKS);
+                p(s*8,c-2,z,LANTERN);
+            }
+            box(s*8-1,f+4,-8,s*8+1,f+4,4,DARK_OAK_PLANKS);
+            box(s*7,f+5,-8,s*7,f+5,4,DARK_OAK_FENCE);
+            for(int i=0;i<4;i++)stair(s*8,f+1+i,5-i,DARK_OAK_STAIRS,0,-1);
+            for(int z=-6;z<=2;z+=4){p(s*10,f+1,z,BARREL);p(s*10,f+2,z,DARK_OAK_PLANKS);}
+            pillar(s*3,-9,f+1,c-1,GILDED_BLACKSTONE,DEEPSLATE_BRICKS,GOLD_BLOCK);
+            p(s*4,f+1,-9,RAW_GOLD_BLOCK);
+        }
+        box(-3,c-2,-9,3,c-2,-9,GILDED_BLACKSTONE);
+        box(-5,1,z0+2,-3,4,z0+4,COBBLED_DEEPSLATE);
+        box(3,1,z0+2,5,4,z0+4,COBBLED_DEEPSLATE);
+        box(-4,5,z0+2,4,5,z0+3,DARK_OAK_LOG);
+        // Open portal to the existing scaffold shaft.
+        box(-1,1,z0+3,1,3,z0+3,AIR);
+        p(-2,3,z0+3,LANTERN);p(2,3,z0+3,LANTERN);
+    }
+    // Sandstone royal facade, processional approach and upper cornices, blue/gold interior.
+    void pyramid() {
+        for(int s:new int[]{-1,1}){
+            box(s*4-1,1,10,s*4+1,5,12,CUT_SANDSTONE);
+            pillar(s*4,13,1,6,CHISELED_SANDSTONE,CUT_SANDSTONE,GOLD_BLOCK);
+            box(s*5-1,1,12,s*5+1,2,13,SMOOTH_SANDSTONE);
+            for(int z=-5;z<=5;z+=5){
+                pillar(s*5,z,1,5,CHISELED_SANDSTONE,CUT_SANDSTONE,GOLD_BLOCK);
+                p(s*5,3,z,BLUE_TERRACOTTA);
+            }
+            for(int z=8;z<=14;z++){p(s*2,0,z,CUT_SANDSTONE);p(s*3,0,z,BLUE_TERRACOTTA);}
+            for(int x=7;x<=12;x+=3){int y=14-x;p(s*x,y+1,0,CHISELED_SANDSTONE);}
+        }
+        box(-4,6,10,4,6,12,CUT_SANDSTONE);box(-3,7,10,3,7,11,SMOOTH_SANDSTONE);p(0,8,10,GOLD_BLOCK);
+        for(int z=-4;z<=4;z++)for(int x=-2;x<=2;x++)if(Math.abs(x)==2||Math.abs(z)==4)p(x,0,z,BLUE_TERRACOTTA);
+        for(int x=-3;x<=3;x++)for(int z=-5;z<=5;z++)if(Math.abs(x)==3||Math.abs(z)==5)p(x,0,z,CUT_SANDSTONE);
+    }
+    // Castle: prominent gatehouse, tall broken towers, arrow windows, great-hall arches.
+    void castle() {
+        for(int s:new int[]{-1,1}) {
+            for(int side:new int[]{-1,1}){
+                int x=s*14,z=side*14;
+                for(int a=-2;a<=2;a++)for(int b=-2;b<=2;b++){
+                    int edge=Math.max(Math.abs(a),Math.abs(b));
+                    if(edge==2)for(int y=7;y<=13;y++)p(x+a,y,z+b,(a+b+y)%5==0?CRACKED_STONE_BRICKS:STONE_BRICKS);
+                    if(edge==2&&(a+b)%2==0)p(x+a,14,z+b,STONE_BRICK_WALL);
+                    if(edge<2)p(x+a,11,z+b,SPRUCE_PLANKS);
+                }
+                p(x,9,z-side*2,IRON_BARS);p(x,10,z-side*2,IRON_BARS);
+            }
+            box(s*4-1,1,12,s*4+1,10,14,STONE_BRICKS);
+            pillar(s*4,15,1,11,COBBLESTONE,STONE_BRICKS,STONE_BRICK_SLAB);
+            for(int z=-11;z<=-5;z+=3){
+                pillar(s*5,z,1,9,CHISELED_STONE_BRICKS,STONE_BRICKS,STONE_BRICK_SLAB);
+                p(s*6,4,z,IRON_BARS);p(s*6,5,z,IRON_BARS);
+            }
+            box(s*5,10,-12,s*5,10,-4,STONE_BRICKS);
+            for(int y=4;y<=7;y++)p(s*5,y,-4,RED_WOOL);
+        }
+        box(-4,10,12,4,10,14,STONE_BRICKS);for(int x=-4;x<=4;x+=2)p(x,11,14,STONE_BRICK_WALL);
+        box(-5,11,-12,5,11,-11,STONE_BRICKS);
+        for(int x=-2;x<=2;x++)for(int z=-5;z<=9;z++)p(x,0,z,POLISHED_ANDESITE);
+        for(int z=-6;z<=-4;z++)p(0,0,z,RED_WOOL);
+    }
+    // Crystal palace: pointed spires, white tracery, frozen processional path and crystal vault.
+    void ice() {
+        for(int s:new int[]{-1,1}){
+            for(int z=-8;z<=8;z+=4){
+                pillar(s*9,z,1,10,QUARTZ_BLOCK,BLUE_ICE,QUARTZ_BLOCK);
+                p(s*10,5,z,LIGHT_BLUE_STAINED_GLASS);p(s*10,6,z,LIGHT_BLUE_STAINED_GLASS);
+            }
+            box(s*4-1,1,10,s*4+1,11,11,PACKED_ICE);
+            pillar(s*4,12,1,12,QUARTZ_BLOCK,BLUE_ICE,SEA_LANTERN);
+            for(int i=0;i<3;i++){box(s*4-1+i/2,13+i,10,s*4+1-i/2,13+i,11,BLUE_ICE);}
+            for(int z=-4;z<=8;z+=4)p(s*7,1,z,SEA_LANTERN);
+            for(int z=10;z<=15;z++)p(s*3,0,z,BLUE_ICE);
+        }
+        for(int i=0;i<5;i++){int w=4-i;box(-w,12+i,10,w,12+i,10,QUARTZ_BLOCK);}
+        for(int x=-2;x<=2;x++)for(int z=10;z<=15;z++)p(x,0,z,POLISHED_DIORITE);
+        for(int x=-4;x<=4;x+=2){int h=7-Math.abs(x);for(int y=1;y<=h;y++)p(x,y,-9,BLUE_ICE);p(x,h+1,-9,SEA_LANTERN);}
+        box(-3,12,-10,3,12,-9,PACKED_ICE);box(-2,13,-10,2,14,-10,BLUE_ICE);p(0,15,-10,SEA_LANTERN);
+    }
+    // Mine: stacked walkways and timber headframe; nest sculpt never blocks the spawn or shaft.
+    void mine() {
+        final int f=MinePiece.FLOOR,c=MinePiece.CEILING,z0=MinePiece.SHAFT_Z;
+        for(int s:new int[]{-1,1}){
+            box(s*9-1,f+4,-8,s*9+1,f+4,4,SPRUCE_PLANKS);
+            box(s*8,f+5,-8,s*8,f+5,4,DARK_OAK_FENCE);
+            for(int z=-8;z<=4;z+=4){
+                pillar(s*10,z,f+1,c-1,COBBLED_DEEPSLATE,DARK_OAK_LOG,DARK_OAK_PLANKS);
+                p(s*9,c-2,z,LANTERN);p(s*10,f+1,z,COBWEB);
+            }
+            for(int i=0;i<4;i++)stair(s*9,f+1+i,5-i,SPRUCE_STAIRS,0,-1);
+            for(int z=-9;z<=-6;z++) {p(s*3,f+1,z,CALCITE);if((z&1)==0)p(s*3,f+2,z,COBWEB);}
+            box(s*4-1,1,z0-3,s*4+1,4,z0-1,STRIPPED_DARK_OAK_LOG);
+            p(s*4,5,z0-2,LANTERN);
+        }
+        box(-4,5,z0-3,4,5,z0-1,DARK_OAK_PLANKS);
+        box(-2,6,z0-3,2,6,z0-1,DARK_OAK_SLAB);
+        for(int z=z0-5;z<=z0-3;z++)p(0,1,z,RAIL);
+        for(int x=-4;x<=4;x+=2){p(x,c-2,-9,COBWEB);p(x,c-1,-9,COBWEB);}
+    }
+    // Infernal forge keep: stepped towers, glowing channels with solid magma rather than flowing lava.
+    void fortress() {
+        for(int s:new int[]{-1,1}) {
+            for(int side:new int[]{-1,1}) {
+                int x=s*14,z=side*14;
+                box(x-2,14,z-2,x+2,14,z+2,POLISHED_BLACKSTONE_BRICKS);
+                box(x-1,15,z-1,x+1,18,z+1,POLISHED_BASALT);
+                p(x,18,z,MAGMA_BLOCK);p(x,19,z,SHROOMLIGHT);
+                for(int y=15;y<=17;y++)p(x,y,z-side,ORANGE_STAINED_GLASS);
+            }
+            box(s*4-1,1,13,s*4+1,12,15,POLISHED_BLACKSTONE_BRICKS);
+            for(int y=3;y<=11;y++)p(s*4,y,15,MAGMA_BLOCK);
+            for(int z=-10;z<=-3;z+=4) {
+                pillar(s*5,z,1,10,CHISELED_POLISHED_BLACKSTONE,POLISHED_BASALT,SHROOMLIGHT);
+            }
+            box(s*5,11,-11,s*5,11,-3,POLISHED_BLACKSTONE_BRICKS);
+            for(int z=-10;z<=10;z++)p(s*11,0,z,(z%3==0?MAGMA_BLOCK:BLACKSTONE));
+        }
+        box(-4,12,13,4,12,15,POLISHED_BLACKSTONE_BRICKS);
+        box(-3,13,14,3,13,14,CHISELED_POLISHED_BLACKSTONE);p(0,14,14,SHROOMLIGHT);
+        for(int x=-5;x<=5;x++)for(int z=-10;z<=-8;z++)p(x,12,z,POLISHED_BLACKSTONE_BRICKS);
+        for(int x=-2;x<=2;x++)for(int z=9;z<=16;z++)p(x,0,z,POLISHED_BLACKSTONE_BRICKS);
+    }
+    // Haunted galleon: raised stern gallery, ribbed hull, torn teal-grey sails and lanterns.
+    void ship() {
+        int d=GhostPiece.DECK;
+        for(int s:new int[]{-1,1}){
+            for(int x=-18;x<=14;x+=4){
+                int w=GhostPiece.beam(x);
+                for(int y=0;y<=d;y++)p(x,y,s*Math.max(0,w-Math.max(0,1-y)),STRIPPED_DARK_OAK_LOG);
+                p(x,d+2,s*w,DARK_OAK_FENCE);if(x%8==2)p(x,d+3,s*w,SOUL_LANTERN);
+            }
+            box(-19,d+1,s*5,-15,d+4,s*5,DARK_OAK_PLANKS);
+            for(int x=-18;x<=-15;x+=2){p(x,d+2,s*5,CYAN_STAINED_GLASS);p(x,d+3,s*5,CYAN_STAINED_GLASS);}
+            for(int x=-18;x<=-15;x++)p(x,d+6,s*5,DARK_OAK_FENCE);
+            for(int i=0;i<4;i++)stair(-14-i,d+1+i,s*3,SPRUCE_STAIRS,-1,0);
+            for(int x=-19;x<=-15;x++)p(x,d+5,s*4,STRIPPED_DARK_OAK_LOG);
+            p(-18,d+7,s*5,SOUL_LANTERN);
+        }
+        box(-19,d+1,-4,-19,d+4,4,DARK_OAK_PLANKS);
+        for(int z=-3;z<=3;z+=2)p(-19,d+3,z,CYAN_STAINED_GLASS);
+        box(-19,d+5,-5,-15,d+5,5,SPRUCE_PLANKS);
+        for(int x:new int[]{-4,8}) {
+            for(int z=-5;z<=5;z++)p(x,d+13,z,STRIPPED_DARK_OAK_LOG);
+            for(int z=-5;z<=5;z++)for(int y=d+7;y<=d+12;y++)
+                if((z*z+y*3+x)%7!=0 && (Math.abs(z)<5||y>=d+10))p(x+1,y,z,(y+z)%5==0?CYAN_WOOL:GRAY_WOOL);
+        }
+        for(int x=16;x<=20;x++)p(x,d+2,0,DARK_OAK_FENCE);
+    }
+    // Bunker: weathered concrete facade, raised command-room silhouette, antenna and muted screens.
+    void bunker() {
+        for(int s:new int[]{-1,1}){
+            box(s*4-1,1,12,s*4+1,7,14,GRAY_CONCRETE);
+            for(int z:new int[]{-12,12}){
+                int x=s*12;
+                box(x-1,7,z-1,x+1,7,z+1,GRAY_CONCRETE);
+                for(int a=-1;a<=1;a+=2)for(int b=-1;b<=1;b+=2)box(x+a,8,z+b,x+a,10,z+b,IRON_BARS);
+                box(x-1,11,z-1,x+1,11,z+1,SMOOTH_STONE);
+                p(x,10,z,SEA_LANTERN);
+            }
+            for(int z=-12;z<=-6;z++)for(int y=6;y<=8;y++)p(s*6,y,z,GRAY_CONCRETE);
+            for(int z=-11;z<=-7;z+=2)p(s*6,7,z,TINTED_GLASS);
+        }
+        box(-4,7,12,4,7,14,LIGHT_GRAY_CONCRETE);box(-3,8,13,3,8,13,POLISHED_ANDESITE);
+        for(int x=-5;x<=5;x++)for(int z=-12;z<=-6;z++)if(z==-12||z==-6)p(x,6,z,GRAY_CONCRETE);
+        box(-6,9,-12,6,9,-6,SMOOTH_STONE);
+        for(int x=-4;x<=4;x++){p(x,7,-6,TINTED_GLASS);p(x,7,-12,GRAY_CONCRETE);}
+        for(int x=-3;x<=3;x++)p(x,6,-11,LIME_STAINED_GLASS);
+        for(int y=10;y<=14;y++)p(4,y,-9,IRON_BARS);
+        for(int x=2;x<=6;x++)p(x,13,-9,IRON_BARS);
+        for(int x=-6;x<=6;x++)for(int z=-12;z<=-6;z++)
+            if((x*11+z*7)%5==0)p(x,10,z,MOSS_CARPET);
+        for(int x=-2;x<=2;x++)for(int z=10;z<=15;z++)p(x,0,z,GRAY_CONCRETE);
+    }
+}

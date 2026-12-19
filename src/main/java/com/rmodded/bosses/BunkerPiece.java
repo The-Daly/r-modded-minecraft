@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class BunkerPiece extends StructurePiece {
     static final int R=15, WALL=13, FOUNDATION=8;
     final long seed;
+    final int architecture;
     BunkerPiece(BlockPos p,long seed) {
         super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+14,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -79,6 +81,8 @@ final class BunkerPiece extends StructurePiece {
         for(int dy=-1;dy<=1;dy++) for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++)
             if(!(dx==0 && dy==0 && dz==0)) put.accept(at(cx+dx,1+dy,-11+dz),GRAY_CONCRETE);
         put.accept(at(cx,1,-10),GRAY_CONCRETE);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).bunker();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/bunker_cache")),null);
         put.accept(marker(),CHISELED_TUFF);

@@ -20,12 +20,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class FortressPiece extends StructurePiece {
     static final int R=16, WALL=13, FOUNDATION=9;
     final long seed;
+    final int architecture;
     FortressPiece(BlockPos p,long seed) {
         super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-FOUNDATION,p.getZ()-R,p.getX()+R,p.getY()+20,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -75,6 +77,8 @@ final class FortressPiece extends StructurePiece {
         int cx=cacheX();
         for(int dy=-1;dy<=1;dy++) for(int dx=-1;dx<=1;dx++) for(int dz=1;dz<=3;dz++)
             if(!(dx==0 && dy==0 && dz==2)) put.accept(at(cx+dx,1+dy,-WALL-dz),POLISHED_BLACKSTONE_BRICKS);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).fortress();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/fortress_cache")),null);
         put.accept(marker(),GILDED_BLACKSTONE);

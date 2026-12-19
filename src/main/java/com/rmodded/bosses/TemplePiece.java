@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class TemplePiece extends StructurePiece {
     static final int R=Temple.RADIUS, COURT=7;
     final long seed;
+    final int architecture;
     TemplePiece(BlockPos p,long seed) {
         super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-R,p.getY()-8,p.getZ()-R,p.getX()+R,p.getY()+14,p.getZ()+R));
         this.seed=seed;
+        this.architecture=1;
     }
-    TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+8); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -73,6 +75,8 @@ final class TemplePiece extends StructurePiece {
         for(int x=-COURT;x<=COURT;x++) for(int z=-COURT;z<=COURT;z++)
             if(cracked(x,1,z) && cracked(z,2,x) && Math.max(Math.abs(x),Math.abs(z))>2) put.accept(at(x,1,z),MOSS_CARPET);
         // Secret cache under a loose block.
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
         var cache=cache();
         if(clip.isInside(cache)) {
             put.accept(cache.above(),MOSSY_COBBLESTONE);

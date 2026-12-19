@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class MinePiece extends StructurePiece {
     static final int HALL=11, FLOOR=-22, CEILING=-14, SHAFT_Z=9;
     final long seed;
+    final int architecture;
     MinePiece(BlockPos p,long seed) {
         super(BossesModule.MINE_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
         this.seed=seed;
+        this.architecture=1;
     }
-    MinePiece(CompoundTag tag) { super(BossesModule.MINE_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    MinePiece(CompoundTag tag) { super(BossesModule.MINE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos surface() { return new BlockPos(boundingBox.minX()+HALL+3,boundingBox.minY()-FLOOR+1,boundingBox.minZ()+HALL+3); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -78,6 +80,8 @@ final class MinePiece extends StructurePiece {
         int cz=cacheZ();
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
             if(!(dx==2 && dy==0 && dz==0)) put.accept(at(-HALL-dx,FLOOR+1+dy,cz+dz),STONE);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).mine();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/mine_cache")),null);
         put.accept(crack(),CRACKED_STONE_BRICKS);

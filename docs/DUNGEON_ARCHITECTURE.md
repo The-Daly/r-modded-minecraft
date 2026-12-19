@@ -1,0 +1,19 @@
+# Legends dungeon architecture — Concept A
+
+Approved by Sam on Dec 19, 2026: all nine original architecture designs are the primary direction. See art-review/legends-sculpt/DUNGEON-CONCEPT-A.jpg. New starts use Concept A by default; previous saved starts retain the original layout for compatibility. No alternate selectable flavor.
+
+This implementation is the first block-scale architectural pass within existing footprints, not a claim of image-identical reproduction. It adds the distinctive silhouette, facade, layered materials and gallery features to every actual production piece. Full multi-room expansion, livable stairs/bridges, larger footprints where required, terrain transitions, and exact client visual review remain follow-up. Boss anchors, loot caches, hidden markers, biome registration and gallery coordinates are retained.
+
+| Dungeon | Main visual additions |
+|---|---|
+| Forest temple | Rooted ancient tree, stone colonnades, layered entrance and roofed rear gallery |
+| Goblin stronghold | Timber-supported balconies, warm lighting, gold throne facade and shaft portal |
+| Desert pyramid | Blue/gold processional approach, royal entrance, columns and sandstone ornament |
+| Ruined castle | Higher crenellated towers, gatehouse, hall arches and red accents |
+| Ice palace | Crystal spires, white tracery, ice colonnade and blue approach |
+| Abandoned mine | Raised timber walkways, nest details, timber headframe and old rail approach |
+| Volcanic fortress | Tall glowing basalt towers, layered gate and solid magma accents |
+| Haunted warship | Stern gallery, hull ribbing, layered torn sails, soul lights |
+| Military bunker | Concrete layered command block, raised watch structures, antenna and tinted windows |
+
+All changes are clipped to existing piece bounds and current chunks; no new flowing lava. New tests assert a distinctive block for each actual piece after serialization and placement. Run both standard and terrain GameTests; then inspect all nine in the singleplayer gallery with /remmy_gallery. Do not claim image-level fidelity or publish a playtest ZIP before exact CI/client review.

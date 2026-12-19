@@ -19,13 +19,15 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class GhostPiece extends StructurePiece {
     static final int HALF_LENGTH=20, HALF_WIDTH=6, DECK=3, KEEL=-3;
     final long seed;
+    final int architecture;
     GhostPiece(BlockPos p,long seed) {
         super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-HALF_LENGTH-2,p.getY()+KEEL-1,p.getZ()-HALF_LENGTH-2,
             p.getX()+HALF_LENGTH+2,p.getY()+20,p.getZ()+HALF_LENGTH+2));
         this.seed=seed;
+        this.architecture=1;
     }
-    GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()-KEEL+1); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -75,6 +77,8 @@ final class GhostPiece extends StructurePiece {
         for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++) for(int y=KEEL+1;y<=DECK-1;y++)
             if(!(dx==0 && dz==0 && y<=KEEL+2+0 && y>=KEEL+2)) put.accept(at(4+dx,y,dz),DARK_OAK_PLANKS);
         for(int y=KEEL+3;y<DECK;y++) put.accept(at(4,y,0),DARK_OAK_PLANKS);
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/ghost_ship_cache")),null);
         put.accept(marker(),MOSSY_COBBLESTONE);

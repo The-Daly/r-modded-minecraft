@@ -19,12 +19,14 @@ import static net.minecraft.world.level.block.Blocks.*;
 final class HoldPiece extends StructurePiece {
     static final int HALL=10, FLOOR=-18, CEILING=-10, SHAFT_Z=8;
     final long seed;
+    final int architecture;
     HoldPiece(BlockPos p,long seed) {
         super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
         this.seed=seed;
+        this.architecture=1;
     }
-    HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); }
-    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
     BlockPos surface() { return new BlockPos(boundingBox.minX()+HALL+3,boundingBox.minY()-FLOOR+1,boundingBox.minZ()+HALL+3); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
@@ -80,6 +82,8 @@ final class HoldPiece extends StructurePiece {
         }
         for(int sx:new int[]{-1,1}) for(int y=1;y<=4;y++) put.accept(at(sx*3,y,SHAFT_Z+3),y==4?CHISELED_STONE_BRICKS:STONE_BRICKS);
         // Secret cache behind a cracked brick.
+        // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
+        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).goblin();
         var cache=cache();
         int cz=cacheZ();
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
