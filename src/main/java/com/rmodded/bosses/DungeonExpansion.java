@@ -92,12 +92,15 @@ final class DungeonExpansion {
         for(int z=28;z<=33;z+=5){p(-42,1,z,LECTERN);p(-41,1,z,DECORATED_POT);}
         doorZ(-34,0,39,2);doorX(-24,0,31,2);path(-24,29,-16,33,0,MOSSY_STONE_BRICKS,COBBLESTONE);
         hall(-43,10,24,-26,37,7,STONE_BRICKS,MOSSY_STONE_BRICKS,STONE_BRICK_SLAB,MOSSY_STONE_BRICKS,SHROOMLIGHT);
+        for(int i=0;i<5;i++)box(-43+i,17+i,24+i,-26-i,17+i,37-i,MOSSY_STONE_BRICKS);
+        for(int z=24;z<=37;z+=3)p(-43,18,z,FERN);
         doorX(-26,10,31,2);path(-25,29,-21,33,10,STONE_BRICKS,STONE_BRICKS);
         rise(-22,42,0,11,0,-1,STONE_BRICKS,STONE_BRICK_STAIRS);
         ridge(32,-33,14,13,14,COBBLESTONE,MOSS_BLOCK);
         tree(34,-33,10,18);tree(-35,-26,1,19);
         path(19,-4,38,0,0,MOSSY_STONE_BRICKS,COBBLESTONE);
         hall(28,0,3,45,18,8,MOSSY_STONE_BRICKS,STONE_BRICKS,MOSSY_STONE_BRICKS,CHISELED_STONE_BRICKS,SHROOMLIGHT);
+        for(int i=0;i<4;i++)box(28+i,8+i,3+i,45-i,8+i,18-i,MOSSY_STONE_BRICKS);
         doorZ(36,0,3,2);path(34,0,38,3,0,STONE_BRICKS,COBBLESTONE);
         lamps(-16,20,0,3,0,1,MOSSY_STONE_BRICK_WALL,SHROOMLIGHT);
         for(int x=26;x<=43;x+=3){p(x,1,19,MOSS_BLOCK);p(x,2,19,FERN);}
@@ -112,9 +115,13 @@ final class DungeonExpansion {
         doorZ(-42,0,40,2);path(-44,40,-40,48,0,COBBLESTONE,STONE_BRICKS);
         hall(-52,10,22,-33,38,10,STONE_BRICKS,SPRUCE_PLANKS,STONE_BRICKS,CHISELED_STONE_BRICKS,LANTERN);
         doorX(-33,10,30,2);rise(-29,41,0,11,0,-1,STONE_BRICKS,STONE_BRICK_STAIRS);path(-33,29,-28,33,10,STONE_BRICKS,STONE_BRICKS);
-        for(int x=-53;x<=-32;x+=3)p(x,21,22,STONE_BRICK_WALL);
+        for(int x=-52;x<=-33;x+=2){p(x,21,22,STONE_BRICK_WALL);p(x,21,38,STONE_BRICK_WALL);}
+        for(int z=22;z<=38;z+=2){p(-52,21,z,STONE_BRICK_WALL);p(-33,21,z,STONE_BRICK_WALL);}
+        for(int x:new int[]{-51,-34})for(int z:new int[]{23,37}){box(x-1,20,z-1,x+1,23,z+1,STONE_BRICKS);p(x,24,z,STONE_BRICK_WALL);}
         path(17,-3,49,3,0,COBBLESTONE,STONE_BRICKS);
         hall(29,0,-28,53,-5,12,STONE_BRICKS,STONE_BRICKS,STONE_BRICKS,IRON_BARS,LANTERN);
+        for(int i=0;i<5;i++)box(29+i,12+i,-28+i,53-i,12+i,-5-i,STONE_BRICKS);
+        for(int z=-27;z<=-6;z+=4){box(30,3,z,30,8,z,IRON_BARS);box(52,3,z,52,8,z,IRON_BARS);}
         doorZ(41,0,-5,2);path(39,-5,43,3,0,COBBLESTONE,STONE_BRICKS);
         ridge(43,34,15,13,12,STONE,MOSS_BLOCK);ridge(-44,-33,14,14,15,STONE,COBBLESTONE);
         for(int z=-34;z<=34;z+=4){int x=-58+Math.floorMod(z,3);box(x,1,z,x,4,z,CRACKED_STONE_BRICKS);}
@@ -126,10 +133,14 @@ final class DungeonExpansion {
         for(int z=23;z<=52;z++){p(-4,1,z,QUARTZ_BLOCK);p(4,1,z,QUARTZ_BLOCK);}
         hall(-47,0,12,-24,35,11,PACKED_ICE,POLISHED_DIORITE,BLUE_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
         for(int z=16;z<=30;z+=5){box(-44,1,z,-44,6,z,BLUE_ICE);p(-43,1,z,SEA_LANTERN);p(-42,1,z,QUARTZ_STAIRS);}
+        for(int i=0;i<5;i++)box(-47+i,11+i,12+i,-24-i,11+i,35-i,BLUE_ICE);
+        for(int x:new int[]{-44,-27})for(int z:new int[]{15,32})for(int i=0;i<5;i++){int r=Math.max(0,2-i/2);box(x-r,13+i,z-r,x+r,13+i,z+r,PACKED_ICE);}
         doorX(-24,0,24,2);path(-24,22,-3,26,0,QUARTZ_BLOCK,PACKED_ICE);
         hall(23,0,4,47,28,11,PACKED_ICE,POLISHED_DIORITE,BLUE_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
         doorX(23,0,17,2);path(3,15,23,19,0,QUARTZ_BLOCK,PACKED_ICE);
         hall(25,11,6,45,26,8,BLUE_ICE,QUARTZ_BLOCK,PACKED_ICE,LIGHT_BLUE_STAINED_GLASS,SEA_LANTERN);
+        for(int i=0;i<5;i++)box(25+i,19+i,6+i,45-i,19+i,26-i,BLUE_ICE);
+        for(int x:new int[]{27,43}){box(x,19,8,x,25,8,QUARTZ_BLOCK);p(x,26,8,SEA_LANTERN);}
         doorZ(35,11,26,2);path(0,42,35,45,0,QUARTZ_BLOCK,PACKED_ICE);path(33,40,37,45,0,QUARTZ_BLOCK,PACKED_ICE);rise(35,40,0,12,0,-1,PACKED_ICE,QUARTZ_STAIRS);box(33,11,26,37,11,28,QUARTZ_BLOCK);box(33,12,26,37,15,28,AIR);
         for(int x:new int[]{-40,39})for(int z:new int[]{-32,-22})ridge(x,z,8,8,18,PACKED_ICE,BLUE_ICE);
         ridge(-40,44,8,8,18,PACKED_ICE,BLUE_ICE);ridge(50,43,7,7,18,PACKED_ICE,BLUE_ICE);
@@ -148,6 +159,8 @@ final class DungeonExpansion {
         for(int x=-49;x<=-31;x+=6){box(x,21,17,x+2,29,19,POLISHED_BASALT);box(x,30,17,x+2,30,19,MAGMA_BLOCK);}
         path(20,-2,45,2,0,BASALT,BLACKSTONE);
         hall(28,0,-28,53,-8,10,POLISHED_BLACKSTONE_BRICKS,POLISHED_BLACKSTONE,BLACKSTONE,IRON_BARS,SHROOMLIGHT);
+        for(int i=0;i<4;i++)box(28+i,10+i,-28+i,53-i,10+i,-8-i,POLISHED_BLACKSTONE_BRICKS);
+        box(49,12,-24,51,21,-22,POLISHED_BASALT);box(49,22,-24,51,22,-22,MAGMA_BLOCK);
         doorZ(40,0,-8,2);path(38,-8,42,2,0,BASALT,BLACKSTONE);
         ridge(43,36,14,13,17,BASALT,BLACKSTONE);ridge(-42,-32,13,14,19,BLACKSTONE,POLISHED_BASALT);
         lamps(5,27,0,4,0,1,POLISHED_BLACKSTONE_WALL,SHROOMLIGHT);
@@ -158,6 +171,8 @@ final class DungeonExpansion {
         hall(-47,0,14,-26,35,9,CUT_SANDSTONE,SMOOTH_SANDSTONE,CUT_SANDSTONE,CHISELED_SANDSTONE,LANTERN);
         for(int z=18;z<=30;z+=4){box(-44,1,z,-41,2,z,CUT_SANDSTONE);p(-43,3,z,DECORATED_POT);p(-42,3,z,BLUE_TERRACOTTA);}
         box(-39,1,18,-39,5,21,CHISELED_SANDSTONE);
+        for(int i=0;i<4;i++)box(-47+i,9+i,14+i,-26-i,9+i,35-i,CUT_SANDSTONE);
+        for(int z:new int[]{17,32}){box(-46,10,z,-44,13,z,CHISELED_SANDSTONE);p(-45,14,z,GOLD_BLOCK);}
         doorX(-26,0,25,2);path(-26,23,-3,27,0,CUT_SANDSTONE,SANDSTONE);
         hall(24,0,21,46,42,8,SMOOTH_SANDSTONE,CUT_SANDSTONE,CUT_SANDSTONE,BLUE_TERRACOTTA,LANTERN);
         doorX(24,0,31,2);path(3,29,24,33,0,CUT_SANDSTONE,SANDSTONE);
@@ -173,6 +188,7 @@ final class DungeonExpansion {
         path(-43,35,-4,40,0,GRAY_CONCRETE,STONE);
         hall(-46,0,13,-25,34,7,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE,TINTED_GLASS,SEA_LANTERN);
         for(int z=16;z<=29;z+=4){box(-44,1,z,-42,2,z,GRAY_CONCRETE);p(-43,3,z,REDSTONE_LAMP);p(-41,1,z,IRON_TRAPDOOR);}
+        for(int x=-44;x<=-27;x+=5){box(x,8,16,x+2,9,18,POLISHED_ANDESITE);box(x,8,29,x+2,8,31,IRON_BARS);}
         doorZ(-35,0,34,2);path(-37,34,-33,40,0,GRAY_CONCRETE,STONE);
         // Below-grade research and stores: separate route descending from the loading apron.
         a.room(-45,-12,-13,-25,-6,10,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE);
@@ -189,6 +205,8 @@ final class DungeonExpansion {
         for(int z=-10;z<=6;z+=4){p(-43,-11,z,CRAFTING_TABLE);p(-42,-11,z,CAULDRON);p(-43,-10,z,SEA_LANTERN);}
         path(20,-2,45,2,0,GRAY_CONCRETE,STONE);
         hall(26,0,-24,48,-7,7,GRAY_CONCRETE,SMOOTH_STONE,LIGHT_GRAY_CONCRETE,TINTED_GLASS,SEA_LANTERN);
+        box(29,8,-21,45,8,-19,POLISHED_ANDESITE);box(31,9,-21,43,9,-19,IRON_BARS);
+        for(int x=30;x<=44;x+=7)box(x,8,-12,x+2,9,-10,LIGHT_GRAY_CONCRETE);
         doorZ(37,0,-7,2);path(35,-7,39,2,0,GRAY_CONCRETE,STONE);
         for(int z=5;z<=44;z++){p(49,1,z,IRON_BARS);p(49,2,z,IRON_BARS);}
         for(int x=26;x<=48;x+=4){p(x,1,8,BROWN_WOOL);p(x,1,9,BROWN_WOOL);}
@@ -219,6 +237,7 @@ final class DungeonExpansion {
         for(int i=0;i<5;i++){int x=-39+i;box(x,f+1,-9,x,f+i,-7,DARK_OAK_PLANKS);for(int z=-9;z<=-7;z++)a.stair(x,f+1+i,z,DARK_OAK_STAIRS,1,0);}
         box(-34,f+5,-10,-34,f+5,-7,DARK_OAK_PLANKS);
         for(int x=-46;x<=-25;x+=5){box(x,f+1,-15,x,f+9,-15,DARK_OAK_LOG);p(x,f+2,-14,LANTERN);}
+        for(int x=-47;x<=-24;x+=4){box(x,f+1,-16,x+1,f+3+Math.floorMod(x,4),-15,COBBLED_DEEPSLATE);box(x,f+8,13,x+1,f+9,14,COBBLED_DEEPSLATE);}
         for(int x=-45;x<=-25;x+=5){p(x,f+1,11,RAW_GOLD_BLOCK);p(x+1,f+1,11,GILDED_BLACKSTONE);p(x,f+2,11,LANTERN);}
         for(int x=25;x<=46;x+=6){p(x,f+1,27,BARREL);p(x,f+2,27,LANTERN);}
         // Surface landmark surrounds the original scaffold mouth, without obstructing it.
@@ -240,6 +259,7 @@ final class DungeonExpansion {
         box(-35,f+5,17,-26,f+5,21,DARK_OAK_PLANKS);
         for(int i=0;i<5;i++)for(int z=18;z<=20;z++){box(-40+i,f+1,z,-40+i,f+i,z,DARK_OAK_PLANKS);a.stair(-40+i,f+1+i,z,DARK_OAK_STAIRS,1,0);}
         for(int x=-39;x<=-26;x+=3){p(x,f+6,21,DARK_OAK_FENCE);p(x,f+1,33,COBWEB);p(x,f+2,33,COBWEB);}
+        for(int z=-18;z<=6;z+=4){box(24,f+1,z,24,f+3+Math.floorMod(z,3),z+1,TUFF);box(41,f+7,z,41,f+9,z+1,DRIPSTONE_BLOCK);}
         for(int z=-17;z<=4;z+=4){p(41,f+2,z,COPPER_ORE);p(41,f+3,z,IRON_ORE);p(40,f+1,z,COBBLED_DEEPSLATE);}
         ridge(19,20,8,9,7,STONE,GRAVEL);
     }
