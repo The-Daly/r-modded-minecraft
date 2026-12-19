@@ -65,6 +65,22 @@ public class TownTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void clearedQuarter(GameTestHelper h) {
+        var level=h.getLevel();
+        var center=h.absolutePos(BlockPos.ZERO).offset(160,50,160);
+        var district=new District(center,District.Style.TIMBER,0,new int[4],48);
+        var tree=center.offset(40,0,40);
+        for(int i=1;i<=32;i++) level.setBlock(tree.above(i),Blocks.SPRUCE_LOG.defaultBlockState(),2);
+        level.setBlock(tree.above(33),Blocks.SPRUCE_LEAVES.defaultBlockState(),2);
+        var chunk=new ChunkPos(tree);
+        var box=new BoundingBox(chunk.getMinBlockX(),-64,chunk.getMinBlockZ(),chunk.getMaxBlockX(),319,chunk.getMaxBlockZ());
+        district.postProcess(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,chunk,BlockPos.ZERO);
+        h.assertTrue(level.getBlockState(tree.above(32)).isAir(),"Tall forest trunk not cleared");
+        h.assertTrue(level.getBlockState(tree.above(33)).isAir(),"Tall canopy not cleared");
+        h.assertTrue(district.getBoundingBox().getXSpan()==97,"Large town width");
+        h.succeed();
+    }
     @GameTest(template="empty",templateNamespace="rmodded")
     public static void townRarity(GameTestHelper h) {
         var level=h.getLevel();
