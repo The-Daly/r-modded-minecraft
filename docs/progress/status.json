@@ -260,8 +260,8 @@
       ],
       [
         "Ammunition and rockets",
-        1,
-        "Three ammo tiers and recipe outputs validated; rockets not implemented"
+        2,
+        "RPG Launcher (500 shots) with HE and Incendiary Rockets: straight flight, blast falloff, knockback or ignition, never breaks blocks. Balance check in play pending"
       ],
       [
         "Assets and NPC integration",

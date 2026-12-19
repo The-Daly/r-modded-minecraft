@@ -92,6 +92,23 @@
     {
       "type": "patchouli:text",
       "text": "Modern weapons are currently single-use-per-click items with shared cooldowns. Keep the matching round in your inventory. Durable modern weapons accept iron ingots as an anvil repair material. Legacy Fleet Round weapons remain separate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "RPG Launcher: press $(k:use) to fire a fast, straight rocket that bursts on contact. Hold a rocket in your off hand to choose it; otherwise HE Rockets are used before Incendiary. 3 seconds to reload, 500 shots before repair. Rockets never break or burn blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "HE Rocket: up to 8 hearts of blast damage within 4.5 blocks, falling off with distance, and strong knockback. Incendiary Rocket: 3 hearts within 4 blocks and sets every target alight for 7 seconds. Walls and blocks shield you from both."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:rpg"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rmodded:he_rocket",
+      "recipe2": "rmodded:incendiary_rocket"
     }
   ]
 }

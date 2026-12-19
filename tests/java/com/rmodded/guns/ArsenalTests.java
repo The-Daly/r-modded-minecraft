@@ -139,4 +139,57 @@ public class ArsenalTests {
         var output=recipe.value().assemble(input,level.registryAccess());
         h.assertTrue(output.is(result) && output.getCount()==count,"Wrong result for "+result);
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void launcherAmmo(GameTestHelper h) {
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        p.setPos(h.absolutePos(BlockPos.ZERO).atY(95).getCenter());
+        var rpg=Arsenal.RPG.get();
+        var hand=InteractionHand.MAIN_HAND;
+        p.setItemInHand(hand,new ItemStack(rpg));
+        h.assertTrue(!rpg.use(h.getLevel(),p,hand).getResult().consumesAction(),"Empty launcher fired");
+        p.getInventory().add(new ItemStack(Arsenal.HE_ROCKET.get(),2));
+        p.setItemInHand(InteractionHand.OFF_HAND,new ItemStack(Arsenal.FIRE_ROCKET.get(),2));
+        h.assertTrue(Arsenal.Launcher.pickRocket(p).is(Arsenal.FIRE_ROCKET.get()),"Off-hand rocket not preferred");
+        rpg.use(h.getLevel(),p,hand);
+        h.assertTrue(p.getOffhandItem().getCount()==1 && p.getInventory().countItem(Arsenal.HE_ROCKET.get())==2,"Wrong rocket spent");
+        h.assertTrue(p.getCooldowns().isOnCooldown(rpg),"Launcher has no reload");
+        h.assertTrue(p.getMainHandItem().getDamageValue()==1,"Launcher did not wear");
+        h.assertTrue(p.getMainHandItem().getMaxDamage()==Arsenal.Launcher.DURABILITY,"Wrong launcher durability");
+        var rockets=h.getLevel().getEntitiesOfClass(Charge.class,p.getBoundingBox().inflate(8));
+        h.assertTrue(rockets.size()==1 && rockets.getFirst().isNoGravity() && rockets.getFirst().isRocket(),"No straight-flying rocket");
+        rockets.forEach(Charge::discard);
+        p.setItemInHand(InteractionHand.OFF_HAND,ItemStack.EMPTY);
+        h.assertTrue(Arsenal.Launcher.pickRocket(p).is(Arsenal.HE_ROCKET.get()),"HE not used first from inventory");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void rocketBlasts(GameTestHelper h) {
+        var level=h.getLevel();
+        var origin=h.absolutePos(BlockPos.ZERO).atY(110);
+        var shooter=h.makeMockPlayer(GameType.SURVIVAL);
+        shooter.setPos(origin.offset(-20,0,0).getCenter());
+        for(boolean fire:new boolean[]{false,true}) {
+            var center=origin.offset(fire?12:0,0,0);
+            level.setBlock(center.below(),Blocks.STONE.defaultBlockState(),3);
+            var near=EntityType.ZOMBIE.create(level);
+            var far=EntityType.ZOMBIE.create(level);
+            near.setPos(center.offset(1,0,0).getBottomCenter());
+            far.setPos(center.offset(0,0,7).getBottomCenter());
+            level.addFreshEntity(near);
+            level.addFreshEntity(far);
+            var rocket=Charge.rocket(level,shooter,new ItemStack(fire?Arsenal.FIRE_ROCKET.get():Arsenal.HE_ROCKET.get()),new Vec3(1,0,0));
+            rocket.rocketBurst(level,center.getCenter());
+            h.assertTrue(near.getHealth()<near.getMaxHealth(),"Nearby target unharmed ("+(fire?"fire":"HE")+")");
+            h.assertTrue(far.getHealth()==far.getMaxHealth(),"Target outside radius was hit");
+            if(fire) h.assertTrue(near.getRemainingFireTicks()>0,"Incendiary did not ignite");
+            else h.assertTrue(near.getHealth()<=near.getMaxHealth()-8,"HE blast too weak");
+            h.assertTrue(level.getBlockState(center.below()).is(Blocks.STONE),"Rocket broke a block");
+            h.assertTrue(level.getBlockState(center).isAir(),"Rocket placed fire");
+            h.assertTrue(rocket.isRemoved(),"Rocket not removed after burst");
+            near.discard(); far.discard();
+        }
+        h.succeed();
+    }
 }

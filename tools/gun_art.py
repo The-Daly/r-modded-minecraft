@@ -34,6 +34,11 @@ OUTLINE = (20, 20, 24)
 # Profiles: (u0, v0, u1, v1, colour), inclusive cells. u grows towards the
 # muzzle, v grows downwards. Grid is 46 x 18.
 GUNS = {
+    'rpg': [  # shoulder tube, grip and sight, loaded warhead
+        (4, 6, 30, 10, OD), (4, 6, 30, 6, TAN), (4, 10, 30, 10, (64, 70, 44)),
+        (0, 5, 3, 11, BLACK), (31, 4, 34, 12, STEEL), (35, 5, 41, 11, STEEL_HI), (42, 6, 44, 10, STEEL),
+        (13, 11, 15, 15, BLACK), (19, 11, 21, 14, BLACK), (16, 3, 18, 5, BLACK),
+    ],
     'ak47': [  # wooden furniture, curved magazine, gas tube
         (0, 6, 9, 10, WOOD), (2, 9, 8, 12, WOOD), (0, 6, 9, 6, WOOD_HI),
         (10, 5, 24, 9, STEEL), (10, 5, 24, 5, STEEL_HI),
@@ -97,6 +102,8 @@ GUNS = {
 }
 
 AMMO = {  # body colour, tip colour, casing count, height
+    'he_rocket': (OD, STEEL_HI, 1, 22),
+    'incendiary_rocket': (RED, BRASS_HI, 1, 22),
     'light_round': (BRASS, COPPER, 3, 9),
     'medium_round': (BRASS, COPPER, 2, 14),
     'heavy_round': (BRASS, RED, 1, 22),
@@ -169,7 +176,7 @@ def ammo_sprite(body, tip, count, height):
 
 
 def write_model(name):
-    parent = 'minecraft:item/generated' if name.endswith('_round') else 'minecraft:item/handheld'
+    parent = 'minecraft:item/generated' if name in AMMO else 'minecraft:item/handheld'
     (MODELS / f'{name}.json').write_text(
         '{\n  "parent": "%s",\n  "textures": {\n    "layer0": "rmodded:item/%s"\n  }\n}\n' % (parent, name))
 

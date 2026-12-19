@@ -23,5 +23,9 @@
   "item.rmodded.m60": "M60",
   "item.rmodded.light_round": "Light Round",
   "item.rmodded.medium_round": "Medium Round",
-  "item.rmodded.heavy_round": "Heavy Round"
+  "item.rmodded.heavy_round": "Heavy Round",
+  "item.rmodded.rpg": "RPG Launcher",
+  "item.rmodded.he_rocket": "HE Rocket",
+  "item.rmodded.incendiary_rocket": "Incendiary Rocket",
+  "guns.rmodded.no_rocket": "No rockets. Carry HE or Incendiary Rockets."
 }
