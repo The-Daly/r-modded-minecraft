@@ -115,17 +115,21 @@ final class CasinoPiece extends StructurePiece {
         spawnStaff(3,1,HALF+1,Staff.Role.BOUNCER);
         // The public lounge has live music; the separate room has a dancer.
         spawnStaff(10,UPPER+1,3,Staff.Role.SINGER);
-        spawnStaff(17,UPPER+2,13,Staff.Role.DANCER);
+        for(int i=0;i<5;i++) spawnStaff(17,UPPER+2,9+i*2,Staff.Role.DANCER,i);
         spawnStaff(14,1,-11,Staff.Role.CARD_HOST);
         spawnStaff(-12,UPPER+1,-10,Staff.Role.CARD_HOST);
     }
     void spawnStaff(int x,int y,int z,Staff.Role role) {
+        spawnStaff(x,y,z,role,0);
+    }
+    void spawnStaff(int x,int y,int z,Staff.Role role,int variant) {
         var p=at(x,y,z);
         if(!clip.isInside(p)) return;
         var staff=CasinoModule.STAFF.get().create(world.getLevel());
         if(staff==null) return;
         staff.moveTo(p.getBottomCenter());
         staff.setRole(role);
+        staff.setVariant(variant);
         world.addFreshEntity(staff);
     }
 

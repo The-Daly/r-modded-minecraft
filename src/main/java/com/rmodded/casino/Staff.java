@@ -20,16 +20,26 @@ import net.minecraft.world.level.Level;
 public final class Staff extends PathfinderMob {
     public enum Role { BOUNCER, HOSTESS, SINGER, DANCER, CARD_HOST;
         static Role of(int i) { return values()[Math.floorMod(i,values().length)]; } }
-    private Role role=Role.BOUNCER;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ROLE=
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Staff.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> VARIANT=
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Staff.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
+        super.defineSynchedData(b);
+        b.define(ROLE,0);
+        b.define(VARIANT,0);
+    }
 
     public Staff(EntityType<? extends Staff> type,Level level) {
         super(type,level);
         setPersistenceRequired();
         setInvulnerable(true);
     }
-    public Role role() { return role; }
+    public Role role() { return Role.of(entityData.get(ROLE)); }
+    public int variant() { return entityData.get(VARIANT); }
+    public void setVariant(int variant) { entityData.set(VARIANT,Math.floorMod(variant,5)); }
     public void setRole(Role role) {
-        this.role=role;
+        entityData.set(ROLE,role.ordinal());
         setCustomName(Component.translatable("staff.rmodded."+role.name().toLowerCase(java.util.Locale.ROOT)));
         setCustomNameVisible(true);
     }
@@ -45,7 +55,7 @@ public final class Staff extends PathfinderMob {
     @Override public void tick() {
         super.tick();
         setDeltaMovement(0,getDeltaMovement().y,0);   // stays at the post
-        if((role==Role.SINGER || role==Role.DANCER) && level() instanceof ServerLevel level && tickCount%12==0) {
+        if((role()==Role.SINGER || role()==Role.DANCER) && level() instanceof ServerLevel level && tickCount%12==0) {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,getX(),getY()+2.3,getZ(),1,0.4,0.1,0.4,1);
             if(tickCount%40==0) swing(InteractionHand.MAIN_HAND);
         }
@@ -54,7 +64,7 @@ public final class Staff extends PathfinderMob {
     @Override protected InteractionResult mobInteract(Player player,InteractionHand hand) {
         if(player instanceof ServerPlayer sp) {
             var bank=Bank.get(sp.server);
-            switch(role) {
+            switch(role()) {
                 case BOUNCER -> sp.sendSystemMessage(Component.translatable("staff.rmodded.bouncer.line"));
                 case HOSTESS -> sp.sendSystemMessage(Component.translatable("staff.rmodded.hostess.line",bank.balance(sp.getUUID())));
                 case SINGER -> sp.sendSystemMessage(Component.translatable("staff.rmodded.singer.line"));
@@ -65,9 +75,10 @@ public final class Staff extends PathfinderMob {
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
-    @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putString("Role",role.name()); }
+    @Override public void addAdditionalSaveData(CompoundTag tag) { super.addAdditionalSaveData(tag); tag.putString("Role",role().name()); tag.putInt("Variant",variant()); }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         try { setRole(Role.valueOf(tag.getString("Role"))); } catch(IllegalArgumentException e) { setRole(Role.BOUNCER); }
+        setVariant(tag.getInt("Variant"));
     }
 }

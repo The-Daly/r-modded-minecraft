@@ -250,7 +250,8 @@ public class CasinoTests {
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BOUNCER).count()==2,"Two bouncers expected");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.HOSTESS).count()==1,"One hostess expected");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.SINGER).count()==1,"One lounge singer expected");
-        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).count()==1,"One VIP dancer expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).count()==5,"Five VIP dancers expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).map(Staff::variant).distinct().count()==5,"Dancers need distinct skins");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.CARD_HOST).count()==2,"Two card hosts expected");
         h.assertTrue(level.getBlockState(piece.at(10,CasinoPiece.UPPER+2,7)).is(Blocks.SMOOTH_QUARTZ),"Private room partition missing");
         h.assertTrue(level.isEmptyBlock(piece.at(13,CasinoPiece.UPPER+2,7)),"Private room entrance blocked");
@@ -258,7 +259,7 @@ public class CasinoTests {
             h.assertTrue(!st.hurt(level.damageSources().generic(),10) && !st.removeWhenFarAway(100000),"Staff must be safe and persistent");
             var copy=CasinoModule.STAFF.get().create(level);
             copy.load(st.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
-            h.assertTrue(copy.role()==st.role(),"Staff role lost on reload");
+            h.assertTrue(copy.role()==st.role() && copy.variant()==st.variant(),"Staff appearance lost on reload");
             st.discard();
         }
         var sign=piece.at(-1,5,CasinoPiece.HALF+2);

@@ -24,6 +24,7 @@ public final class CasinoClient {
             if(staff.role()==Staff.Role.BOUNCER) pose.scale(1.15F,1.15F,1.15F);
         }
         @Override public ResourceLocation getTextureLocation(Staff staff) {
+            if(staff.role()==Staff.Role.DANCER) return RModded.id("textures/entity/casino_dancer_"+(staff.variant()+1)+".png");
             return RModded.id("textures/entity/casino_"+staff.role().name().toLowerCase(java.util.Locale.ROOT)+".png");
         }
     }
