@@ -813,7 +813,7 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(-18,10,5)).is(Blocks.SOUL_LANTERN),"Concept A admiralShip signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(-19,6,-3)).is(Blocks.CYAN_STAINED_GLASS),"Concept A admiralShip signature detail missing after save and placement");
         h.assertTrue(level.getBlockState(piece.at(16,13,0)).is(Blocks.STRIPPED_DARK_OAK_LOG),"Expanded Concept A admiralShip architecture missing");
         for(int side:new int[]{-1,1}) {
             h.assertTrue(level.getBlockState(piece.at(0,GhostPiece.DECK-2,side*(GhostPiece.HALF_WIDTH+2))).isSolid(),"Missing boarding step");

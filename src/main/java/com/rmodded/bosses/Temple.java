@@ -20,9 +20,14 @@ public final class Temple extends Structure {
         int y=ground(c,x,z);
         if(y-8<c.heightAccessor().getMinBuildHeight() || y+24>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         int sea=c.chunkGenerator().getSeaLevel();
-        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
+        for(int dx=-RADIUS;dx<=RADIUS;dx+=RADIUS) for(int dz=-RADIUS;dz<=RADIUS;dz+=RADIUS) {
             int h=ground(c,x+dx,z+dz);
             if(h<sea || Math.abs(h-y)>MAX_SLOPE) return Optional.empty();
+        }
+        // The new outer terrace tolerates gentle terrain variation within its foundation depth.
+        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
+            int outer=ground(c,x+dx,z+dz);
+            if(Math.abs(outer-y)>8) return Optional.empty();
         }
         var center=new BlockPos(x,y,z);
         var piece=new TemplePiece(center,c.random().nextLong());
