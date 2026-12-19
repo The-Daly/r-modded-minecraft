@@ -18,6 +18,7 @@ public final class BossesClient {
         event.registerEntityRenderer(BossesModule.GOBLIN_KING.get(),King::new);
         event.registerEntityRenderer(BossesModule.FORGOTTEN_PHARAOH.get(),Pharaoh::new);
         event.registerEntityRenderer(BossesModule.FALLEN_KNIGHT.get(),Knight::new);
+        event.registerEntityRenderer(BossesModule.FROST_MATRIARCH.get(),Matriarch::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -65,6 +66,18 @@ public final class BossesClient {
         }
         @Override public ResourceLocation getTextureLocation(FallenKnight boss) {
             return RModded.id("textures/entity/fallen_knight.png");
+        }
+    }
+    static final class Matriarch extends HumanoidMobRenderer<FrostMatriarch,HumanoidModel<FrostMatriarch>> {
+        static final float SCALE=1.45F;
+        Matriarch(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+        }
+        @Override protected void scale(FrostMatriarch boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override public ResourceLocation getTextureLocation(FrostMatriarch boss) {
+            return RModded.id("textures/entity/frost_matriarch.png");
         }
     }
 }

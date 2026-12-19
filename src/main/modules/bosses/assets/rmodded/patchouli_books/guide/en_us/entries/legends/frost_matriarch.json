@@ -1,0 +1,23 @@
+{
+  "name": "The Frost Matriarch",
+  "category": "rmodded:legends",
+  "icon": "rmodded:frost_diadem",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ice palaces rise from snowy plains and slopes: an open hall of packed and blue ice, four spires capped with sea lanterns, and an arch on one side. The Frost Matriarch waits at the throne. Ice here never melts."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ice Lance: a line of snowflakes links her to you and glass cracks. One second later she strikes if she can still see you. Step behind a pillar to dodge. Blizzard: swirling snow warns you before everyone within 12 blocks is frozen and slowed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At half health strays answer her call (no more than four). At a quarter her ice armor halves melee damage, so switch to guns, rockets or a bow."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Frost Diadem, loot and 15 to 35 Revival Money. A blue ice block on the inner face of one spire marks a sealed cache inside its base."
+    }
+  ]
+}

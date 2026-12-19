@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -396,6 +396,95 @@ public class BossTests {
         } finally {
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.Skeleton.class,knight.getBoundingBox().inflate(16)).forEach(e->e.discard());
             knight.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void frostPalace(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("ice_palace"));
+        h.assertTrue(site!=null,"Ice palace not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x-14,origin.z-14);
+        var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
+        var piece=new PalacePiece(center,0x1ce5L<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Palace did not survive save");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int z=PalacePiece.HALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Arch path blocked at "+z);
+        int melt=0;
+        for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
+            if(level.getBlockState(p).is(Blocks.ICE)) melt++;
+        h.assertTrue(melt==0,"Palace uses meltable ice");
+        int valuables=0;
+        for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
+            if(level.getBlockState(p).is(Blocks.DIAMOND_BLOCK)) valuables++;
+        h.assertTrue(valuables==0,"Palace exposes free diamond blocks");
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
+        for(var d:net.minecraft.core.Direction.values())
+            h.assertTrue(level.getBlockState(cache.relative(d)).isSolidRender(level,cache.relative(d)),"Cache exposed on side "+d);
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof FrostMatriarch m && m.distanceToSqr(center.getCenter())<30*30).map(e->(FrostMatriarch)e).toList();
+            h.assertTrue(found.size()==1 && piece.throne().equals(found.getFirst().home()),"Expected one matriarch at the throne");
+            found.forEach(FrostMatriarch::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void frostAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        // Open air beyond the 3x3 test enclosure, so its barrier walls do not block line of sight.
+        var home=h.absolutePos(new BlockPos(24,1,24));
+        level.getChunk(home);
+        var boss=BossesModule.FROST_MATRIARCH.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            var target=player(h,home.offset(8,0,0));
+            boss.markLance(level,target);
+            h.assertTrue(boss.releaseLance(level,target) && target.getHealth()<target.getMaxHealth(),"Lance missed a visible target");
+            var hidden=player(h,home.offset(0,0,8));
+            boss.markLance(level,hidden);
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,4),Blocks.STONE.defaultBlockState(),3);
+            h.assertTrue(!boss.releaseLance(level,hidden) && hidden.getHealth()==hidden.getMaxHealth(),"Lance hit through cover");
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,4),Blocks.AIR.defaultBlockState(),3);
+            h.assertTrue(!boss.releaseLance(level,target),"Unmarked lance fired");
+            var near=player(h,home.offset(-6,0,0));
+            var far=player(h,home.offset(-15,0,0));
+            h.assertTrue(boss.blizzard(level,List.of(near,far))==1 && near.getTicksFrozen()>0 && far.getTicksFrozen()==0,"Blizzard radius wrong");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==3,"Phase one should call 3 strays");
+            h.assertTrue(boss.callStrays(level,10)==1 && boss.liveAdds()==FrostMatriarch.MAX_ADDS,"Strays not bounded");
+            boss.setHealth(boss.getMaxHealth()*0.2F);
+            boss.aiStep();
+            h.assertTrue(boss.iceArmor(),"Ice armor not active");
+            var melee=player(h,home.offset(1,0,0));
+            float before=boss.getHealth();
+            boss.hurt(level.damageSources().playerAttack(melee),20);
+            float meleeLoss=before-boss.getHealth();
+            boss.invulnerableTime=0;
+            var arrow=net.minecraft.world.entity.EntityType.ARROW.create(level);
+            before=boss.getHealth();
+            boss.hurt(level.damageSources().arrow(arrow,melee),20);
+            float rangedLoss=before-boss.getHealth();
+            h.assertTrue(rangedLoss>meleeLoss*1.5F,"Ice armor should favour ranged: melee "+meleeLoss+" ranged "+rangedLoss);
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.Stray.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            boss.discard();
         }
         h.succeed();
     }

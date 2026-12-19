@@ -187,7 +187,48 @@ def sigil():
     im.save(ROOT / 'textures/item/fallen_sigil.png')
 
 
+def matriarch():
+    rng = random.Random(5521)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    robe = [(170, 210, 236), (150, 196, 228), (190, 224, 244), (130, 180, 220)]
+    for y in range(64):
+        for x in range(64):
+            c = robe[(x // 3 + y + rng.randint(0, 1)) % len(robe)]
+            if rng.random() < 0.06:
+                c = (240, 250, 255)  # frost glints
+            px[x, y] = c + (255,)
+    for y in range(8, 16):  # pale face
+        for x in range(8, 16):
+            px[x, y] = (214, 230, 240, 255)
+    px[10, 11] = px[13, 11] = (40, 120, 220, 255)
+    for x in range(10, 14):
+        px[x, 14] = (120, 150, 180, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):  # ice crown points
+        px[x, 8] = (200, 236, 255, 255)
+        if x % 2:
+            px[x, 7] = px[x, 6] = (230, 248, 255, 255)
+    im.save(ROOT / 'textures/entity/frost_matriarch.png')
+
+
+def diadem():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for x in range(2, 14):
+        px[x, 11] = px[x, 12] = (170, 210, 236, 255)
+    for x, h in [(3, 3), (5, 5), (8, 7), (10, 5), (12, 3)]:
+        for y in range(11 - h, 11):
+            px[x, y] = (210, 240, 255, 255)
+    px[8, 9] = (40, 120, 220, 255)
+    im.save(ROOT / 'textures/item/frost_diadem.png')
+
+
 if __name__ == '__main__':
+    matriarch()
+    diadem()
     knight()
     sigil()
     pharaoh()
