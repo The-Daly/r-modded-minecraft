@@ -1,0 +1,19 @@
+{
+  "name": "Abandoned laboratories",
+  "category": "rmodded:start",
+  "icon": "minecraft:brewing_stand",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cracked white research buildings stand alone in plains and forests, away from towns. Each has a lab wing with benches and brewing stands, a containment cell with torn bars, and a half-collapsed greenhouse."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The greenhouse beds are still watered, and their peppers are ripe. Harvest them for fruit and seeds. Two research chests hold pepper seeds, supplies, sometimes a potion, and often a staff journal about what happened here."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The sites are not empty. Gremlins nest in the greenhouse and a troll has taken over the broken cell. Bring a weapon and clear them before you start reading."
+    }
+  ]
+}

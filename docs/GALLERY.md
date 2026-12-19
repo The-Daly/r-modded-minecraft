@@ -32,5 +32,8 @@ Use the ground Y displayed in chat, plus 8 for a Creative aerial view; the volca
 
 All use the actual production piece including boss/loot placement (Normal difficulty). The ground-floor exhibits use max(flat ground, min build Y + 10); the stronghold and mine use max(flat ground, min build Y + 24) as their surface, with raised grass pads exposing a cross-section; enter via scaffolding at the shaft head. The haunted warship is in a display-only bounded basin at max(flat ground + 4, min build Y + 5). Casino floor uses max(flat ground, min build Y + 8). Fly in Creative to see raised exhibits. These artificial supports are not natural world generation changes. Manual Minecraft inspection remains outstanding; the gallery is not evidence of natural frequency or multiplayer behavior.
 
+## Laboratory
+The laboratory is at x270 z360, entrance floor Y=max(flat ground, min build Y+8). Uses the actual LabSite production piece and its greenhouse, research chests, and anomalies. Enter on Normal difficulty with mob spawning enabled. This location is included alongside the Legends district. No normal biome generation changes from gallery placement.
+
 ## Standing requirement
-Every new building, dungeon and structure variant must join the gallery via its actual placement code and documented coordinates in the same feature PR. Labs and any other separate branches must add their own exhibits when integrated. Keep normal generation independent.
+Every new building, dungeon and structure variant must join the gallery via its actual placement code and documented coordinates in the same feature PR. Future structures must add their own exhibits when integrated. Keep normal generation independent.

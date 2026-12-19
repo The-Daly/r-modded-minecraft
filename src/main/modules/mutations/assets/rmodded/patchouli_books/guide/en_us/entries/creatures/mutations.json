@@ -1,0 +1,19 @@
+{
+  "name": "Mutated wildlife",
+  "category": "rmodded:creatures",
+  "icon": "rmodded:ghost_pepper",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Escaped strains have soaked into some regions. In a contaminated region, about one in seven wild animals and monsters is born mutated; elsewhere it is rare. Around abandoned laboratories it is common."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A mutated creature is a third larger, with double health, harder hits, more speed and less knockback. Its name starts with Mutated. Only ordinary Minecraft animals and monsters mutate."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Mutated creatures often drop a pepper, and sometimes seeds of the same strain. If mutations keep appearing around your base, you have settled in a contaminated region."
+    }
+  ]
+}

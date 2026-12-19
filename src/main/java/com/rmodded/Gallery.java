@@ -48,6 +48,7 @@ public final class Gallery {
                 queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(216,y,134),true,16));
                 queue(level,jobs,com.rmodded.volcano.VolcanoModule.preview(new BlockPos(477,Math.max(y,level.getMinBuildHeight()+12),64)));
                 queue(level,jobs,com.rmodded.military.MilitaryModule.previewHeadquarters(new BlockPos(270,y,150),16));
+                queue(level,jobs,com.rmodded.guide.GuideModule.previewLaboratory(new BlockPos(270,Math.max(y,level.getMinBuildHeight()+8),360),0x1ab0L<<2));
                 int casinoY=Math.max(y,level.getMinBuildHeight()+8);
                 queue(level,jobs,com.rmodded.casino.CasinoModule.preview(new BlockPos(270,casinoY,270),16));
                 for(var exhibit:com.rmodded.bosses.BossGallery.exhibits(y,level.getMinBuildHeight())) {
@@ -60,7 +61,7 @@ public final class Gallery {
                     queue(level,jobs,exhibit.piece());
                 }
                 jobs.add(()->{level.setBlock(marker,Blocks.LODESTONE.defaultBlockState(),3);
-                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x64,124,184 at z240,300,360; casino x270 z270. Fly to raised entrances; use docs/GALLERY.md."),false);});
+                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x64,124,184 at z240,300,360; casino x270 z270; laboratory x270 z360. Fly to raised entrances; use docs/GALLERY.md."),false);});
                 JOBS.put(server,jobs);
                 source.sendSuccess(()->Component.literal("Building the gallery in small batches. Stay in this world until the ready message."),false);
                 return 1;
