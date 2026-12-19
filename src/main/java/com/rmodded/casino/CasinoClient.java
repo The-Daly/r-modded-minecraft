@@ -89,7 +89,6 @@ public final class CasinoClient {
         if(performer) {
             torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-2));
             torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-2));
-            torso.addOrReplaceChild("rear",CubeListBuilder.create(),PartPose.offset(0,10.55F,1.8F));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
@@ -133,7 +132,7 @@ public final class CasinoClient {
         private static final float[] LEG_WIDTHS={1.7F,1.65F,1.48F,1.2F,1.18F,1.35F,0.94F,0.88F};
         private static final float[] LEG_DEPTHS={1.72F,1.67F,1.42F,1.17F,1.22F,1.36F,0.96F,0.9F};
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
-        private final ModelPart leftChest,rightChest,rear,hair;
+        private final ModelPart leftChest,rightChest,hair;
         private final float chestDepth;
         StaffModel(ModelPart root,float chestDepth) {
             this.root=root;
@@ -144,7 +143,6 @@ public final class CasinoClient {
             leftLeg=root.getChild("left_leg"); rightLeg=root.getChild("right_leg");
             leftChest=torso.hasChild("chest_left")?torso.getChild("chest_left"):null;
             rightChest=torso.hasChild("chest_right")?torso.getChild("chest_right"):null;
-            rear=torso.hasChild("rear")?torso.getChild("rear"):null;
             hair=head.hasChild("hair_back")?head.getChild("hair_back"):null;
         }
         @Override public ModelPart root() { return root; }
@@ -153,7 +151,6 @@ public final class CasinoClient {
             if(leftChest!=null) {
                 renderChest(pose,vertices,light,overlay,color,leftChest,20);
                 renderChest(pose,vertices,light,overlay,color,rightChest,24);
-                renderRear(pose,vertices,light,overlay,color,rear);
             }
             renderLeg(pose,vertices,light,overlay,color,leftLeg,16);
             renderLeg(pose,vertices,light,overlay,color,rightLeg,0);
@@ -185,35 +182,6 @@ public final class CasinoClient {
             float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
             vertices.addVertex(pose.last(),(u*4-2)/16F,(v*5-2.3F)/16F,z/16F)
                 .setColor(color).setUv((atlasU+u*4)/64F,(22+v*5)/64F)
-                .setOverlay(overlay).setLight(light)
-                .setNormal(pose.last(),nx/length,ny/length,nz/length);
-        }
-        private void renderRear(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
-                                ModelPart part) {
-            pose.pushPose();
-            torso.translateAndRotate(pose);
-            part.translateAndRotate(pose);
-            for(int y=0;y<MESH_STEPS;y++) for(int x=0;x<MESH_STEPS;x++) {
-                float u0=x/(float)MESH_STEPS,u1=(x+1)/(float)MESH_STEPS;
-                float v0=y/(float)MESH_STEPS,v1=(y+1)/(float)MESH_STEPS;
-                rearVertex(pose,vertices,light,overlay,color,u0,v0);
-                rearVertex(pose,vertices,light,overlay,color,u1,v0);
-                rearVertex(pose,vertices,light,overlay,color,u1,v1);
-                rearVertex(pose,vertices,light,overlay,color,u0,v1);
-            }
-            pose.popPose();
-        }
-        private void rearVertex(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
-                                float u,float v) {
-            float dx=u*2-1,dy=v*2-1;
-            float mask=Math.max(0,1-dx*dx-dy*dy);
-            float lobeX=(Math.abs(dx)-0.48F)/0.3F,lobeY=(dy-0.05F)/0.5F;
-            float lobe=(float)Math.exp(-lobeX*lobeX-lobeY*lobeY);
-            float z=1.6F*Mth.sqrt(mask)*(0.32F+0.68F*lobe);
-            float nx=dx*0.55F,ny=dy*0.5F,nz=Math.max(0.2F,Mth.sqrt(mask));
-            float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
-            vertices.addVertex(pose.last(),(u*6.4F-3.2F)/16F,(v*3.8F-1.9F)/16F,z/16F)
-                .setColor(color).setUv((32+u*6.4F)/64F,(28+v*3.8F)/64F)
                 .setOverlay(overlay).setLight(light)
                 .setNormal(pose.last(),nx/length,ny/length,nz/length);
         }
