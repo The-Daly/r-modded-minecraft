@@ -158,8 +158,8 @@ final class Deck {
         return true;
     }
     Vec3 seat(int i) {
-        if(first==0) return new Vec3(i==0?-0.4:0.4,0.34,-0.99);
-        return new Vec3((i%2==0?-1:1)*0.83,0.42,new double[]{-1.03,-1.03,0,0,1.05,1.05}[i]);
+        if(first==0) return new Vec3(i==0?-0.8:0.8,1.8,-1.98);
+        return new Vec3((i%2==0?-1:1)*1.66,1.8,new double[]{-2.06,-2.06,0,0,2.1,2.1}[i]);
     }
     InteractionResult target(Player p,InteractionHand hand) {
         if(p.isSecondaryUseActive() || !p.getItemInHand(hand).isEmpty() || !near(p)) return InteractionResult.PASS;
