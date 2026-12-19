@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Architecture V3 distinct dungeon layouts",
-  "task": "ACTIVE: #75 V3 redesigned nine distinct floor plans and added two exploration supply chests per dungeon. Offline block replay reached all nine boss anchors. Exact server CI pending. Detail Kit A approved; custom art and larger multi-story builds remain. No new ZIP.",
+  "updated": "Dec 19, 2026 · Dungeon architecture V10",
+  "task": "ACTIVE: #75 V9 environmental landmarks + V10 nine distinct silhouette refinements. Local checks: 54/54 outer supply chest approaches, 36/36 chunk comparisons. V9 CI 106/107 (forest temple candidate absent on one seed); V10 terrain adjustment and new fixtures in exact CI. No merge or new playtest ZIP.",
   "groups": {
     "Peppers": [
       [
@@ -360,7 +360,7 @@
       [
         "Nine dungeon gallery exhibits",
         3,
-        "#73 passed exact CI; combined gallery #74 includes all nine, casino and laboratory. In-game inspection pending."
+        "Fresh gallery uses the V10 production pieces with named visits and expanded reservations; live client review pending."
       ],
       [
         "Boss V2 concept approval",
@@ -380,12 +380,12 @@
       [
         "Dungeon architecture implementation",
         2,
-        "V3 pushed to #75: distinct building geometry, 18 extra exploration chests, all nine routes pass offline replay; exact CI and client art review pending."
+        "V10 in draft #75: larger estates, distinct layouts, vertical paths, furnishings, facade, nine roadside landmarks and nine crown silhouettes. Exact CI pending; 54/54 local outer chest approaches."
       ],
       [
         "Thematic Biomes O’ Plenty dungeon placement",
         2,
-        "#75 explicit optional upstream 1.21.1 biome IDs in eight land dungeon tags; sea dungeon remains ocean-only. Registry tests added; terrain CI and fresh-world generation pending."
+        "Biome tags retained; V10 forest/jungle tags and terrain-aware anchor adjustment after V9 forest candidate failure. Exact CI and fresh BOP world still required."
       ],
       [
         "Custom dungeon art and signage",
@@ -394,8 +394,8 @@
       ],
       [
         "Larger multi-level reference fidelity",
-        1,
-        "Next: expand footprints, meaningful upper/lower routes, intricate reference-level silhouette and Detail Kit A signage; adjust gallery and terrain budget intentionally."
+        2,
+        "V4–V10 expanded grounds, rooms, interior furnishings, terrain supports, facades, landmarks and main-building silhouettes. Client visual review and additional fine detail pending."
       ]
     ],
     "Project REMMY lore": [
@@ -569,15 +569,31 @@
     "dungeon_architecture_approval": "all nine approved by Sam, Dec 19, 2026",
     "dungeon_architecture_pr": 75,
     "dungeon_architecture_branch": "feature/legends-dungeon-architecture",
-    "dungeon_architecture_revision": "c733f3bad2fc01e728306d57cfeeb6864be1e6d2",
+    "dungeon_architecture_revision": "08c05eb812ab7ed9ee4cc7e2154ea0f1cfc7fbc5",
     "dungeon_architecture_ci_result": "pending",
-    "dungeon_architecture_ci": 50462115649,
-    "dungeon_architecture_previous_ci": 50460675171,
+    "dungeon_architecture_ci": 50467664620,
+    "dungeon_architecture_previous_ci": 50467135991,
     "dungeon_architecture_previous_ci_result": "failure",
     "dungeon_detail_kit_approval": "Sam approved Detail Kit A Dec 19, 2026",
-    "dungeon_layout_v3_replay": "9/9 boss routes found; 18/18 supply chest positions replayed; actual NeoForge CI pending"
+    "dungeon_layout_v3_replay": "9/9 boss routes found; 18/18 supply chest positions replayed; actual NeoForge CI pending",
+    "dungeon_architecture_v10_local": "54/54 outer supply chest approaches; 36/36 simulated uneven-ground chunk comparisons",
+    "dungeon_architecture_v9_server": "106/107; forest temple candidate missing on seed 824913"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Architecture V10: distinctive main silhouettes",
+      "state": "In validation",
+      "detail": "Nine main roof/landmark profiles refined. Local 54/54 outer chest approaches, 36/36 simulated chunk comparisons. Proposed forest terrain/biome correction under strict CI.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/75"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Architecture V9: landscape landmarks and optional loot",
+      "state": "Checkpoint complete",
+      "detail": "Nine themed secondary landmarks and ordinary supply chests; V9 server 106/107, forest temple candidate missed one test seed. Not released.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/75"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Architecture V3: unique dungeon routes",
@@ -717,6 +733,11 @@
       "title": "Normal BOP world + two-player acceptance",
       "state": "Pending",
       "detail": "Fresh chunks, multiplayer and save/reload."
+    },
+    {
+      "title": "Dungeon architecture V10 exact validation",
+      "state": "In progress",
+      "detail": "V9 server 106/107; V10 forest candidate correction and silhouette fixtures awaiting CI. Verify all nine in new gallery and normal BOP."
     }
   ]
 }
