@@ -9,15 +9,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Hold a firearm and aim with your crosshair. Press $(k:use) to fire. Keep Fleet Rounds in your main inventory or hotbar. Each shot spends one round. All guns share the cooldown. Solid blocks stop shots."
+      "text": "Hold a firearm in your main hand. Press $(k:attack) to fire, hold $(k:use) to aim. The M14, Sentinel and Longwatch use a scope. Each shot spends one matching round. All guns share a cooldown. Solid blocks stop shots."
     },
     {
       "type": "patchouli:text",
-      "text": "Tollkeeper Flintlock: 22 blocks, 1.4 seconds between shots. Harbor Musket: 42 blocks, 2.5 seconds. Longwatch Sniper: 72 blocks, 4 seconds. Broadside Blunderbuss: seven pellets within 12 blocks, 2.8 seconds."
+      "text": "Tollkeeper Flintlock: 22 blocks, 1.4 seconds between shots. Harbor Musket: 42 blocks, 2.5 seconds. Longwatch Sniper: 144 blocks, 4 seconds. Broadside Blunderbuss: seven pellets within 12 blocks, 2.8 seconds."
     },
     {
       "type": "patchouli:text",
-      "text": "Harrier Pistol: 26 blocks, 0.6 seconds between shots. Sentinel Rifle: 48 blocks, 1 second. Press Use for each shot. One iron ingot, coal and gunpowder anywhere on the grid yield 12 Fleet Rounds."
+      "text": "Harrier Pistol: 26 blocks, 0.6 seconds between shots. Sentinel Rifle: 48 blocks, 1 second. Press Attack to fire. One iron ingot, coal and gunpowder anywhere on the grid yield 12 Fleet Rounds."
     },
     {
       "type": "patchouli:text",
@@ -91,7 +91,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Modern weapons are currently single-use-per-click items with shared cooldowns. Keep the matching round in your inventory. Durable modern weapons accept iron ingots as an anvil repair material. Legacy Fleet Round weapons remain separate."
+      "text": "Hold Attack to fire again as the shared cooldown clears. Keep matching rounds in your inventory. Durable modern weapons accept iron ingots as an anvil repair material. Legacy Fleet Round weapons remain separate."
     }
   ]
 }

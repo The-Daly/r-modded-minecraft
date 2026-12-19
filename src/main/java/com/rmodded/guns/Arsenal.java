@@ -30,17 +30,17 @@ public final class Arsenal {
         HEAVY=ITEMS.register("heavy_round",()->new Item(new Item.Properties()));
     public static final DeferredItem<SwordItem> BOWIE=blade("bowie",4,-2.1F), BRASS=blade("brass_knuckles",2,-1.3F);
     public static final DeferredItem<Gun> PISTOL=gun("flintlock",22,8,28,1), MUSKET=gun("musket",42,12,50,1),
-        SCATTER=gun("blunderbuss",12,14,56,7), SNIPER=gun("longwatch",72,18,80,1),
+        SCATTER=gun("blunderbuss",12,14,56,7), SNIPER=gun("longwatch",144,18,80,1),
         SIDEARM=gun("harrier",26,6,12,1), RIFLE=gun("sentinel",48,9,20,1);
     public static final DeferredItem<Gun> GLOCK=modern("glock",26,2,8,3000,LIGHT),
         DEAGLE=modern("desert_eagle",32,6,18,3000,HEAVY),
-        UMP=modern("ump45",30,2,5,5000,LIGHT),
-        AK74U=modern("ak74u",38,3,6,6000,MEDIUM),
+        UMP=modern("ump45",26,2,5,5000,LIGHT),
+        AK74U=modern("ak74u",34,3,6,6000,MEDIUM),
         AK47=modern("ak47",48,3,7,6000,MEDIUM),
         M16=modern("m16",54,3,6,6000,MEDIUM),
-        M14=modern("m14",64,6,18,4000,HEAVY),
-        M249=modern("m249",48,3,4,10000,MEDIUM),
-        M60=modern("m60",52,6,9,10000,HEAVY);
+        M14=modern("m14",128,6,18,4000,HEAVY),
+        M249=modern("m249",88,3,4,10000,MEDIUM),
+        M60=modern("m60",96,6,9,10000,HEAVY);
     private static DeferredItem<Gun> modern(String id,int range,int power,int delay,int durability,DeferredItem<Item> ammo) {
         return ITEMS.register(id,()->new Gun(range,power,delay,1,durability,ammo));
     }
@@ -55,6 +55,13 @@ public final class Arsenal {
         return ITEMS.register(id,()->new Gun(range,power,delay,pellets));
     }
     public static final class Gun extends Item {
+        public static boolean scoped(LivingEntity user,ItemStack stack) {
+            return user.isShiftKeyDown() && hasScope(stack);
+        }
+        public static boolean hasScope(ItemStack stack) {
+            return stack.is(SNIPER.get()) || stack.is(M14.get()) || stack.is(RIFLE.get());
+        }
+
         public final int range,power,delay,pellets;
         private final DeferredItem<Item> ammo;
         Gun(int range,int power,int delay,int pellets) { this(range,power,delay,pellets,0,ROUND); }
@@ -105,9 +112,10 @@ public final class Arsenal {
                 if(nearest!=null && (intended==null || nearest==intended)
                     && (!(shooter instanceof Player a && nearest instanceof Player b) || a.canHarmPlayer(b)))
                     damage.merge(nearest,(float)power/pellets,Float::sum);
-                if(i==0) for(double dist=1;dist<Math.sqrt(best);dist+=1.5) {
-                    var point=start.add(dir.scale(dist));
-                    level.sendParticles(ParticleTypes.SMOKE,point.x,point.y,point.z,1,0,0,0,0);
+                if(i==0) {
+                    var muzzle=start.add(dir.scale(0.8));
+                    level.sendParticles(ParticleTypes.SMOKE,muzzle.x,muzzle.y,muzzle.z,
+                        2,0.07,0.07,0.07,0.005);
                 }
             }
             var source=shooter instanceof Player p?level.damageSources().playerAttack(p):level.damageSources().mobAttack(shooter);
@@ -127,3 +135,4 @@ public final class Arsenal {
         }
     }
 }
+

@@ -143,6 +143,7 @@ public class PatrolTests {
         var store=new EncounterStorage();
         store.register(squad,officer.getUUID(),5,false,until);
         var floor=List.of(origin.east(26).below(),origin.east(28).below());
+        for(var pos:floor) level.getChunkAt(pos); // Fixture columns must be loaded for surface checks.
         var previous=floor.stream().map(level::getBlockState).toList();
         var before=new HashSet<>(level.getEntitiesOfClass(Marine.class,box));
         try {
@@ -169,3 +170,4 @@ public class PatrolTests {
         h.succeed();
     }
 }
+

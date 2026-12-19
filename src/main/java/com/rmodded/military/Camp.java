@@ -19,7 +19,7 @@ final class Camp extends StructurePiece {
     final boolean fort;
     final long seed;
     Camp(BlockPos p,boolean fort,long seed) {
-        super(MilitaryModule.PIECE.get(),0,box(p,fort?16:8));
+        super(MilitaryModule.PIECE.get(),0,box(p,16));
         this.fort=fort;
         this.seed=seed;
     }
@@ -44,13 +44,13 @@ final class Camp extends StructurePiece {
         final BoundingBox clip;
         final RandomSource random;
         final Marine.Mood mood;
-        final Block canvas;
+        final Block marker;
         final BlockPos center=boundingBox.getCenter().atY(boundingBox.minY()+6);
         Site(WorldGenLevel world,BoundingBox clip,RandomSource random) {
             this.world=world; this.clip=clip; this.random=random;
             mood=fort?Marine.Mood.HOSTILE:Marine.choose(Math.floorMod(seed>>>2,100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
-            canvas=switch(mood) {
-                case FRIENDLY -> CYAN_WOOL;
+            marker=switch(mood) {
+                case FRIENDLY -> GREEN_WOOL;
                 case TOLL -> YELLOW_WOOL;
                 case HOSTILE -> RED_WOOL;
             };
@@ -76,6 +76,14 @@ final class Camp extends StructurePiece {
             var guard=MilitaryModule.MARINE.get().create(world.getLevel());
             guard.setPos(p.getBottomCenter());
             guard.deploy(new UUID(seed,center.asLong()),mood,null,0,role%4);
+            var gun=switch(role%4) {
+                case 0 -> com.rmodded.guns.Arsenal.UMP.get();
+                case 1 -> com.rmodded.guns.Arsenal.M14.get();
+                case 2 -> com.rmodded.guns.Arsenal.M16.get();
+                default -> com.rmodded.guns.Arsenal.AK47.get();
+            };
+            guard.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,new net.minecraft.world.item.ItemStack(gun));
+            guard.reserveUtility(role==2?2:1);
             guard.guard(p);
             world.addFreshEntity(guard);
         }
@@ -83,22 +91,35 @@ final class Camp extends StructurePiece {
             for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++) {
                 int top=4-Math.abs(i);
                 put(x+i,0,z+j,SPRUCE_PLANKS);
-                put(x+i,top,z+j,j==-2 || j==2?canvas:LIGHT_GRAY_WOOL);
-                if(Math.abs(i)==2 || j==-2) pillar(x+i,z+j,top-1,GRAY_WOOL);
+                put(x+i,top,z+j,Math.floorMod(i*13+j*7+(int)seed,5)==0?BROWN_WOOL:GREEN_WOOL);
+                if(Math.abs(i)==2 || j==-2) pillar(x+i,z+j,top-1,Math.floorMod(i+j,3)==0?BROWN_WOOL:GREEN_WOOL);
             }
             put(x-1,1,z-1,CRAFTING_TABLE);
             put(x+1,1,z-1,LANTERN);
         }
+        void barracks(int x,int z) {
+            for(int a=-2;a<=2;a++) for(int b=-2;b<=2;b++) {
+                put(x+a,0,z+b,POLISHED_ANDESITE);
+                boolean edge=Math.abs(a)==2 || Math.abs(b)==2;
+                if(edge && !(a==0 && b==2)) pillar(x+a,z+b,3,GREEN_TERRACOTTA);
+                if(Math.abs(a)==2 && b==0) put(x+a,2,z+b,GLASS);
+                put(x+a,4,z+b,GRAY_CONCRETE);
+            }
+            put(x-1,1,z-1,BARREL);
+            put(x+1,1,z-1,WHITE_CARPET);
+            put(x,3,z,LANTERN);
+        }
         void tower(int x,int z) {
             for(int a=-2;a<=2;a++) for(int b=-2;b<=2;b++) {
-                if(Math.abs(a)==2 && Math.abs(b)==2) pillar(x+a,z+b,8,STONE_BRICKS);
-                put(x+a,5,z+b,DARK_OAK_PLANKS);
-                if(Math.max(Math.abs(a),Math.abs(b))==2) put(x+a,6,z+b,COBBLESTONE_WALL);
-                put(x+a,9,z+b,DEEPSLATE_TILES);
+                if(Math.abs(a)==2 && Math.abs(b)==2) pillar(x+a,z+b,8,LIGHT_GRAY_CONCRETE);
+                put(x+a,5,z+b,GRAY_CONCRETE);
+                if(Math.max(Math.abs(a),Math.abs(b))==2) put(x+a,6,z+b,IRON_BARS);
+                put(x+a,9,z+b,GRAY_CONCRETE);
             }
             put(x,6,z,LANTERN);
             pillar(x,z,4,STONE_BRICKS);
-            put(x,10,z,RED_WOOL);
+            put(x,10,z,marker);
+            pillar(x+1,z,5,SCAFFOLDING);
         }
         void armory() {
             for(int x=-5;x<=5;x++) for(int z=-13;z<=-6;z++) {
@@ -116,8 +137,106 @@ final class Camp extends StructurePiece {
             chest(4,-10,"naval_armory");
             sentry(0,-8,3);
         }
+        void operations() {
+            for(int x=-6;x<=6;x++) for(int z=-15;z<=-8;z++) {
+                put(x,0,z,POLISHED_ANDESITE);
+                if(Math.abs(x)==6 || z==-15 || z==-8) {
+                    pillar(x,z,4,Math.abs(x)==6?GREEN_TERRACOTTA:LIGHT_GRAY_CONCRETE);
+                    if(z==-8 && Math.abs(x)<=1) pillar(x,z,3,AIR);
+                    if(z==-8 && Math.abs(x)>=3 && Math.abs(x)<=4 || Math.abs(x)==6 && z%3==0)
+                        put(x,2,z,GLASS);
+                }
+                put(x,5,z,GRAY_CONCRETE);
+                if(Math.abs(x)==6 || z==-15 || z==-8) put(x,6,z,IRON_BARS);
+            }
+            for(int i=-2;i<=2;i++) put(i,4,-8,GREEN_TERRACOTTA);
+            for(int side:new int[]{-1,1}) {
+                put(side*2,1,-9,LANTERN);
+                put(side*5,1,-14,BARREL);
+                put(side*4,1,-14,side<0?CARTOGRAPHY_TABLE:SMITHING_TABLE);
+                put(side*3,1,-11,SPRUCE_PLANKS);
+                put(side*3,2,-11,LANTERN);
+            }
+            pillar(4,-13,10,IRON_BARS);
+            put(4,11,-13,marker);
+            for(int y=1;y<=5;y++) put(-5,y,-14,BOOKSHELF);
+            put(0,1,-14,LECTERN);
+            chest(-3,-13,"naval_armory");
+            chest(3,-13,"field_supplies");
+            put(0,2,-15,SEA_LANTERN);
+        }
+        // All coordinates are local to the camp. Plan selection must match across chunk boundaries.
+        void fieldCamp() {
+            int plan=(int)((seed>>>8)&3);
+            int west=plan==1?-9:-6;
+            int east=plan==2?9:6;
+            int wz=plan==3?-2:-4;
+            int ez=plan==1?-1:-4;
+            int aid=plan==1 || plan==3 ? -7 : 7;
+            operations();
+            barracks(west,wz);
+            barracks(east,ez);
+            chest(west,wz,"field_supplies");
+            tower(-aid,8);
+            
+            tent(aid,6);
+            put(aid,1,5,BARREL);
+            put(aid-1,1,6,BREWING_STAND);
+            put(aid+1,1,6,WHITE_WOOL);
+            put(aid+1,2,6,LANTERN);
+            put(aid,1,6,WHITE_CARPET);
+            for(int side:new int[]{-1,1}) {
+                for(int x=-10;x<=10;x++)
+                    if(Math.abs(x)>(side>0?2:6)) pillar(x,11*side,1+(Math.abs(x)%4==0?1:0),SPRUCE_LOG);
+                pillar(2*side,11,3,SPRUCE_FENCE);
+                put(2*side,4,11,LANTERN);
+                put(side*2,1,3,SPRUCE_LOG);
+            }
+            switch(plan) {
+                case 0 -> { // Covered mess with open sides and benches.
+                    for(int x=-4;x<=4;x++) for(int z=5;z<=9;z++) {
+                        put(x,5,z,x%2==0?GREEN_WOOL:BROWN_WOOL);
+                        if(Math.abs(x)==4 && (z==5 || z==9)) pillar(x,z,4,SPRUCE_FENCE);
+                        if(Math.abs(x)==3 && z>5 && z<9) put(x,1,z,SPRUCE_SLAB);
+                    }
+                    put(0,4,7,GLOWSTONE);
+                    put(-4,1,7,SMOKER);
+                    put(4,1,7,CAULDRON);
+                }
+                case 1 -> { // Relay yard and map desk.
+                    for(int x:new int[]{-12,-8}) pillar(x,-8,10,IRON_BARS);
+                    for(int x=-12;x<=-8;x++) put(x,9,-8,IRON_BARS);
+                    put(-12,11,-8,REDSTONE_TORCH);
+                    put(-8,11,-8,REDSTONE_TORCH);
+                    put(-10,1,-7,CARTOGRAPHY_TABLE);
+                    put(-11,1,-7,BARREL);
+                    put(-11,2,-7,LANTERN);
+                }
+                case 2 -> { // Second watchtower overlooking the northern approach.
+                    tower(-12,-7);
+                    
+                    for(int x=8;x<=12;x++) pillar(x,3,1,STONE_BRICKS);
+                    put(12,2,3,LANTERN);
+                }
+                default -> { // Freight checkpoint with a clear three-block gate.
+                    for(int x=-4;x<=4;x++) {
+                        put(x,6,11,STRIPPED_SPRUCE_LOG);
+                        put(x,7,11,GREEN_TERRACOTTA);
+                        if(Math.abs(x)==4) pillar(x,11,5,STONE_BRICKS);
+                        if(Math.abs(x)==3) {
+                            put(x,1,8,BARREL);
+                            put(x,1,9,COMPOSTER);
+                            put(x,2,8,LANTERN);
+                        }
+                    }
+                }
+            }
+            int count=4+(int)((seed>>>12)%3);
+            int[][] posts={{west,wz+3},{east,ez+3},{-2,9},{2,9},{-2,-6},{2,-6}};
+            for(int i=0;i<count;i++) sentry(posts[i][0],posts[i][1],i%4);
+        }
         void build() {
-            int r=fort?16:8;
+            int r=boundingBox.getXSpan()/2;
             for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
                 if(!clip.isInside(at(x,0,z))) continue;
                 for(int y=-1;y>=-6;y--) {
@@ -125,22 +244,46 @@ final class Camp extends StructurePiece {
                     if(world.getBlockState(p).isSolidRender(world,p)) break;
                     put(x,y,z,COBBLESTONE);
                 }
-                put(x,0,z,Math.abs(x)<=1 || Math.abs(z)<=1?GRAVEL:COARSE_DIRT);
+                boolean street=Math.abs(x)<=1 || Math.abs(z)<=1;
+                put(x,0,z,r>=16?(street?GRAY_CONCRETE:Math.abs(x)==2 || Math.abs(z)==2?SMOOTH_STONE:COARSE_DIRT)
+                        :street?GRAVEL:COARSE_DIRT);
                 for(int y=1;y<=12;y++) put(x,y,z,AIR);
             }
             put(0,1,0,CAMPFIRE);
-            pillar(-3,1,6,SPRUCE_FENCE);
-            put(-2,6,1,canvas);
-            put(-1,6,1,canvas);
-            put(-2,5,1,canvas);
+            if(!fort && r>=16) { fieldCamp(); return; }
             for(int side:new int[]{-1,1}) {
-                int x=side*(fort?9:4);
-                tent(x,-3);
+                int layout=(int)((seed>>>8)&3);
+                int x=side*(fort?9:4+(layout&1));
+                int tentZ=fort?-3:(layout>=2?0:-3);
+                tent(x,tentZ);
                 sentry(x,1,side<0?0:1);
                 put(side*2,1,3,SPRUCE_LOG);
             }
             chest(fort?-9:-4,-3,"field_supplies");
-            if(!fort) return;
+            if(!fort) {
+                if(r<12) return;
+                tower(-8,8);
+                
+                int layout=(int)((seed>>>8)&3);
+                int fieldTentX=layout%2==0?7:6;
+                tent(fieldTentX,6);
+                put(7,1,5,BARREL);
+                put(6,1,5,BREWING_STAND);
+                put(8,1,5,WHITE_WOOL);
+                put(8,2,5,LANTERN);
+                put(7,1,6,WHITE_CARPET);
+                for(int side:new int[]{-1,1}) {
+                    for(int i=-10;i<=10;i++)
+                        if((side>0 || r<16 || Math.abs(i)>6) && Math.abs(i)>2) pillar(i,11*side,1+(Math.abs(i)%4==0?1:0),SPRUCE_LOG);
+                    pillar(2*side,11,3,SPRUCE_FENCE);
+                    put(2*side,4,11,LANTERN);
+                    if(r<16) for(int i=4;i<=8;i++) put(side*i,1,-9,i%2==0?BARREL:SPRUCE_PLANKS);
+                    if(r<16) put(side*6,2,-9,BROWN_WOOL);
+                }
+                put(-4,1,4,SMOKER);
+                put(-5,1,4,CAULDRON);
+                return;
+            }
             for(int i=-15;i<=15;i++) {
                 int h=4+(i&1);
                 for(int side:new int[]{-1,1}) {
@@ -157,8 +300,9 @@ final class Camp extends StructurePiece {
                 sentry(side*5,3,side<0?1:0);
                 pillar(side*3,15,6,POLISHED_BASALT);
             }
-            for(int x=-3;x<=3;x++) put(x,7,15,RED_WOOL);
+            for(int x=-3;x<=3;x++) put(x,7,15,GREEN_TERRACOTTA);
             armory();
         }
     }
 }
+

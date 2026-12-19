@@ -133,6 +133,8 @@ final class Patrols {
         var id=UUID.randomUUID();
         var mood=Marine.choose(level.random.nextInt(100),BuiltInRegistries.ITEM.containsKey(Marine.MONEY));
         int kit=level.random.nextInt(4);
+        // Expanded (opt-in) patrols draw a regional faction; legacy patrols stay American.
+        var faction=roster==null?Marine.AMERICAN:MarineFaction.forRegion(level,crossing,level.random);
         var spawned=new ArrayList<Marine>();
         for(var pos:positions) {
             var marine=MilitaryModule.MARINE.get().create(level);
@@ -142,7 +144,7 @@ final class Patrols {
             }
             marine.setPos(pos.getBottomCenter());
             if(roster==null) marine.deploy(id,mood,exit,level.getGameTime()+6000,kit++%4);
-            else marine.deployClass(id,Marine.AMERICAN,mood,exit,level.getGameTime()+6000,roster.get(spawned.size()),kit++%4);
+            else marine.deployClass(id,faction,mood,exit,level.getGameTime()+6000,roster.get(spawned.size()),kit++%4);
             if(!level.addFreshEntity(marine)) {
                 marine.discard();
                 spawned.forEach(Marine::discard);

@@ -28,6 +28,9 @@ public final class TownsModule {
     static final DeferredHolder<StructureType<?>, StructureType<Town>> TYPE = TYPES.register("town", () -> () -> Town.CODEC);
     static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("district", () -> (context,tag) -> new District(tag));
 
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece preview(net.minecraft.core.BlockPos center,int style,int variant) {
+        return new District(center,District.Style.values()[style],variant,new int[4],48);
+    }
     public static void init(IEventBus modBus, ModContainer container) {
         TYPES.register(modBus);
         PIECES.register(modBus);
@@ -68,3 +71,4 @@ public final class TownsModule {
         }
     }
 }
+
