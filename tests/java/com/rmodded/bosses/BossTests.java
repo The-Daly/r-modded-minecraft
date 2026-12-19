@@ -90,6 +90,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-32,1,27);
+        if(!level.getBlockState(interior).is(Blocks.SPRUCE_PLANKS)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.SPRUCE_PLANKS),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -285,6 +294,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-39,-17,3);
+        if(!level.getBlockState(interior).is(Blocks.DARK_OAK_PLANKS)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.DARK_OAK_PLANKS),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
@@ -395,6 +413,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-31,2,20);
+        if(!level.getBlockState(interior).is(Blocks.DECORATED_POT)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
@@ -498,6 +525,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-46,2,30);
+        if(!level.getBlockState(interior).is(Blocks.DECORATED_POT)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
@@ -611,6 +647,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-38,2,18);
+        if(!level.getBlockState(interior).is(Blocks.BLUE_ICE)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.BLUE_ICE),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
@@ -725,6 +770,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-37,-21,25);
+        if(!level.getBlockState(interior).is(Blocks.BARREL)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.BARREL),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
@@ -860,6 +914,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-33,1,23);
+        if(!level.getBlockState(interior).is(Blocks.SMITHING_TABLE)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.SMITHING_TABLE),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
@@ -963,6 +1026,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-33,5,-3);
+        if(!level.getBlockState(interior).is(Blocks.DECORATED_POT)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.DECORATED_POT),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
@@ -1093,6 +1165,15 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
+        h.assertTrue(level.isEmptyBlock(scenic.above()),"V5 scenic supply lid obstructed");
+        var interior=piece.at(-31,-11,-3);
+        if(!level.getBlockState(interior).is(Blocks.GRAY_CONCRETE)) {
+            var pos=new ChunkPos(interior);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(interior).is(Blocks.GRAY_CONCRETE),"V6 interior signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");

@@ -479,4 +479,136 @@ final class DungeonExpansion {
         // Rope and salvage scenery on deck.
         p(32,4,-5,BARREL);p(33,4,-5,BARREL);p(32,5,-5,CHAIN);
     }
+    // V6: purpose-built rooms in the existing expanded districts. Place furnishings
+    // away from loot, entrances, stairs and the primary boss encounter. Fixed local
+    // coordinates preserve deterministic generation across chunk boundaries.
+    void table(int x,int y,int z,int length,Block top,Block support){
+        for(int i=0;i<length;i++){p(x+i,y,z,top);if(i==0||i==length-1)p(x+i,y,z-1,support);}
+    }
+    void rug(int x1,int y,int z1,int x2,int z2,Block center,Block edge){
+        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++)
+            p(x,y,z,x==x1||x==x2||z==z1||z==z2?edge:center);
+    }
+    void partitionX(int x,int y,int z1,int z2,int h,int opening,Block wall,Block arch){
+        for(int z=z1;z<=z2;z++){
+            if(Math.abs(z-opening)>1)for(int dy=1;dy<=h;dy++)p(x,y+dy,z,wall);
+            else p(x,y+h,z,arch);
+        }
+        p(x,y+h+1,opening,arch);
+    }
+    void forestInterior(){
+        // Archive reading bays, long continuous aisle and elevated collection.
+        for(int z:new int[]{27,34}){
+            table(-32,1,z,4,SPRUCE_PLANKS,SPRUCE_FENCE);
+            p(-31,2,z,DECORATED_POT);p(-29,2,z,LANTERN);
+        }
+        for(int z=26;z<=35;z++)p(-39,11,z,CHISELED_BOOKSHELF);
+        p(-38,11,30,LECTERN);p(-38,12,30,SHROOMLIGHT);
+        rug(-41,10,27,-37,35,MOSSY_STONE_BRICKS,MOSS_BLOCK);
+        // Separate restoration room, with plant specimens and work tables.
+        partitionX(39,0,5,16,5,11,MOSSY_STONE_BRICKS,CHISELED_STONE_BRICKS);
+        table(30,1,7,4,SPRUCE_PLANKS,SPRUCE_FENCE);
+        p(30,2,7,DECORATED_POT);p(33,2,7,POTTED_AZALEA_BUSH);
+        p(43,1,7,CRAFTING_TABLE);p(43,2,7,LANTERN);
+    }
+    void castleInterior(){
+        // Banquet hall: broken long trestles, seats, hearth and a service alcove.
+        table(-49,1,30,7,SPRUCE_PLANKS,SPRUCE_FENCE);
+        for(int x=-49;x<=-43;x+=2)p(x,1,31,SPRUCE_STAIRS);
+        p(-46,2,30,DECORATED_POT);p(-44,2,30,LANTERN);
+        box(-52,1,37,-49,2,37,STONE_BRICKS);p(-51,3,37,SMOKER);
+        rug(-48,10,26,-42,34,SPRUCE_PLANKS,POLISHED_ANDESITE);
+        table(-48,11,26,5,SPRUCE_PLANKS,SPRUCE_FENCE);
+        p(-47,12,26,LECTERN);p(-43,11,35,BOOKSHELF);
+        // East barracks split into a sleeping bay and store via an arch.
+        partitionX(38,0,-26,-8,6,-18,STONE_BRICKS,CHISELED_STONE_BRICKS);
+        for(int z=-24;z<=-21;z++){p(32,1,z,SPRUCE_PLANKS);p(33,1,z,GRAY_CARPET);}
+        for(int z=-24;z<=-20;z+=2)p(48,1,z,BARREL);
+        p(49,1,-23,CRAFTING_TABLE);p(49,2,-23,LANTERN);
+    }
+    void iceInterior(){
+        // Carved exhibition plinths and frost-blue floor inlay.
+        rug(-40,0,18,-30,29,POLISHED_DIORITE,BLUE_ICE);
+        for(int z:new int[]{18,27}){
+            box(-39,1,z,-37,1,z,QUARTZ_BLOCK);p(-38,2,z,BLUE_ICE);p(-37,2,z,SEA_LANTERN);
+        }
+        // Glazed dividing arch between lower cloister and exhibit.
+        partitionX(40,0,6,25,7,17,PACKED_ICE,QUARTZ_PILLAR);
+        for(int z:new int[]{8,11,23}){p(44,1,z,QUARTZ_BLOCK);p(44,2,z,BLUE_ICE);}
+        // Upstairs observation benches and an illuminated crystalline display.
+        rug(29,11,9,37,13,QUARTZ_BLOCK,BLUE_ICE);
+        box(30,12,10,32,12,10,QUARTZ_BLOCK);p(31,13,10,SEA_LANTERN);
+        box(28,12,20,31,12,20,QUARTZ_STAIRS);p(28,13,20,BLUE_ICE);
+    }
+    void fortressInterior(){
+        // A forge hall, foundry control balcony and cooling chamber.
+        for(int z:new int[]{17,23,29}){
+            p(-33,1,z,SMITHING_TABLE);p(-32,1,z,ANVIL);p(-33,2,z,SHROOMLIGHT);
+        }
+        table(-46,12,18,8,POLISHED_BLACKSTONE_BRICKS,POLISHED_BASALT);
+        p(-44,13,18,RAW_IRON_BLOCK);p(-39,13,18,SHROOMLIGHT);
+        partitionX(37,0,-26,-10,6,-18,POLISHED_BLACKSTONE_BRICKS,GILDED_BLACKSTONE);
+        for(int z=-25;z<=-21;z+=2){
+            p(32,1,z,CAULDRON);p(33,1,z,BLAST_FURNACE);p(33,2,z,SHROOMLIGHT);
+        }
+        box(48,1,-25,50,2,-23,POLISHED_BASALT);p(49,3,-24,RAW_COPPER_BLOCK);
+    }
+    void pyramidInterior(){
+        // Offering galleries and a subsidiary burial chamber.
+        rug(-38,0,17,-29,22,SMOOTH_SANDSTONE,BLUE_TERRACOTTA);
+        for(int z:new int[]{17,20}){p(-31,1,z,CHISELED_SANDSTONE);p(-31,2,z,DECORATED_POT);}
+        partitionX(39,0,23,39,5,31,CUT_SANDSTONE,CHISELED_SANDSTONE);
+        box(41,1,24,43,1,28,CHISELED_SANDSTONE);box(42,2,25,42,2,27,BLUE_TERRACOTTA);
+        p(42,3,26,GOLD_BLOCK);p(44,1,28,LANTERN);
+        rug(30,8,25,39,30,SMOOTH_SANDSTONE,BLUE_TERRACOTTA);
+        for(int z:new int[]{32,36}){p(29,9,z,CHISELED_SANDSTONE);p(29,10,z,DECORATED_POT);}
+    }
+    void bunkerInterior(){
+        // Surface dispatch room with a medical observation bay.
+        partitionX(40,0,-22,-10,5,-16,LIGHT_GRAY_CONCRETE,TINTED_GLASS);
+        for(int z:new int[]{-21,-19}){table(29,1,z,4,SMOOTH_STONE,IRON_BLOCK);p(30,2,z,CARTOGRAPHY_TABLE);}
+        for(int z:new int[]{-22,-19}){box(44,1,z,46,1,z,WHITE_WOOL);p(46,2,z,WHITE_CARPET);}
+        // Below-grade benches for abandoned experiments, away from the descending stair.
+        for(int z:new int[]{-9,-3,3}){
+            table(-31,-11,z,3,GRAY_CONCRETE,IRON_BLOCK);
+            p(-30,-10,z,BREWING_STAND);p(-29,-10,z,SEA_LANTERN);
+        }
+        // Low guard rail at the shaft edge; the bottom and upper landings remain open.
+        for(int z=21;z<=23;z++){if(z!=23)p(-38,1,z,IRON_BARS);p(-32,1,z,IRON_BARS);}
+        for(int x=-44;x<=-41;x++)p(x,1,32,BARREL);
+    }
+    void goblinInterior(){
+        int f=HoldPiece.FLOOR;
+        // A disordered communal mess and treasure sorting room.
+        table(-44,f+1,3,7,DARK_OAK_PLANKS,DARK_OAK_FENCE);
+        for(int x=-44;x<=-38;x+=2)p(x,f+1,4,DARK_OAK_STAIRS);
+        p(-42,f+2,3,DECORATED_POT);p(-39,f+2,3,LANTERN);
+        box(-46,f+1,6,-44,f+2,8,COBBLED_DEEPSLATE);p(-45,f+3,7,SMOKER);
+        partitionX(39,f,7,25,6,16,COBBLED_DEEPSLATE,DEEPSLATE_BRICKS);
+        for(int z:new int[]{8,11,19}){p(44,f+1,z,RAW_GOLD_BLOCK);p(45,f+1,z,BARREL);}
+        p(44,f+2,11,LANTERN);
+    }
+    void mineInterior(){
+        int f=MinePiece.FLOOR;
+        // Foreman's desk, timber stock, broken equipment and a quiet side alcove.
+        table(29,f+1,-15,4,SPRUCE_PLANKS,DARK_OAK_FENCE);
+        p(30,f+2,-15,CARTOGRAPHY_TABLE);p(32,f+2,-15,LANTERN);
+        for(int z=-18;z<=-12;z+=2)p(38,f+1,z,DARK_OAK_LOG);
+        partitionX(-31,f,24,34,5,27,STONE,STRIPPED_DARK_OAK_LOG);
+        for(int z:new int[]{25,31}){p(-38,f+1,z,CRAFTING_TABLE);p(-37,f+1,z,BARREL);p(-38,f+2,z,LANTERN);}
+        box(-27,f+1,32,-25,f+1,32,RAW_COPPER_BLOCK);
+    }
+    void shipInterior(){
+        // Lower mess and captain's chart room; preserve original deck stairs and holds.
+        table(-34,4,-3,5,DARK_OAK_PLANKS,DARK_OAK_FENCE);
+        for(int x=-34;x<=-30;x+=2)p(x,4,-2,DARK_OAK_STAIRS);
+        p(-33,5,-3,DECORATED_POT);p(-30,5,-3,SOUL_LANTERN);
+        table(-33,11,-3,4,SPRUCE_PLANKS,DARK_OAK_FENCE);
+        p(-32,12,-3,CARTOGRAPHY_TABLE);p(-30,12,-3,SOUL_LANTERN);
+        for(int z=-5;z<=-3;z++)p(-28,11,z,BOOKSHELF);
+        for(int z:new int[]{-5,5}){
+            p(34,-1,z,BARREL);p(35,-1,z,SPRUCE_PLANKS);
+            p(34,0,z,SOUL_LANTERN);
+        }
+    }
 }

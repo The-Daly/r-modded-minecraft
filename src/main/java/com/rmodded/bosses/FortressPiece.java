@@ -25,7 +25,7 @@ final class FortressPiece extends StructurePiece {
     FortressPiece(BlockPos p,long seed) {
         super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=5;
+        this.architecture=6;
     }
     FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -86,6 +86,7 @@ final class FortressPiece extends StructurePiece {
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressGrand();
         if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).fortress();
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at).fortressScenery();
+        if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at).fortressInterior();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/nether_bridge"));
             if(architecture>=5 && clip.isInside(at(23,1,44))) createChest(world,clip,random,at(23,1,44),supply,null);
