@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · V8 synchronized; Legends sculpt V1",
-  "task": "ACTIVE: Legends & Dungeons sculpt V1; lab spawn fix passed separately, combined develop candidate in CI. V8 and Sean’s casino synchronized on develop. No playtest ZIP.",
+  "updated": "Dec 19, 2026 · Gallery coverage + Legends V2 concept",
+  "task": "ACTIVE: gallery integration (nine Legends dungeons, casino, lab); Legends V2 concept awaiting Sam's art approval. V1 boss CI passed. Lab terrain-stack regression reopened (23/24 crops); correction and gallery queued for validation.",
   "groups": {
     "Peppers": [
       [
@@ -280,6 +280,11 @@
         "Full modpack compatibility",
         1,
         "Pinned core playtest manifest, larger candidate manifest not runtime verified."
+      ],
+      [
+        "Required gallery coverage across features",
+        2,
+        "AGENTS.md standing rule staged in #73. Casino included; laboratory exhibit on #71. Future branches must add their own real pieces."
       ]
     ],
     "Industrial automation": [
@@ -349,8 +354,18 @@
       ],
       [
         "Original boss sculpt V1",
+        3,
+        "V1 at cb623d0a passed exact server CI 50456964989; client appearance still pending."
+      ],
+      [
+        "Nine dungeon gallery exhibits",
         2,
-        "Nine 256px atlases and 184 attached geometry pieces in #73; offline clay preview ready, actual client render and CI pending."
+        "Production pieces added in #73, including raised underground cutaways and ship basin; CI and client inspection pending."
+      ],
+      [
+        "Boss V2 concept approval",
+        1,
+        "Nine original concepts and animation direction proposed; no runtime art changes pending Sam approval."
       ]
     ],
     "Project REMMY lore": [
@@ -497,23 +512,32 @@
     "refinement_previous_ci_result": "success",
     "refinement_ci": 50454278126,
     "integration_branch": "feature/v8-playtest-integration",
-    "integration_revision": "bee3a6d0e559a5d082e9a02dbe596a2cfc6c482d",
+    "integration_revision": "8f3862c77f255ce6e295b9635acfbb36887bd9fd",
     "integration_pr": 71,
     "integration_ci_result": "pending",
-    "integration_previous_ci": 50456387391,
-    "integration_previous_ci_result": "success",
+    "integration_previous_ci": 50457009775,
+    "integration_previous_ci_result": "failure",
     "integration_ci": 50455704131,
     "develop_revision": "61915b80c3ab9038a18425fb8d263bd7f204c740",
     "develop_sync_pr": 72,
     "develop_sync_ci": 50456336802,
     "develop_sync_ci_result": "success",
     "legends_branch": "feature/legends-boss-sculpt",
-    "legends_revision": "cb623d0a57f9ecb91134a0b1a9ee70b41a0e4c68",
+    "legends_revision": "ed3a6d685a57c8d94b0bbd1d94abc84b85cc294a",
     "legends_pr": 73,
     "legends_ci": 50456964989,
-    "legends_ci_result": "pending"
+    "legends_ci_result": "pending",
+    "legends_previous_ci": 50456964989,
+    "legends_previous_ci_result": "success"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Gallery coverage and V2 art direction",
+      "state": "In validation",
+      "detail": "Added 9 actual dungeon pieces and casino to #73; laboratory exhibit on #71. V2 concept sheet archived, no new runtime boss art until approved. Prior lab combined terrain test found 23/24 crops; surface-height, moisture and lamps fix staged.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/73"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Legends & Dungeons sculpt V1 pushed",
