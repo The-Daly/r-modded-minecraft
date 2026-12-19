@@ -191,6 +191,30 @@ public class BossTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void dungeonBiomeThemes(GameTestHelper h) {
+        if(!net.neoforged.fml.ModList.get().isLoaded("biomesoplenty")) { h.succeed(); return; }
+        var registry=h.getLevel().registryAccess();
+        var biomes=registry.registryOrThrow(Registries.BIOME);
+        var structures=registry.registryOrThrow(Registries.STRUCTURE);
+        String[][] themes={{"forest_temple","rainforest"},{"goblin_stronghold","ominous_woods"},
+            {"desert_pyramid","dryland"},{"ruined_castle","highland"},{"ice_palace","tundra"},
+            {"abandoned_mine","crag"},{"volcanic_fortress","volcanic_plains"},{"military_bunker","grassland"}};
+        for(var pair:themes) {
+            var id=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("biomesoplenty",pair[1]);
+            var biome=biomes.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.BIOME,id));
+            var dungeon=structures.get(RModded.id(pair[0]));
+            h.assertTrue(dungeon!=null && dungeon.biomes().contains(biome),"BOP theme excluded: "+pair[0]+" / "+id);
+        }
+        var ocean=biomes.getHolderOrThrow(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN);
+        var ship=structures.get(RModded.id("haunted_warship"));
+        h.assertTrue(ship.biomes().contains(ocean),"Haunted warship lost deep ocean");
+        var plains=biomes.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(Registries.BIOME,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("biomesoplenty","grassland")));
+        h.assertTrue(!ship.biomes().contains(plains),"Haunted warship should not generate in inland grasslands");
+        h.succeed();
+    }
+
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
     public static void goblinHall(GameTestHelper h) {
         var level=h.getLevel();

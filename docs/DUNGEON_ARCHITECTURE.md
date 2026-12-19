@@ -17,3 +17,6 @@ This implementation is the first block-scale architectural pass within existing 
 | Military bunker | Concrete layered command block, raised watch structures, antenna and tinted windows |
 
 All changes are clipped to existing piece bounds and current chunks; no new flowing lava. New tests assert a distinctive block for each actual piece after serialization and placement. Run both standard and terrain GameTests; then inspect all nine in the singleplayer gallery with /remmy_gallery. Do not claim image-level fidelity or publish a playtest ZIP before exact CI/client review.
+
+## Natural biome placement
+Explicit optional Biomes O’ Plenty 1.21.1 biome IDs are verified against the upstream BOPBiomes registry. Existing vanilla and common tags are retained as compatibility fallbacks. The haunted warship remains ocean-only, since BOP does not register a dedicated overworld ocean in this registry, with the existing depth/water checks unchanged. Forest temple favors lush old woods, stronghold darker forests and hills, pyramid arid terrain, castle uplands, ice palace snowy regions, mine rocky forests and cliffs, fortress volcanic land, bunker open grasslands. Placement still obeys terrain and height checks. Verify frequency and correct landscape on fresh normal worlds; the gallery intentionally bypasses natural biome placement.
