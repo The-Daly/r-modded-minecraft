@@ -24,7 +24,7 @@ public final class Town extends Structure {
             int h=ground(c,x+dx,z+dz);
             if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>4) return Optional.empty();
         }
-        for(int edge:new int[]{-22,22}) for(int a=-22;a<=22;a+=11) {
+        for(int edge:new int[]{-30,30}) for(int a=-30;a<=30;a+=10) {
             for(int h:new int[]{ground(c,x+edge,z+a),ground(c,x+a,z+edge)})
                 if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>5) return Optional.empty();
         }
