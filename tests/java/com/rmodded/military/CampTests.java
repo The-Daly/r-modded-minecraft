@@ -319,6 +319,13 @@ public class CampTests {
                 var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
                 saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
             }
+            // The test starts use seeds 2 and 7, so rotate the local scene anchor.
+            int sx=fort?9:15, sz=fort?11:13;
+            for(int i=0;i<((fort?7:2)&3);i++) { int a=sx;sx=-sz;sz=a; }
+            h.assertTrue(level.getBlockState(center.offset(sx,1,sz)).is(Blocks.BARREL),"Missing roadside scenery after serialization");
+            int ex=0,ez=15;
+            for(int i=0;i<((fort?7:2)&3);i++) { int a=ex;ex=-ez;ez=a; }
+            h.assertTrue(level.isEmptyBlock(center.offset(ex,1,ez)),"Blocked central approach");
             int caches=0, armories=0;
             for(int x=-16;x<=16;x++) for(int z=-16;z<=16;z++) {
                 var p=center.offset(x,1,z);

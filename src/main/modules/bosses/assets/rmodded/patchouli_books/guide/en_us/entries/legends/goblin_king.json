@@ -1,0 +1,23 @@
+{
+  "name": "The Goblin King",
+  "category": "rmodded:legends",
+  "icon": "rmodded:goblin_crown",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A ring of broken cobblestone around a scaffold shaft marks a goblin stronghold. Climb down 18 blocks into the hall. The Goblin King sits on a gold dais at the far end with his hoard."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "War Cry: a raid horn sounds, then gremlins pour in around him. Treasure Dash: angry sparks and a snarl warn you a second before he charges and knocks you back. He stays within 14 blocks of his throne."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "From half health he hides behind his gremlins. While any are alive, golden flecks show he takes only a quarter of the damage. Clear the gremlins first. At a quarter health he speeds up and dashes more often."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Goblin Crown, loot and 5 to 15 Revival Money. Tap along the east wall for a cracked brick: a sealed cache sits behind it."
+    }
+  ]
+}

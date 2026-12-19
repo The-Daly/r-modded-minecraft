@@ -1,0 +1,23 @@
+{
+  "name": "The Forgotten Pharaoh",
+  "category": "rmodded:legends",
+  "icon": "rmodded:golden_scarab",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Stepped sandstone pyramids rise from deserts and badlands, capped with gold. Walk the corridor on one side into the tomb hall: four pillars, lanterns and a gold dais where the Forgotten Pharaoh waits."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Sand Curse: sand swirls and a dry rasp sounds about a second before he blinds and slows everyone within 10 blocks. At half health husk servants rise around him; no more than four walk at once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At a quarter health a life-drain aura wakes. Anyone within 5 blocks loses a heart every two seconds and he heals by the same amount. Back off and use guns or a bow to finish him."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Golden Scarab, loot and 5 to 15 Revival Money. A chiseled red sandstone block in the west wall of the hall hides a sealed burial cache."
+    }
+  ]
+}

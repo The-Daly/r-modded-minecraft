@@ -18,10 +18,12 @@ import com.rmodded.RModded;
 final class Camp extends StructurePiece {
     final boolean fort;
     final long seed;
+    final boolean scenery;
     Camp(BlockPos p,boolean fort,long seed) {
         super(MilitaryModule.PIECE.get(),0,box(p,16));
         this.fort=fort;
         this.seed=seed;
+        this.scenery=true;
     }
     private static BoundingBox box(BlockPos p,int r) {
         return new BoundingBox(p.getX()-r,p.getY()-6,p.getZ()-r,p.getX()+r,p.getY()+12,p.getZ()+r);
@@ -30,10 +32,12 @@ final class Camp extends StructurePiece {
         super(MilitaryModule.PIECE.get(),tag);
         fort=tag.getBoolean("Fort");
         seed=tag.getLong("Plan");
+        scenery=tag.getBoolean("Scenery");
     }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) {
         tag.putBoolean("Fort",fort);
         tag.putLong("Plan",seed);
+        tag.putBoolean("Scenery",scenery);
     }
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
@@ -235,6 +239,32 @@ final class Camp extends StructurePiece {
             int[][] posts={{west,wz+3},{east,ez+3},{-2,9},{2,9},{-2,-6},{2,-6}};
             for(int i=0;i<count;i++) sentry(posts[i][0],posts[i][1],i%4);
         }
+        // Keep the entrance and existing soldier posts open. New decoration is
+        // confined to the reserved footprint; old serialized starts are unchanged.
+        void perimeterScenery(boolean enclosed) {
+            int inner=enclosed?6:10, outer=enclosed?9:15;
+            int front=enclosed?10:12, back=enclosed?13:15;
+            int plan=(int)((seed>>>8)&3);
+            for(int side:new int[]{-1,1}) {
+                for(int x=3;x<=outer;x++) {
+                    put(side*x,0,back,Math.floorMod(x+plan,4)==0?COBBLESTONE:GRAVEL);
+                }
+                for(int x=inner;x<=outer;x++) for(int z=front;z<=back;z++) {
+                    put(side*x,0,z,(x+z)%3==0?ANDESITE:COARSE_DIRT);
+                    if((x==inner||x==outer)&&(z==front||z==back)) {
+                        pillar(side*x,z,3,SPRUCE_FENCE);
+                    }
+                    if(z<back) put(side*x,4,z,(x+z+plan)%4==0?BROWN_WOOL:GREEN_WOOL);
+                }
+                // An open rear edge links each shelter to the approach.
+                put(side*outer,1,front+1,BARREL);
+                put(side*outer,2,front+1,LANTERN);
+                boolean repair=(side<0)==((plan&1)==0);
+                put(side*(inner+1),1,front,repair?SMITHING_TABLE:CARTOGRAPHY_TABLE);
+                put(side*(inner+2),1,front,repair?ANVIL:COMPOSTER);
+                put(side*(inner+2),1,back-1,SPRUCE_SLAB);
+            }
+        }
         void build() {
             int r=boundingBox.getXSpan()/2;
             for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
@@ -250,7 +280,7 @@ final class Camp extends StructurePiece {
                 for(int y=1;y<=12;y++) put(x,y,z,AIR);
             }
             put(0,1,0,CAMPFIRE);
-            if(!fort && r>=16) { fieldCamp(); return; }
+            if(!fort && r>=16) { fieldCamp(); if(scenery) perimeterScenery(false); return; }
             for(int side:new int[]{-1,1}) {
                 int layout=(int)((seed>>>8)&3);
                 int x=side*(fort?9:4+(layout&1));
@@ -302,6 +332,7 @@ final class Camp extends StructurePiece {
             }
             for(int x=-3;x<=3;x++) put(x,7,15,GREEN_TERRACOTTA);
             armory();
+            if(scenery && r>=16) perimeterScenery(true);
         }
     }
 }
