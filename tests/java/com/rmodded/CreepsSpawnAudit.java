@@ -27,10 +27,14 @@ public class CreepsSpawnAudit {
                     entries++;
                 }
             }
+            if(id.toString().equals("biomesoplenty:grassland") || id.toString().equals("terralith:steppe"))
+                h.assertTrue(entries>=6,"Missing countryside mobs in "+id);
             counts.merge(id.getNamespace()+"/"+(entries==0?"empty":"present"),1,Integer::sum);
             if(entries==0 && id.getNamespace().equals("biomesoplenty") || id.getPath().equals("plains"))
                 System.out.println("CREEPS_CHECK "+id+" entries="+entries);
         }
+        for(String ns:new String[]{"biomesoplenty","terralith"})
+            if(counts.containsKey(ns+"/empty")) h.assertTrue(counts.getOrDefault(ns+"/present",0)>0,"No spawn coverage in "+ns);
         System.out.println("CREEPS_CHECK "+counts+" types="+types);
         h.assertTrue(!biomes.keySet().isEmpty(),"Missing biome registry");
         h.succeed();
