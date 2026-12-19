@@ -3,10 +3,8 @@ package com.rmodded.guns;
 import com.rmodded.RModded;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +13,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
-import net.neoforged.neoforge.client.event.RenderArmEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
@@ -27,7 +24,6 @@ import net.neoforged.neoforge.client.event.InputEvent;
 @EventBusSubscriber(modid=RModded.MODID,value=Dist.CLIENT)
 public final class GunsClient {
     private GunsClient() {}
-    private static final ResourceLocation SLEEVES=RModded.id("textures/entity/combat_sleeves.png");
     private static ItemStack previous=ItemStack.EMPTY;
     private static boolean cooling;
     private static float recoil,previousRecoil;
@@ -95,7 +91,12 @@ public final class GunsClient {
 
     @SubscribeEvent public static void hand(RenderHandEvent event) {
         if(scoping()) { event.setCanceled(true); return; }
-        if(event.getHand()!=InteractionHand.MAIN_HAND) return;
+        if(event.getHand()!=InteractionHand.MAIN_HAND) {
+            var player=Minecraft.getInstance().player;
+            if(player!=null && player.getMainHandItem().getItem() instanceof Arsenal.Gun
+                    && player.getOffhandItem().isEmpty()) event.setCanceled(true);
+            return;
+        }
         var stack=event.getItemStack();
         boolean gun=stack.getItem() instanceof Arsenal.Gun;
         if(!gun && !stack.is(Arsenal.BOWIE.get()) && !stack.is(Arsenal.BRASS.get()) && !(stack.getItem() instanceof Arsenal.Bomb)) return;
@@ -109,23 +110,14 @@ public final class GunsClient {
         float motion=previousRecoil+(recoil-previousRecoil)*event.getPartialTick();
         if(gun) { pose.translate(0,-motion*0.018F,motion*0.022F);
             pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F)); }
-        // Explicit first person arm draw: vanilla normally hides the arm while holding an item.
+        // The vanilla arm model is large in first person. Keep both arms in the
+        // weapon's coordinate frame, lower them, and scale to a compact grip.
         if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer && !mc.player.isInvisible()) {
-            pose.pushPose();
-            pose.translate(sign*0.54F,-0.68F-event.getEquipProgress()*0.45F,-0.64F);
-            pose.mulPose(Axis.YP.rotationDegrees(sign*20F));
-            pose.mulPose(Axis.XP.rotationDegrees(-72F));
-            if(sign>0) renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
-            else renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
-            pose.popPose();
-            if(gun && mc.player.getOffhandItem().isEmpty() && !stack.is(Arsenal.GLOCK.get()) && !stack.is(Arsenal.DEAGLE.get()) && !stack.is(Arsenal.SIDEARM.get()) && !stack.is(Arsenal.PISTOL.get())) {
-                pose.pushPose();
-                pose.translate(-sign*0.22F,-0.63F,-0.92F);
-                pose.mulPose(Axis.YP.rotationDegrees(-sign*30F));
-                pose.mulPose(Axis.XP.rotationDegrees(-83F));
-                if(sign>0) renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
-                else renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
-                pose.popPose();
+            float equip=event.getEquipProgress()*0.6F;
+            drawGrip(renderer,event,mc,sign,sign*0.59F,-0.78F-equip,-0.67F,0.54F,-78F,sign*8F);
+            if(gun && mc.player.getOffhandItem().isEmpty() && !stack.is(Arsenal.GLOCK.get())
+                    && !stack.is(Arsenal.DEAGLE.get()) && !stack.is(Arsenal.SIDEARM.get()) && !stack.is(Arsenal.PISTOL.get())) {
+                drawGrip(renderer,event,mc,-sign,sign*0.35F,-0.74F-equip,-1.12F,0.52F,-84F,-sign*12F);
             }
         }
         pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
@@ -135,19 +127,18 @@ public final class GunsClient {
         pose.popPose();
     }
 
-    @SubscribeEvent public static void arm(RenderArmEvent event) {
-        var player=event.getPlayer();
-        var hand=event.getArm()==player.getMainArm()?InteractionHand.MAIN_HAND:InteractionHand.OFF_HAND;
-        var item=player.getItemInHand(hand);
-        if(!(item.getItem() instanceof Arsenal.Gun) && !item.is(Arsenal.BOWIE.get())
-            && !item.is(Arsenal.BRASS.get()) && !item.is(Arsenal.FRAG.get()) && !item.is(Arsenal.SMOKE.get())) return;
-        if(!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
-        var sleeve=event.getArm()==HumanoidArm.RIGHT?renderer.getModel().rightSleeve:renderer.getModel().leftSleeve;
-        // Outer geometry follows the same vanilla hand pose and preserves the player's skin beneath it.
+    private static void drawGrip(PlayerRenderer renderer,RenderHandEvent event,Minecraft mc,float side,
+            float x,float y,float z,float scale,float pitch,float yaw) {
         var pose=event.getPoseStack();
         pose.pushPose();
-        sleeve.render(pose,event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(SLEEVES)),
-            event.getPackedLight(),OverlayTexture.NO_OVERLAY);
+        pose.translate(x,y,z);
+        pose.scale(scale,scale,scale);
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.mulPose(Axis.XP.rotationDegrees(pitch));
+        // PlayerRenderer already draws the skin and its sleeve. A second sleeve
+        // pass in RenderArmEvent previously produced intersecting oversized geometry.
+        if(side>0) renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
+        else renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
         pose.popPose();
     }
 
