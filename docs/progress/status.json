@@ -306,13 +306,13 @@
     "Legends and Dungeons": [
       [
         "Shared dungeon framework",
-        0,
-        "Persistent encounters, placement, optional loot and boss protection"
+        2,
+        "LegendBoss: arena leash and reset, no despawn, boss bar, phases, saved encounter state, per-player rewards with a 5% damage share, rmodded:bosses and c:bosses tags"
       ],
       [
         "Early boss trio",
-        0,
-        "Three original bosses and tailored dungeons"
+        2,
+        "Hollow Guardian (forest temple) and Goblin King (underground stronghold, guarded by gremlins, dash, sealed cache) done; Forgotten Pharaoh pending"
       ],
       [
         "Intermediate boss trio",

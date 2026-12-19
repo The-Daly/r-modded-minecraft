@@ -1,0 +1,100 @@
+package com.rmodded.bosses;
+
+import com.rmodded.RModded;
+import net.minecraft.core.*;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import static net.minecraft.world.level.block.Blocks.*;
+
+/** y=0 is the surface. The hall spans x,z in [-HALL,HALL] with its floor at FLOOR;
+ * a scaffold shaft at (0, SHAFT_Z) links it to the ruined shaft head above.
+ */
+final class HoldPiece extends StructurePiece {
+    static final int HALL=10, FLOOR=-18, CEILING=-10, SHAFT_Z=8;
+    final long seed;
+    HoldPiece(BlockPos p,long seed) {
+        super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
+        this.seed=seed;
+    }
+    HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    BlockPos surface() { return new BlockPos(boundingBox.minX()+HALL+3,boundingBox.minY()-FLOOR+1,boundingBox.minZ()+HALL+3); }
+    BlockPos at(int x,int y,int z) {
+        for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
+        return surface().offset(x,y,z);
+    }
+    BlockPos throne() { return at(0,FLOOR+1,-6); }
+    int cacheZ() { return (int)Math.floorMod(seed>>>3,13L)-6; }
+    /** Sealed alcove behind the cracked brick in the east wall, z picked by seed. */
+    BlockPos cache() { return at(HALL+2,FLOOR+1,cacheZ()); }
+    BlockPos crack() { return at(HALL+1,FLOOR+1,cacheZ()); }
+    boolean worn(int x,int y,int z,int pct) {
+        long h=seed^(x*0x9E3779B97F4A7C15L)^(y*0xC2B2AE3D27D4EB4FL)^(z*0x165667B19E3779F9L);
+        h^=h>>>29; h*=0xBF58476D1CE4E5B9L; h^=h>>>32;
+        return Math.floorMod(h,100L)<pct;
+    }
+
+    @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
+            RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
+        java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        // Hall shell: solid walls, floor and ceiling so caves and water stay out.
+        for(int x=-HALL-1;x<=HALL+1;x++) for(int z=-HALL-1;z<=HALL+1;z++) for(int y=FLOOR-1;y<=CEILING;y++) {
+            boolean shell=Math.abs(x)==HALL+1 || Math.abs(z)==HALL+1 || y==FLOOR-1 || y==CEILING;
+            Block b;
+            if(shell) b=worn(x,y,z,25)?MOSSY_COBBLESTONE:worn(x,y,z,40)?COBBLED_DEEPSLATE:DEEPSLATE_BRICKS;
+            else if(y==FLOOR) b=worn(x,y,z,20)?GRAVEL:worn(x,y,z,35)?COBBLED_DEEPSLATE:POLISHED_DEEPSLATE;
+            else b=AIR;
+            put.accept(at(x,y,z),b);
+        }
+        // Support pillars and floor lanterns.
+        for(int sx:new int[]{-1,1}) for(int sz:new int[]{-1,1}) {
+            for(int y=FLOOR+1;y<CEILING;y++) put.accept(at(sx*6,y,sz*5),y%3==0?CHISELED_DEEPSLATE:DEEPSLATE_TILES);
+            put.accept(at(sx*6+sx,FLOOR+1,sz*5),LANTERN);
+        }
+        // Throne dais with a small hoard.
+        for(int x=-2;x<=2;x++) for(int z=-9;z<=-5;z++) put.accept(at(x,FLOOR,z),z<=-8?GOLD_BLOCK:POLISHED_BLACKSTONE_BRICKS);
+        put.accept(at(0,FLOOR+1,-9),GILDED_BLACKSTONE);
+        put.accept(at(-1,FLOOR+1,-9),GILDED_BLACKSTONE);
+        put.accept(at(1,FLOOR+1,-9),GILDED_BLACKSTONE);
+        for(int sx:new int[]{-1,1}) { put.accept(at(sx*8,FLOOR+1,-8),RAW_GOLD_BLOCK); put.accept(at(sx*8,FLOOR+1,8),COBWEB); }
+        // Shaft: 3x3 walled tube with a scaffold column, from the hall up through the surface.
+        for(int y=CEILING;y<=0;y++) for(int x=-2;x<=2;x++) for(int z=SHAFT_Z-2;z<=SHAFT_Z+2;z++) {
+            boolean wall=Math.abs(x)==2 || Math.abs(z-SHAFT_Z)==2;
+            if(y==CEILING && !wall) { put.accept(at(x,y,z),AIR); continue; }
+            put.accept(at(x,y,z),wall?(worn(x,y,z,30)?MOSSY_COBBLESTONE:COBBLESTONE):AIR);
+        }
+        for(int y=FLOOR+1;y<=0;y++) put.accept(at(0,y,SHAFT_Z),SCAFFOLDING);
+        // Ruined shaft head on the surface.
+        for(int x=-3;x<=3;x++) for(int z=SHAFT_Z-3;z<=SHAFT_Z+3;z++) {
+            boolean ring=Math.abs(x)==3 || Math.abs(z-SHAFT_Z)==3;
+            if(!ring) continue;
+            int h=worn(x,1,z,50)?1:worn(x,2,z,50)?2:3;
+            for(int y=1;y<=h;y++) put.accept(at(x,y,z),worn(x,y,z,40)?MOSSY_COBBLESTONE:COBBLESTONE);
+        }
+        for(int sx:new int[]{-1,1}) for(int y=1;y<=4;y++) put.accept(at(sx*3,y,SHAFT_Z+3),y==4?CHISELED_STONE_BRICKS:STONE_BRICKS);
+        // Secret cache behind a cracked brick.
+        var cache=cache();
+        int cz=cacheZ();
+        for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
+            if(!(dx==2 && dy==0 && dz==0)) put.accept(at(HALL+dx,FLOOR+1+dy,cz+dz),DEEPSLATE_BRICKS);
+        if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/hold_cache")),null);
+        put.accept(crack(),CRACKED_DEEPSLATE_BRICKS);
+        // The king.
+        var home=throne();
+        if(clip.isInside(home) && world.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var king=BossesModule.GOBLIN_KING.get().create(world.getLevel());
+            if(king!=null) {
+                king.moveTo(home.getBottomCenter());
+                king.bind(home);
+                world.addFreshEntity(king);
+            }
+        }
+    }
+}

@@ -1,0 +1,256 @@
+package com.rmodded.bosses;
+
+import com.rmodded.RModded;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+@GameTestHolder("rmodded")
+@PrefixGameTestTemplate(false)
+public class BossTests {
+    private static HollowGuardian boss(GameTestHelper h,BlockPos home) {
+        var boss=BossesModule.HOLLOW_GUARDIAN.get().create(h.getLevel());
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        h.getLevel().addFreshEntity(boss);
+        return boss;
+    }
+    private static Player player(GameTestHelper h,BlockPos at) {
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        p.moveTo(at.getBottomCenter());
+        return p;
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void templeArena(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("forest_temple"));
+        h.assertTrue(site!=null,"Forest temple not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x-12,origin.z-12);
+        var center=new BlockPos(chunk.getMiddleBlockX(),75,chunk.getMiddleBlockZ());
+        var piece=new TemplePiece(center,0x7e3bL<<2);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Temple did not survive save");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
+        h.assertTrue(level.getBlockState(cache.above()).is(Blocks.MOSSY_COBBLESTONE),"Cache not hidden under a loose block");
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var bosses=level.getEntitiesOfClass(HollowGuardian.class,new net.minecraft.world.phys.AABB(center).inflate(20));
+            if(bosses.isEmpty()) bosses=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof HollowGuardian g && g.distanceToSqr(center.getCenter())<400).map(e->(HollowGuardian)e).toList();
+            h.assertTrue(bosses.size()==1,"Expected one guardian, found "+bosses.size());
+            var g=bosses.getFirst();
+            h.assertTrue(piece.at(0,1,0).equals(g.home()),"Guardian not bound to the dais");
+            h.assertTrue(!g.removeWhenFarAway(100000) && g.isPersistenceRequired(),"Guardian may despawn");
+            g.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void bossLeashAndReset(GameTestHelper h) {
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var g=boss(h,home);
+        try {
+            g.teleportTo(home.getX()+40,home.getY(),home.getZ());
+            g.aiStep();
+            h.assertTrue(g.distanceToSqr(home.getCenter())<4,"Guardian not pulled back to its arena");
+            var attacker=player(h,home.offset(3,0,0));
+            g.hurt(h.getLevel().damageSources().playerAttack(attacker),60);
+            h.assertTrue(g.damageDealt().getOrDefault(attacker.getUUID(),0F)>50,"Damage not tracked");
+            g.setHealth(g.getMaxHealth()*0.4F);
+            g.aiStep();
+            h.assertTrue(g.phase()==1 && g.liveAdds()==3,"Phase one did not call 3 adds: phase "+g.phase()+" adds "+g.liveAdds());
+            h.assertTrue(g.callAdds(h.getLevel(),10)==1 && g.liveAdds()==HollowGuardian.MAX_ADDS,"Adds not bounded");
+            g.setHealth(g.getMaxHealth()*0.2F);
+            g.aiStep();
+            h.assertTrue(g.phase()==2,"Did not enrage");
+            var copy=BossesModule.HOLLOW_GUARDIAN.get().create(h.getLevel());
+            copy.load(g.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            h.assertTrue(copy.phase()==2 && home.equals(copy.home()) && copy.damageDealt().size()==1,"Encounter state lost on reload");
+            copy.discard();
+            g.reset();
+            h.assertTrue(g.getHealth()==g.getMaxHealth() && g.phase()==0 && g.damageDealt().isEmpty() && g.liveAdds()==0,"Reset incomplete");
+        } finally {
+            h.getLevel().getEntitiesOfClass(com.rmodded.creatures.Gnome.class,g.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            g.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void rootSlam(GameTestHelper h) {
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var g=boss(h,home);
+        var near=player(h,home.offset(3,0,0));
+        var far=player(h,home.offset(9,0,0));
+        int hit=g.slam(h.getLevel(),List.of(near,far));
+        h.assertTrue(hit==1,"Slam should hit exactly the near player, hit "+hit);
+        h.assertTrue(near.getHealth()<near.getMaxHealth() && near.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"Near player not slammed");
+        h.assertTrue(far.getHealth()==far.getMaxHealth() && !far.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),"Far player was hit");
+        h.assertTrue(HollowGuardian.SLAM_WINDUP>=20,"Slam needs at least a second of warning");
+        g.discard();
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void perPlayerRewards(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var g=boss(h,home);
+        var sam=player(h,home.offset(2,0,0));
+        var sean=player(h,home.offset(-2,0,0));
+        var bystander=player(h,home.offset(0,0,2));
+        var src=level.damageSources();
+        g.hurt(src.playerAttack(sam),40);
+        g.invulnerableTime=0;
+        g.hurt(src.playerAttack(sean),40);
+        g.invulnerableTime=0;
+        g.hurt(src.playerAttack(bystander),2);
+        Map<UUID,Player> who=Map.of(sam.getUUID(),sam,sean.getUUID(),sean,bystander.getUUID(),bystander);
+        int rewarded=g.rewardParticipants(level,who::get);
+        h.assertTrue(rewarded==2,"Expected two rewarded players, got "+rewarded);
+        var heart=BossesModule.HOLLOW_HEART.get();
+        h.assertTrue(sam.getInventory().countItem(heart)==1 && sean.getInventory().countItem(heart)==1,"Each fighter needs their own trophy");
+        h.assertTrue(bystander.getInventory().countItem(heart)==0,"Token damage earned a reward");
+        h.assertTrue(g.rewardParticipants(level,who::get)==0,"Rewards paid twice");
+        g.discard();
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void templeOverworldSite(GameTestHelper h) {
+        var level=h.getLevel();
+        var registry=level.registryAccess();
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"}}) {
+        var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
+        var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
+        var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
+                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var generator=new NoiseBasedChunkGenerator(biomes,settings);
+        for(long seed:new long[]{170126L,824913L,419207L}) {
+            boolean found=false;
+            var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
+            for(int x=-6;x<=6 && !found;x++) for(int z=-6;z<=6 && !found;z++) {
+                var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
+                var start=temple.generate(registry,generator,biomes,random,level.getStructureManager(),seed,chunk,0,level,temple.biomes()::contains);
+                if(start.isValid()) {
+                    System.out.println(pair[0]+" natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
+                    found=true;
+                }
+            }
+            h.assertTrue(found,"No "+pair[0]+" candidate for seed "+seed);
+        }
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void goblinHall(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("goblin_stronghold"));
+        h.assertTrue(site!=null,"Goblin stronghold not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x+12,origin.z-12);
+        var surface=new BlockPos(chunk.getMiddleBlockX(),90,chunk.getMiddleBlockZ());
+        var piece=new HoldPiece(surface,0x6017L<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Stronghold did not survive save");
+        h.assertTrue(piece.surface().equals(surface),"Surface anchor drifted");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int y=HoldPiece.FLOOR+1;y<=0;y++)
+            h.assertTrue(level.getBlockState(piece.at(0,y,HoldPiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
+        h.assertTrue(level.getBlockState(piece.crack()).is(Blocks.CRACKED_DEEPSLATE_BRICKS),"No cracked brick in front of the cache");
+        for(var d:net.minecraft.core.Direction.values()) {
+            var n=cache.relative(d);
+            if(n.equals(piece.crack())) continue;
+            h.assertTrue(level.getBlockState(n).isSolidRender(level,n),"Cache exposed on side "+d);
+        }
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var kings=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof GoblinKing k && k.distanceToSqr(surface.getCenter())<40*40).map(e->(GoblinKing)e).toList();
+            h.assertTrue(kings.size()==1,"Expected one king, found "+kings.size());
+            h.assertTrue(piece.throne().equals(kings.getFirst().home()),"King not bound to the throne");
+            kings.forEach(GoblinKing::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void goblinGuard(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var king=BossesModule.GOBLIN_KING.get().create(level);
+        king.moveTo(home.getBottomCenter());
+        king.bind(home);
+        level.addFreshEntity(king);
+        try {
+            var attacker=player(h,home.offset(2,0,0));
+            h.assertTrue(!king.guarded(),"Guarded before phase one");
+            king.setHealth(king.getMaxHealth()*0.45F);
+            king.aiStep();
+            h.assertTrue(king.phase()==1 && king.liveAdds()==4 && king.guarded(),"Phase one should call 4 gremlins and guard");
+            float before=king.getHealth();
+            king.hurt(level.damageSources().playerAttack(attacker),20);
+            float guardedLoss=before-king.getHealth();
+            h.assertTrue(Math.abs(guardedLoss-20*GoblinKing.GUARDED)<1.5F,"Guard did not reduce damage: "+guardedLoss);
+            h.assertTrue(king.warCry(level,10)==2 && king.liveAdds()==GoblinKing.MAX_ADDS,"War cry not bounded");
+            level.getEntitiesOfClass(com.rmodded.creatures.Gremlin.class,king.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            h.assertTrue(!king.guarded(),"Still guarded with no gremlins");
+            king.invulnerableTime=0;
+            before=king.getHealth();
+            king.hurt(level.damageSources().playerAttack(attacker),20);
+            h.assertTrue(before-king.getHealth()>guardedLoss*2,"Unguarded damage not restored");
+            var near=player(h,home.offset(3,0,0));
+            var far=player(h,home.offset(12,0,0));
+            h.assertTrue(king.treasureDash(near) && near.getHealth()<near.getMaxHealth(),"Dash missed a close target");
+            h.assertTrue(!king.treasureDash(far) && far.getHealth()==far.getMaxHealth(),"Dash hit a distant target");
+        } finally {
+            level.getEntitiesOfClass(com.rmodded.creatures.Gremlin.class,king.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            king.discard();
+        }
+        h.succeed();
+    }
+}
