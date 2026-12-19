@@ -22,6 +22,8 @@ public final class MilitaryModule {
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
     static final DeferredHolder<StructureType<?>, StructureType<Outpost>> TYPE = SITES.register("outpost", () -> () -> Outpost.CODEC);
     static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("camp", () -> (context,tag) -> new Camp(tag));
+    static final DeferredHolder<StructureType<?>, StructureType<Headquarters>> HQ_TYPE = SITES.register("headquarters", () -> () -> Headquarters.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> HQ_PIECE = PIECES.register("hq_compound", () -> (context,tag) -> new Compound(tag));
 
     private static final ModConfigSpec.Builder CONFIG=new ModConfigSpec.Builder();
     static final ModConfigSpec.DoubleValue WILD=CONFIG.defineInRange("wildernessChancePerMinute",0.08,0,1);
@@ -39,6 +41,12 @@ public final class MilitaryModule {
     static final ModConfigSpec.IntValue WAVE_COOLDOWN=CONFIG.defineInRange("reinforcementCooldownTicks",600,200,6000);
     static final ModConfigSpec.IntValue LOCAL_CAP=CONFIG.defineInRange("reinforcementLocalPopulationCap",24,8,64);
 
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece preview(net.minecraft.core.BlockPos center,boolean fort,long plan) {
+        return new Camp(center,fort,plan);
+    }
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece previewHeadquarters(net.minecraft.core.BlockPos center,long plan) {
+        return new Compound(center,plan);
+    }
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
         com.rmodded.guns.Arsenal.init(modBus);
@@ -54,3 +62,4 @@ public final class MilitaryModule {
             .add(Attributes.ATTACK_DAMAGE,1).build());
     }
 }
+

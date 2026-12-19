@@ -40,6 +40,23 @@ public class ShipTests {
         h.succeed();
     }
 
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=100)
+    public static void buoyancy(GameTestHelper h) {
+        var level=h.getLevel();
+        var center=h.absolutePos(new BlockPos(0,5,0)).offset(0,0,20);
+        for(int x=-4;x<=4;x++) for(int z=-4;z<=4;z++)
+            for(int y=-5;y<=0;y++) level.setBlock(center.offset(x,y,z),Blocks.WATER.defaultBlockState(),2);
+        for(var type:java.util.List.of(ShipsModule.SLOOP.get(),ShipsModule.GALLEON.get())) {
+            var ship=type.create(level);
+            ship.setPos(center.getX()+0.5,center.getY()-3,center.getZ()+0.5);
+            for(int i=0;i<60;i++) ship.tick();
+            h.assertTrue(ship.getY()>center.getY()+0.2 && ship.getY()<center.getY()+1.4,
+                "Hull failed to recover and float: "+ship.getY()+" surface "+center.getY());
+            ship.discard();
+        }
+        h.succeed();
+    }
+
     @GameTest(template="empty",templateNamespace="rmodded")
     public static void cargo(GameTestHelper h) {
         var ship=ShipsModule.GALLEON.get().create(h.getLevel());

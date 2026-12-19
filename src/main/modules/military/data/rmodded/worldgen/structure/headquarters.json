@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:headquarters",
+  "biomes": "#rmodded:has_outpost",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

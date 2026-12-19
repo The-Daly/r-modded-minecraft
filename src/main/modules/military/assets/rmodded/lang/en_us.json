@@ -4,7 +4,14 @@
   "marine.rmodded.hostile": "Red Fleet",
   "marine.rmodded.toll": "Gold Caps",
   "marine.rmodded.demand": "Gold Caps demand %1$s Revival Money. Gather within %2$s blocks of the payer. Use Money on a guard within 15 seconds or stay clear!",
-  "marine.rmodded.paid": "Passage granted. This patrol has been paid. Keep your weapons down.",
+  "marine.rmodded.paid": "Passage granted. Watch for blue on the left arm. Keep your weapons down.",
   "marine.rmodded.refused": "This patrol refuses payment.",
-  "marine.rmodded.greeting": "Safe travels. Watch for the red helmets."
+  "marine.rmodded.greeting": "Right band shows the squad. Left band shows your standing. Green is friendly, red is hostile, gold means pay, blue means paid.",
+  "marine.rmodded.russian_expeditionary.friendly": "Northern Liaison",
+  "marine.rmodded.russian_expeditionary.hostile": "Iron Steppe Column",
+  "marine.rmodded.russian_expeditionary.toll": "Steppe Checkpoint",
+  "marine.rmodded.free_company.friendly": "Free Company Escort",
+  "marine.rmodded.free_company.hostile": "Dust Raiders",
+  "marine.rmodded.free_company.toll": "Free Company Toll",
+  "marine.rmodded.commander": "Commander of the %s"
 }
