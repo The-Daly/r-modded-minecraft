@@ -30,8 +30,8 @@ public final class CasinoClient {
         StaffRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
             super(ctx,new StaffModel(layer(false,0,0).bakeRoot()),0.5F);
             bouncer=this.model;
-            hostess=new StaffModel(layer(true,3.6F,11).bakeRoot());
-            float[] chests={3.1F,2.8F,3.5F,3.0F,3.3F};
+            hostess=new StaffModel(layer(true,4.6F,11).bakeRoot());
+            float[] chests={3.9F,3.5F,4.2F,3.7F,4.0F};
             float[] skirts={6,8,9,7,10};
             for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,chests[i],skirts[i]).bakeRoot());
             cardHost=new StaffModel(layer(true,2.3F,5).bakeRoot());
@@ -57,7 +57,9 @@ public final class CasinoClient {
         var mesh=new MeshDefinition();
         var root=mesh.getRoot();
         var head=root.addOrReplaceChild("head",CubeListBuilder.create()
-            .texOffs(0,0).addBox(-4,-8,-4,8,8,8),PartPose.ZERO);
+            .texOffs(0,0).addBox(-3.6F,-8,-3.6F,7.2F,7,7.2F)
+            .texOffs(8,12).addBox(-2.9F,-1,-3.1F,5.8F,1.2F,6.2F)
+            .texOffs(20,16).addBox(-1.5F,0,-1.4F,3,2,2.8F),PartPose.ZERO);
         if(performer) {
             head.addOrReplaceChild("hair_back",CubeListBuilder.create()
                 .texOffs(8,0).addBox(-4.3F,-8,3.2F,8.6F,11,1.5F),PartPose.ZERO);
@@ -70,12 +72,26 @@ public final class CasinoClient {
             .texOffs(16,16).addBox(performer?-3.6F:-4.5F,0,-2,performer?7.2F:9,10,4)
             .texOffs(20,27).addBox(performer?-2.9F:-4.5F,7.5F,-2.2F,performer?5.8F:9,4.5F,4.4F),PartPose.ZERO);
         if(performer) {
-            torso.addOrReplaceChild("chest_left",CubeListBuilder.create()
-                .texOffs(20,22).addBox(-3.8F,-2.1F,-chestDepth,3.8F,4.4F,chestDepth),PartPose.offset(-0.1F,3.8F,-2));
-            torso.addOrReplaceChild("chest_right",CubeListBuilder.create()
-                .texOffs(24,22).addBox(0,-2.1F,-chestDepth,3.8F,4.4F,chestDepth),PartPose.offset(0.1F,3.8F,-2));
-            torso.addOrReplaceChild("skirt",CubeListBuilder.create()
-                .texOffs(20,28).addBox(-4.5F,0,-2.5F,9,skirtLength,5),PartPose.offset(0,10,0));
+            for(boolean right:new boolean[]{false,true}) {
+                var sculpt=CubeListBuilder.create();
+                for(int iy=0;iy<5;iy++) for(int ix=0;ix<4;ix++) {
+                    float dx=(ix-1.5F)/2.2F,dy=(iy-2F)/2.7F;
+                    float round=1-dx*dx-dy*dy;
+                    if(round<=0) continue;
+                    float projection=chestDepth*(float)Math.sqrt(round);
+                    sculpt.texOffs((right?24:20)+ix,22+iy)
+                        .addBox(ix-2F,iy-2F,-projection,0.98F,0.98F,projection+0.15F);
+                }
+                torso.addOrReplaceChild(right?"chest_right":"chest_left",sculpt,
+                    PartPose.offset(right?2F:-2F,3.8F,-2));
+            }
+            var tiers=CubeListBuilder.create();
+            for(int y=0;y<(int)skirtLength;y++) {
+                float flare=y/skirtLength;
+                float width=7.5F+flare*3.2F;
+                tiers.texOffs(20,28).addBox(-width/2,y,-2.35F-flare*0.4F,width,0.98F,4.7F+flare*0.8F);
+            }
+            torso.addOrReplaceChild("skirt",tiers,PartPose.offset(0,10,0));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
