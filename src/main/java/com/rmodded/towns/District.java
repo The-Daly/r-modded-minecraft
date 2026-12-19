@@ -185,8 +185,34 @@ final class District extends StructurePiece {
                 if(edge==3 && (Math.abs(a)+Math.abs(b))%3==0)
                     put(x+a,1,z+b,(a+b)%2==0?FLOWER_POT:OAK_LEAVES);
             }
-            column(x,z,1,2,style.post);
-            put(x,3,z,SEA_LANTERN);
+            switch(style) {
+                case ORCHARD -> {
+                    column(x,z,1,3,OAK_LOG);
+                    for(int a=-2;a<=2;a++) for(int b=-2;b<=2;b++)
+                        if(Math.abs(a)+Math.abs(b)<4) put(x+a,4,z+b,OAK_LEAVES);
+                    put(x,5,z,OAK_LEAVES);
+                }
+                case TIMBER -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,a==0 && b==0?CAMPFIRE:SPRUCE_SLAB);
+                    for(int a:new int[]{-2,2}) column(x+a,z,1,3,SPRUCE_FENCE);
+                    put(x-2,4,z,LANTERN);
+                }
+                case FORGE -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,POLISHED_BLACKSTONE_BRICKS);
+                    column(x,z,2,4,CHISELED_STONE_BRICKS);
+                    put(x,5,z,LANTERN);
+                    put(x+2,1,z,ANVIL);
+                }
+                case ARCHIVE -> {
+                    for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++)
+                        put(x+a,1,z+b,CALCITE);
+                    column(x,z,2,4,QUARTZ_PILLAR);
+                    put(x,5,z,SEA_LANTERN);
+                    put(x-2,1,z,LECTERN);
+                }
+            }
             for(int side:new int[]{-1,1}) {
                 put(x+side*2,1,z,OAK_STAIRS);
                 put(x,1,z+side*2,style==Style.ORCHARD?COMPOSTER:BARREL);
