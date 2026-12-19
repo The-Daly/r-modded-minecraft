@@ -152,6 +152,76 @@ final class Camp extends StructurePiece {
             put(0,1,-14,LECTERN);
             put(0,2,-15,SEA_LANTERN);
         }
+        // All coordinates are local to the camp. Plan selection must match across chunk boundaries.
+        void fieldCamp() {
+            int plan=(int)((seed>>>8)&3);
+            int west=plan==1?-9:-6;
+            int east=plan==2?9:6;
+            int wz=plan==3?-2:-4;
+            int ez=plan==1?-1:-4;
+            int aid=plan==1 || plan==3 ? -7 : 7;
+            operations();
+            tent(west,wz);
+            tent(east,ez);
+            chest(west,wz,"field_supplies");
+            tower(-aid,8);
+            put(-aid,10,8,canvas);
+            tent(aid,6);
+            put(aid,1,5,BARREL);
+            put(aid-1,1,6,BREWING_STAND);
+            put(aid+1,1,6,WHITE_WOOL);
+            put(aid+1,2,6,LANTERN);
+            put(aid,1,6,WHITE_CARPET);
+            for(int side:new int[]{-1,1}) {
+                for(int x=-10;x<=10;x++)
+                    if(Math.abs(x)>(side>0?2:6)) pillar(x,11*side,1+(Math.abs(x)%4==0?1:0),SPRUCE_LOG);
+                pillar(2*side,11,3,SPRUCE_FENCE);
+                put(2*side,4,11,LANTERN);
+                put(side*2,1,3,SPRUCE_LOG);
+            }
+            switch(plan) {
+                case 0 -> { // Covered mess with open sides and benches.
+                    for(int x=-4;x<=4;x++) for(int z=5;z<=9;z++) {
+                        put(x,5,z,x%2==0?canvas:LIGHT_GRAY_WOOL);
+                        if(Math.abs(x)==4 && (z==5 || z==9)) pillar(x,z,4,SPRUCE_FENCE);
+                        if(Math.abs(x)==3 && z>5 && z<9) put(x,1,z,SPRUCE_SLAB);
+                    }
+                    put(0,4,7,GLOWSTONE);
+                    put(-4,1,7,SMOKER);
+                    put(4,1,7,CAULDRON);
+                }
+                case 1 -> { // Relay yard and map desk.
+                    for(int x:new int[]{-12,-8}) pillar(x,-8,10,IRON_BARS);
+                    for(int x=-12;x<=-8;x++) put(x,9,-8,IRON_BARS);
+                    put(-12,11,-8,REDSTONE_TORCH);
+                    put(-8,11,-8,REDSTONE_TORCH);
+                    put(-10,1,-7,CARTOGRAPHY_TABLE);
+                    put(-11,1,-7,BARREL);
+                    put(-11,2,-7,LANTERN);
+                }
+                case 2 -> { // Second watchtower overlooking the northern approach.
+                    tower(-12,-7);
+                    put(-12,10,-7,canvas);
+                    for(int x=8;x<=12;x++) pillar(x,3,1,STONE_BRICKS);
+                    put(12,2,3,LANTERN);
+                }
+                default -> { // Freight checkpoint with a clear three-block gate.
+                    for(int x=-4;x<=4;x++) {
+                        put(x,6,11,STRIPPED_SPRUCE_LOG);
+                        put(x,7,11,canvas);
+                        if(Math.abs(x)==4) pillar(x,11,5,STONE_BRICKS);
+                        if(Math.abs(x)==3) {
+                            put(x,1,8,BARREL);
+                            put(x,1,9,COMPOSTER);
+                            put(x,2,8,LANTERN);
+                        }
+                    }
+                }
+            }
+            int count=4+(int)((seed>>>12)%3);
+            int[][] posts={{west,wz+3},{east,ez+3},{-2,9},{2,9},{-2,-6},{2,-6}};
+            for(int i=0;i<count;i++) sentry(posts[i][0],posts[i][1],i%4);
+        }
         void build() {
             int r=boundingBox.getXSpan()/2;
             for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
@@ -169,6 +239,7 @@ final class Camp extends StructurePiece {
             put(-2,6,1,canvas);
             put(-1,6,1,canvas);
             put(-2,5,1,canvas);
+            if(!fort && r>=16) { fieldCamp(); return; }
             for(int side:new int[]{-1,1}) {
                 int layout=(int)((seed>>>8)&3);
                 int x=side*(fort?9:4+(layout&1));
@@ -197,13 +268,6 @@ final class Camp extends StructurePiece {
                     put(2*side,4,11,LANTERN);
                     if(r<16) for(int i=4;i<=8;i++) put(side*i,1,-9,i%2==0?BARREL:SPRUCE_PLANKS);
                     if(r<16) put(side*6,2,-9,canvas);
-                }
-                if(r>=16) {
-                    operations();
-                    int guards=4+(int)((seed>>>12)%3);
-                    int[][] posts={{-9,3},{9,3},{-6,-6},{6,-6}};
-                    for(int i=0;i<guards-2;i++)
-                        sentry(posts[i][0],posts[i][1],i%4);
                 }
                 put(-4,1,4,SMOKER);
                 put(-5,1,4,CAULDRON);
