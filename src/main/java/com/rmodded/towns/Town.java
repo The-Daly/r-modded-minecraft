@@ -30,10 +30,6 @@ public final class Town extends Structure {
         }
         int variant=c.random().nextInt(128);
         int radius=30;
-        for(int dx=-30;dx<=30;dx+=6) for(int dz=-30;dz<=30;dz+=6) {
-            int h=ground(c,x+dx,z+dz);
-            if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>5) return Optional.empty();
-        }
         // A larger district only fits broad, gently sloping sites. Fall back to a
         // standard town rather than deleting mountains or rejecting the settlement.
         if((variant&16)!=0) {
