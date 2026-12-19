@@ -217,7 +217,7 @@ try {
 } catch { $('sync').textContent = 'Export before closing. Local storage unavailable.'; }
 drawProgress(D.progress); drawFeats(); drawList();
 const local = ['127.0.0.1','localhost'].includes(location.hostname);
-const endpoint = local ? 'status.json' : 'https://raw.githubusercontent.com/The-Daly/r-modded-minecraft/feature/modern-hq-playtest/docs/progress/status.json';
+const endpoint = local ? 'status.json' : 'https://raw.githubusercontent.com/The-Daly/r-modded-minecraft/develop/docs/progress/status.json';
 async function refresh(){
   try {
     const res = await fetch(endpoint, {cache:'no-store',signal:AbortSignal.timeout(4500)});

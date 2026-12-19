@@ -27,6 +27,7 @@ public final class RModded {
         com.rmodded.peppers.PeppersModule.init(modBus, container);
         com.rmodded.towns.TownsModule.init(modBus, container);
         com.rmodded.guide.GuideModule.init(modBus, container);
+        com.rmodded.casino.CasinoModule.init(modBus, container);
         com.rmodded.mutations.MutationsModule.init(modBus, container);
     }
 

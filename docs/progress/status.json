@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 18, 2026 · Modern HQ build 87639229",
-  "task": "NEXT: civilian population art + organic village layouts; review Sean's separately validated branches. Latest playtest CI 60/60 + 60/60. Scores track milestone progress, not a promise of release readiness.",
+  "updated": "2026-12-19",
+  "task": "Legends & Dungeons custom boss art; synchronize existing V8 and Sean's develop work through tested PR.",
   "groups": {
     "Peppers": [
       [
@@ -22,6 +22,11 @@
         "3D pepper assets and organized creative tab",
         3,
         "Candidate #67; check icons, crop harvesting and trade in survival."
+      ],
+      [
+        "Revised chili, seed and boat inventory-icon concepts",
+        1,
+        "Concepts approved in chat; implement and visually verify separately."
       ]
     ],
     "Volcanoes": [
@@ -85,7 +90,7 @@
       [
         "Mutated wildlife",
         3,
-        "Separate branch feature/mutated-wildlife (CI 50424726709 passed); merge safely and test natural spawning."
+        "#71 staged existing feature; combined CI greenhouse regression patch awaiting rerun. Check natural spawns in normal worlds."
       ]
     ],
     "Ships": [
@@ -108,6 +113,11 @@
         "Ship upgrade and combat polish",
         2,
         "Existing fittings; tune controls, storage and equipment after playtest."
+      ],
+      [
+        "New sloop/galleon visual concept",
+        1,
+        "Inventory-icon design approved; adapt to original in-world models and inspect seating/waterline."
       ]
     ],
     "Weather": [
@@ -140,18 +150,18 @@
       ],
       [
         "Organic randomized house placement",
-        0,
-        "NEXT: seeded offsets, varied facing, non-grid streets, safe setbacks, terrain-following lots and unique interiors."
+        3,
+        "#68: seeded roads and varied building lots, 61/97-block layouts, old saves preserved; workflow 50451379156 passed. Inspect forest/town generation in client."
       ],
       [
         "Traveling peddlers",
         3,
-        "Branch feature/towns-quests; CI passed separately, not in #67."
+        "#71 staged existing feature with source and tests; combined CI greenhouse regression patch awaiting rerun. Inspect trading and visit frequency in normal world."
       ],
       [
         "Daily requests and friendship",
         3,
-        "Branch feature/towns-quests; CI passed separately, not in #67."
+        "#71 staged existing feature, retained newer gallery preview and town layout. combined CI greenhouse regression patch awaiting rerun; two-player friendship test needed."
       ]
     ],
     "Military": [
@@ -220,14 +230,19 @@
         "#67: original game assets; user visual refinements ongoing."
       ],
       [
+        "V8 weapons visual overhaul",
+        3,
+        "Sam provisionally approved the V8 review renders; further art redesign deferred. Static art checks passed. Use V8 resource pack with the new JAR; native Minecraft visuals not accepted yet."
+      ],
+      [
         "ADS, scope and recoil",
         3,
-        "#67: left-click fire, right-click aim; scopes working in prior playtest, check arms and sight alignment."
+        "#70: reduced visual/camera motion, shared local pivot, bounded decay; latest CI passed. Client sight alignment pending."
       ],
       [
         "First-person arms",
         3,
-        "#67: smaller repositioned arms; requires client screenshot acceptance."
+        "#70 latest commit CI passed; shared local pivot, restrained recoil, local math tests passed. Client arm alignment and knife/grenade test pending."
       ],
       [
         "Projectile appearance and effects",
@@ -326,6 +341,11 @@
         "Reward/economy integration and two-player testing",
         1,
         "Branch has encounter loot; integration, reward verification and final balance pending."
+      ],
+      [
+        "Custom sculpted boss geometry and skin pass",
+        1,
+        "Existing nine bosses on Sean's branch; preserve behavior and extend client-side art."
       ]
     ],
     "Project REMMY lore": [
@@ -342,7 +362,7 @@
       [
         "Laboratories and secret facilities",
         3,
-        "Separate feature/remmy-laboratories branch; CI passed, not in #67."
+        "Lab integration held: #71 second run passed crop count, failed anomaly count. No shared merge."
       ],
       [
         "Faction and regional story integration",
@@ -369,24 +389,24 @@
       [
         "Cross-branch integration",
         2,
-        "PR #67 has the current playable features; separate Sean work is not combined yet."
+        "Validated V8 base being combined with Sean's current develop casino changes; other branches preserved."
       ]
     ],
     "Civilian population": [
       [
         "Modern ragtag civilian skins",
-        0,
-        "NEXT: original everyday denim, workwear, coats, hoodies, patched utility clothing, varied ages and appearances."
+        3,
+        "#68: approved V3 visual concept, custom animated geometry and face polish; runtime client inspection pending."
       ],
       [
         "Profession outfit variants",
-        0,
-        "Farmers, merchants, smiths, medics and ordinary survivors; ensure clear profession cues."
+        3,
+        "#68: 18 stable wardrobe variants with differentiated colors and professions."
       ],
       [
         "Villager compatibility",
-        0,
-        "Preserve vanilla behavior/trades, baby and zombie variants; check MCA Reborn only if installed."
+        3,
+        "#68: adult render only, existing behavior and vanilla babies preserved; validation passed; live multiplayer trade and rendering pending."
       ]
     ],
     "More Creeps & Weirdos": [
@@ -408,24 +428,39 @@
     ],
     "Casino": [
       [
-        "Casino prototype",
-        3,
-        "Separate feature/casino branch CI 50446522681 passed; not in current playtest."
+        "Casino balance and cashier",
+        2,
+        "Uncapped saved balance, deposit and withdraw, table tray, escrow refunds, comps. Two-player check pending"
       ],
       [
-        "Integration and player-facing verification",
+        "Seven games with real odds",
+        2,
+        "Redstone Slots, Dragon Luck progressive, Creeper Roulette, Ender Blackjack, Diamond Dice, Villager Fortune wheel, Bedrock Baccarat; odds verified in tests"
+      ],
+      [
+        "Table menu and messages",
+        2,
+        "Clickable chat menu with every requested action and the casino messages; graphical screen is a follow-up"
+      ],
+      [
+        "Two-storey casino building",
+        2,
+        "Fountain atrium, cashier lobby, slots hall, four game areas, high-limit room and jackpot mezzanine; stronghold-rare. In-game look pending"
+      ],
+      [
+        "Chips and tokens",
         0,
-        "Review branch conflicts and verify sandbox gameplay before enabling."
+        "Planned follow-up"
       ]
     ]
   },
   "release": [
-    "Review civilian art and natural settlement layouts in a new gallery before gameplay changes.",
-    "Merge independent branch work safely with the current candidate; keep main and develop untouched until reviewed.",
-    "Test fresh normal BOP/Terralith/Tectonic seeds; compare optional ocean settings.",
-    "Test new arms, scope, volcano, vessel buoyancy, scientist rarity, greeting and HQ in client.",
-    "Verify exact pinned versions, survival economy, save/reconnect, rollback and two-player behavior.",
-    "Validate full optional pack before final release."
+    "Finish combined CI on #71; run the exact-revision assembler with V8 art, pinned dependencies and artifact checks.",
+    "Review separately developed battleships, Legends dungeons, casino and scope/launcher branch before any wider integration; do not overwrite current features.",
+    "Run compact Creative Superflat gallery first: inspect towns/civilian models, hands, scope, recoil, HQ, volcano and ships.",
+    "Fresh normal Biomes O' Plenty worlds: check natural structures, trees and stairs, Creeps spawn mix, labs and peddlers, and water behavior.",
+    "Two-player Essentials acceptance: same profile; trading, friendship, gear, reconnect, boat passenger and combat visuals.",
+    "Optional later work: weapon model redesign, new pepper/seed/ship visuals, ocean scaling and full optional pack."
   ],
   "stageLegend": [
     "Planned",
@@ -440,6 +475,121 @@
     "pr": 67,
     "ci": 50447647598,
     "tests": "60/60 standard, 60/60 terrain",
-    "zip": "REMMY-Modern-HQ-Playtest.zip"
-  }
+    "zip": "REMMY-Modern-HQ-Playtest.zip",
+    "latest_feature_branch": "feature/civilian-town-layouts",
+    "latest_feature_revision": "638c219a70c2f50db0370db04edb91da77b2b726",
+    "latest_feature_pr": 68,
+    "latest_feature_ci": 50451379156,
+    "latest_feature_ci_result": "success",
+    "art_review_branch": "feature/armory-v8-review",
+    "art_review_pr": 69,
+    "art_review_revision": "6b17a2f78e4a759bd273170968e7dd9f26a1f119",
+    "refinement_branch": "feature/armory-v8-anchored-viewmodel",
+    "refinement_pr": 70,
+    "refinement_revision": "3edf8cbfc58069745b287da61c3dc493fbf30d03",
+    "refinement_ci_result": "success",
+    "refinement_previous_ci": 50453792071,
+    "refinement_previous_ci_result": "success",
+    "refinement_ci": 50454278126,
+    "integration_branch": "feature/v8-playtest-integration",
+    "integration_revision": "9be7f5fd865dd91c59e0eee5daea05eeac6e513c",
+    "integration_pr": 71,
+    "integration_ci_result": "failure",
+    "integration_previous_ci": 50455277851,
+    "integration_previous_ci_result": "failure",
+    "integration_ci": 50455704131
+  },
+  "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Shared develop synchronization staged",
+      "state": "In validation",
+      "detail": "Sean's casino commits preserved; V8-only validated code staged for cross-branch checks. Laboratory rerun passed the crop assertion but failed anomaly count; #71 stays separate.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/actions/runs/50455704131"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Laboratory regression found and patch staged",
+      "state": "In validation",
+      "detail": "Combined CI compiled but found 20 of 24 greenhouse crops. Moved the six-crop beds inside the center chunk; rerun pending. No new ZIP.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/actions/runs/50455704131"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Combined candidate staged",
+      "state": "Checkpoint complete",
+      "detail": "Labs, town requests and peddlers, and mutated wildlife integrated from existing branches. Newer gallery code preserved. No playtest ZIP.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/71"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "V8 approved for testing",
+      "state": "Checkpoint complete",
+      "detail": "Sam provisionally approved the review renders and deferred another model redesign. Native rendering still needs testing.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/70"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "V8 build validation passed",
+      "state": "Checkpoint complete",
+      "detail": "Production compile, assets and both NeoForge server GameTest stacks passed at 3edf8cbf. Art is still a separate resource pack.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/actions/runs/50454278126"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Civilian V3 and randomized towns",
+      "state": "Checkpoint complete",
+      "detail": "18 wardrobe variants and seeded house/road placement; standalone CI passed. Live visuals pending.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/68"
+    },
+    {
+      "date": "Dec 18, 2026",
+      "title": "Modern HQ / gallery build",
+      "state": "Checkpoint complete",
+      "detail": "HQ, lava containment, buoyancy recovery, compact gallery, scientist rarity and greeting mute. 60+60 automated tests passed; live acceptance pending.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/67"
+    }
+  ],
+  "nextPlaytest": [
+    {
+      "title": "V8 artwork review",
+      "state": "Done",
+      "detail": "Provisional approval, return to redesign later."
+    },
+    {
+      "title": "V8 compile and automated checks",
+      "state": "Done",
+      "detail": "Latest #70 CI succeeded."
+    },
+    {
+      "title": "Integrate selected existing branches",
+      "state": "Done",
+      "detail": "PR #71 contains labs, peddlers/quests and mutated wildlife; no runtime acceptance yet."
+    },
+    {
+      "title": "Combined build and test workflow",
+      "state": "Pending",
+      "detail": "Laboratory anomaly count failed; combined labs draft held, V8/develop synchronization staged separately."
+    },
+    {
+      "title": "Verify exact JAR / V8 resource pack / dependencies",
+      "state": "Pending",
+      "detail": "Assembler defaults to check only."
+    },
+    {
+      "title": "Release next ZIP",
+      "state": "Pending",
+      "detail": "After validation; new profile, not old save."
+    },
+    {
+      "title": "Creative gallery client check",
+      "state": "Pending",
+      "detail": "Singleplayer; inspect models, controls and buildings."
+    },
+    {
+      "title": "Normal BOP world + two-player acceptance",
+      "state": "Pending",
+      "detail": "Fresh chunks, multiplayer and save/reload."
+    }
+  ]
 }

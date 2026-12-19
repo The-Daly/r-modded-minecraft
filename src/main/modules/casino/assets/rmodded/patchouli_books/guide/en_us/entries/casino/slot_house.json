@@ -1,0 +1,31 @@
+{
+  "name": "Finding the Slot House",
+  "category": "rmodded:casino",
+  "icon": "rmodded:cashier_window",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Remy's Big Slot House is as rare as a stronghold: a two-storey brick, stone and quartz casino on open plains, savanna or desert, with a columned entrance, lit marquee and upper balcony. Inside are a fountain atrium, a cashier lobby, a slots hall and gaming rooms, plus a high-limit room, jackpot wheels and Skyline Bar upstairs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Your casino balance: Revival Money stacks only to 64 in your pack, so the house keeps a balance for you with no limit. Use $(k:use) on a Cashier Window to deposit everything you carry, or withdraw 1, 10 or 64 at a time. Your balance is saved with the world."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Use $(k:use) on any table or machine to sit down. Its menu appears in chat: click Place bet, + and - to change your wager, Repeat last bet, the bet-type buttons, Collect winnings, View balance, Claim reward and Leave table. Winnings go to the table tray until you collect them or leave."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Main floor bets run from 1 to 100; the high-limit room upstairs takes 50 to 2,000. Every 1,000 you wager earns a 10 Money player reward to claim at any table. If you leave or disconnect mid-hand, the hand is played out as a stand; nothing is lost or duplicated."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The house staff never leave their posts: two bouncers at the doors, the hostess at the reception desk in the lobby, and a lounge singer on the stage of the VIP lounge upstairs. Use $(k:use) on any of them for a word; the hostess also tells you your balance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At the upstairs Skyline Bar, use $(k:use) on the counter to buy a House Cocktail for 10 Revival Money or a VIP Cocktail for 25 from your casino balance. Drink it from your inventory. The House Cocktail gives 15 seconds of nausea; the VIP Cocktail gives 25 seconds of nausea and 10 seconds of slowness. Effects end normally and can be cleared with milk."
+    }
+  ]
+}
