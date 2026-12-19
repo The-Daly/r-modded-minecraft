@@ -2,6 +2,8 @@ package com.rmodded.towns;
 
 import com.rmodded.RModded;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -33,23 +35,27 @@ final class District extends StructurePiece {
     final Style style;
     final int variant;
     final int layoutVersion;
-    District(BlockPos p,Style style,int variant) {
+    final int[] approaches;
+    District(BlockPos p,Style style,int variant,int[] approaches) {
         super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-30,p.getY()-6,p.getZ()-30,
-            p.getX()+30,p.getY()+14,p.getZ()+30));
+            p.getX()+30,p.getY()+28,p.getZ()+30));
         this.style=style;
         this.variant=variant;
-        this.layoutVersion=2;
+        this.layoutVersion=3;
+        this.approaches=approaches.clone();
     }
     District(CompoundTag tag) {
         super(TownsModule.PIECE.get(),tag);
         style=Style.valueOf(tag.getString("Style"));
         variant=tag.getInt("Variant");
         layoutVersion=tag.getInt("LayoutVersion");
+        approaches=tag.getIntArray("Approaches");
     }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) {
         tag.putString("Style",style.name());
         tag.putInt("Variant",variant);
         tag.putInt("LayoutVersion",layoutVersion);
+        tag.putIntArray("Approaches",approaches);
     }
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
@@ -72,6 +78,10 @@ final class District extends StructurePiece {
         void put(int x,int y,int z,Block b) {
             var p=pos(x,y,z);
             if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2);
+        }
+        void putState(int x,int y,int z,net.minecraft.world.level.block.state.BlockState state) {
+            var p=pos(x,y,z);
+            if(clip.isInside(p)) world.setBlock(p,state,2);
         }
         void column(int x,int z,int low,int high,Block b) {
             for(int y=low;y<=high;y++) put(x,y,z,b);
@@ -231,6 +241,12 @@ final class District extends StructurePiece {
                 boolean road=Math.abs(z)<=2 || Math.abs(x)<=1 || Math.abs(x)<=5 && Math.abs(z)<=5;
                 put(x,0,z,road?style.road:GRASS_BLOCK);
                 column(x,z,1,14,AIR);
+                if(layoutVersion>=3) for(int y=15;y<=27;y++) {
+                    var p=pos(x,y,z);
+                    if(!clip.isInside(p)) continue;
+                    var state=world.getBlockState(p);
+                    if(state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES)) put(x,y,z,AIR);
+                }
             }
             if(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(TownsModule.MONEY)) {
                 booth(-1,LIME_WOOL);
@@ -343,6 +359,27 @@ final class District extends StructurePiece {
                     put(corner,5,side*26,LANTERN);
                     column(side*28,corner,1,4,style.post);
                     put(side*28,5,corner,LANTERN);
+                }
+            }
+            if(layoutVersion>=3 && approaches.length==4) for(int direction=0;direction<4;direction++) {
+                int delta=approaches[direction];
+                int sx=direction==1?1:direction==3?-1:0;
+                int sz=direction==2?1:direction==0?-1:0;
+                var origin=pos(0,0,0);
+                var outside=pos(sx,0,sz);
+                var facing=Direction.getNearest(outside.getX()-origin.getX(),0,outside.getZ()-origin.getZ());
+                if(delta<0) facing=facing.getOpposite();
+                for(int step=26;step<=30;step++) {
+                    int rise=Math.round(delta*(step-25)/5.0f);
+                    int previous=Math.round(delta*(step-26)/5.0f);
+                    for(int lane=-2;lane<=2;lane++) {
+                        int x=sx*step+sz*lane, z=sz*step+sx*lane;
+                        for(int y=-1;y<rise;y++) put(x,y,z,COBBLESTONE);
+                        putState(x,rise,z,rise!=previous?
+                            (style==Style.FORGE?STONE_BRICK_STAIRS:style==Style.ARCHIVE?QUARTZ_STAIRS:OAK_STAIRS)
+                                .defaultBlockState().setValue(StairBlock.FACING,facing):style.road.defaultBlockState());
+                        for(int y=rise+1;y<=Math.max(14,rise+2);y++) put(x,y,z,AIR);
+                    }
                 }
             }
             // Existing districts have no LayoutVersion tag and retain their plan.
