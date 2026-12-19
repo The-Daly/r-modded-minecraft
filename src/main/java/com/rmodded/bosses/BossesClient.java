@@ -2,7 +2,6 @@ package com.rmodded.bosses;
 
 import com.rmodded.RModded;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -27,7 +26,7 @@ public final class BossesClient {
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
         Guardian(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.9F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("hollow_guardian")),0.9F);
         }
         @Override protected void scale(HollowGuardian boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -39,7 +38,7 @@ public final class BossesClient {
     static final class King extends HumanoidMobRenderer<GoblinKing,HumanoidModel<GoblinKing>> {
         static final float SCALE=1.25F;
         King(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("goblin_king")),0.7F);
         }
         @Override protected void scale(GoblinKing boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -51,7 +50,7 @@ public final class BossesClient {
     static final class Pharaoh extends HumanoidMobRenderer<ForgottenPharaoh,HumanoidModel<ForgottenPharaoh>> {
         static final float SCALE=1.3F;
         Pharaoh(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("forgotten_pharaoh")),0.7F);
         }
         @Override protected void scale(ForgottenPharaoh boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -63,7 +62,7 @@ public final class BossesClient {
     static final class Knight extends HumanoidMobRenderer<FallenKnight,HumanoidModel<FallenKnight>> {
         static final float SCALE=1.35F;
         Knight(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("fallen_knight")),0.7F);
         }
         @Override protected void scale(FallenKnight boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -75,7 +74,7 @@ public final class BossesClient {
     static final class Matriarch extends HumanoidMobRenderer<FrostMatriarch,HumanoidModel<FrostMatriarch>> {
         static final float SCALE=1.45F;
         Matriarch(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("frost_matriarch")),0.7F);
         }
         @Override protected void scale(FrostMatriarch boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -87,7 +86,7 @@ public final class BossesClient {
     static final class Brood extends net.minecraft.client.renderer.entity.MobRenderer<Broodmother,net.minecraft.client.model.SpiderModel<Broodmother>> {
         static final float SCALE=2.3F;
         Brood(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new net.minecraft.client.model.SpiderModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.SPIDER)),1.6F);
+            super(ctx,new net.minecraft.client.model.SpiderModel<>(BossSculpt.spider()),1.6F);
         }
         @Override protected void scale(Broodmother boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -100,7 +99,7 @@ public final class BossesClient {
     static final class Titan extends HumanoidMobRenderer<CinderTitan,HumanoidModel<CinderTitan>> {
         static final float SCALE=2.1F;
         Titan(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),1.1F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("cinder_titan")),1.1F);
         }
         @Override protected void scale(CinderTitan boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -113,7 +112,7 @@ public final class BossesClient {
     static final class Admiral extends HumanoidMobRenderer<DrownedAdmiral,HumanoidModel<DrownedAdmiral>> {
         static final float SCALE=1.4F;
         Admiral(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("drowned_admiral")),0.7F);
         }
         @Override protected void scale(DrownedAdmiral boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             pose.scale(SCALE,SCALE,SCALE);
@@ -125,7 +124,7 @@ public final class BossesClient {
     static final class Commander extends HumanoidMobRenderer<IronCommander,HumanoidModel<IronCommander>> {
         static final float SCALE=1.35F;
         Commander(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),0.7F);
+            super(ctx,new HumanoidModel<>(BossSculpt.humanoid("iron_commander")),0.7F);
         }
         @Override public void render(IronCommander boss,float yaw,float partial,com.mojang.blaze3d.vertex.PoseStack pose,
                 net.minecraft.client.renderer.MultiBufferSource buffers,int light) {
