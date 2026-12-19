@@ -1,12 +1,12 @@
 from PIL import Image,ImageDraw
 import zipfile,json,io,random,sys
 z=zipfile.ZipFile(sys.argv[1],'w',8)
-z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Semi-real V2'))))
+z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Field Edition V3'))))
 root='assets/rmodded/'
 def png(path,im):
  b=io.BytesIO();im.save(b,'PNG');z.writestr(root+'textures/'+path+'.png',b.getvalue())
 rng=random.Random(261)
-for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak='673b2c',green='56603a',gold='d6a348',red='bd482b',cream='d6d0b7',glass='407fa1').items():
+for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak='673b2c',green='555937',rubber='16191c',park='34393d',silver='bec6c8',bronze='936229',gold='d6a348',red='bd482b',cream='d6d0b7',glass='407fa1').items():
  im=Image.new('RGB',(16,16),'#'+c)
  for y in range(16):
   for x in range(16):
@@ -21,20 +21,32 @@ for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak=
    im.putpixel((x,y),tuple(k+v for k in im.getpixel((x,y))))
  png('item/remmy/'+name,im)
 def box(x,y,a,w,h,l,c):
+ assert min(w,h,l)>0 and min(8+x-w/2,y,a)>=-16 and max(8+x+w/2,y+h,a+l)<=32
  e.append({'from':[8+x-w/2,y,a],'to':[8+x+w/2,y+h,a+l],'faces':{k:{'texture':'#'+c,'uv':[0,0,16,16]} for k in 'up down east west north south'.split()}})
 def tube(y,z0,length,width,mat):
  # Three stepped spans form a bevel around the optic or barrel.
  for side in (-1,1):
   box(0,y+side*width*.4-width*.1,z0,width*.62,width*.2,length,mat)
  box(0,y-width*.3,z0,width,width*.6,length,mat)
+def roundbar(y,a,l,w,c,steps=7):
+ for j in range(steps):
+  box(0,y-w/2+j*w/steps,a,w*(1-((2*j+1)/steps-1)**2)**.5,w/steps,l,c)
+def drum(y,h,r,c):
+ for j in range(9):
+  box(0,y,8-r+j*2*r/9,2*r*(1-((j-4)/4.5)**2)**.5,h,2*r/9,c)
 def model(name,scale):
  colors={f['texture'][1:] for b in e for f in b['faces'].values()}
  def pose(r,t,s):return dict(rotation=r,translation=t,scale=[s]*3)
  d={'gui':pose([16,-68,0],[0,0,0],scale),'ground':pose([0,0,0],[0,3,0],.6),'fixed':pose([0,90,0],[0,0,0],scale)}
  for hand in ['left','right']:
   d['firstperson_'+hand+'hand']=pose([0,0,0],[-2.65,.65,-4.4],.98)
+  if name in ('bowie','brass_knuckles','burst_grenade','smoke_bomb'):
+   knife=name=='bowie'
+   d['firstperson_'+hand+'hand']=pose([4,-63,-18] if knife else [8,-56,-9],[-1,1,-3],.83 if knife else .59)
+   d['thirdperson_'+hand+'hand']=pose([0,0,0],[0,2,0],.72)
+   continue
   d['thirdperson_'+hand+'hand']=pose([75,0,0],[0,3,0],.85)
- z.writestr(root+'models/item/'+name+'.json',json.dumps(dict(textures={**{c:'rmodded:item/remmy/'+c for c in colors},'particle':'#dark'},elements=e,display=d)))
+ z.writestr(root+'models/item/'+name+'.json',json.dumps(dict(textures={**{c:'rmodded:item/remmy/'+c for c in sorted(colors|{'dark'})},'particle':'#dark'},elements=e,display=d)))
 for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 ump45 m249 m60 musket blunderbuss longwatch sentinel rpg'.split()):
  e=[];short=i<4;front=[3,2,2,1,-3,0,-5,-4,1,-5,-6,-6,-2,-6,-3,-6][i]
  trim=['dark','edge','green','wood','wood','oak','oak','dark','dark','green','green','wood','wood','green','steel','green'][i]
@@ -100,22 +112,125 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
   box(1.45,8,8,.6,1.8,1,'gold')
   for k in (5,10):box(0,6.95,k,2.55,2.4,.32,'gold')
  box(0,7.5,8,2.65,.5,.6,'gold' if i in (3,11,12) else 'edge')
+ if i in (6,9):
+  e=[]
+  saw=i==9
+  roundbar(8.45,-6,11,.68,'park')
+  roundbar(8.45,-6.8,1.7,.9,'dark')
+  for j in range(3):roundbar(8.45,-6.7+j*.36,.12,.96,'park',3)
+  roundbar(7.72,-3.7,8,.54,'steel',5)
+  box(0,7.37,-3.8,.84,1.6,.58,'park')
+  for side in (-1,1):
+   box(side*.37,8.94,-3.78,.13,.72,.4,'dark')
+   for a in (5,7.8,10.4):box(side*1.04,8,a,.15,.19,.19,'edge')
+  box(0,8.94,-3.65,.12,.56,.15,'edge')
+  box(0,7.4,4,2.08,1.54,7.4,'park')
+  box(0,6.15,8,.42,.18,2.35,'dark')
+  for a in (8,10.17):box(0,6.32,a,.42,1.1,.18,'dark')
+  box(0,6.57,9.43,.19,.88,.22,'steel')
+  if not saw:
+   # USMC pattern stock and raised comb
+   box(0,6.95,-1.7,1.87,1.1,13.7,'green')
+   roundbar(8.32,-1.72,6,1.49,'oak')
+   for a in (-1.76,3.94):box(0,6.89,a,1.96,2.02,.2,'park')
+   box(0,7.04,11.38,1.77,1.34,7.62,'green')
+   box(0,5.45,14,1.8,1.6,5,'green')
+   box(0,8.36,13,1.85,.68,5.5,'rubber')
+   box(0,5.34,19,1.88,3.17,.55,'rubber')
+   for j in range(6):box(0,6.36-j*.54,10.32+j*.18,1.42,.60 if not j else .54,1.63,'green')
+   box(0,4.26,5.14,1.48,2.75,2.31,'park')
+   for j in range(3):box(0,4.36,5.5+j*.59,1.53,2.47,.14,'dark')
+   box(0,8.93,5,1.16,.34,6,'dark')
+   for a in (5.4,9.45):
+    box(0,9.26,a,1.1,.75,.56,'park')
+    roundbar(10.42,a,.57,1.36,'steel')
+   roundbar(10.42,3.25,7.9,1.08,'rubber')
+   for a,l,w,c in [(1.2,2.1,2.04,'park'),(1,.32,2.14,'rubber'),(3.3,.48,1.65,'dark'),(10.56,1.9,1.79,'park'),(12.46,.31,1.9,'rubber')]:
+    roundbar(10.42,a,l,w,c,11)
+   for j in range(4):roundbar(10.42,10.72+j*.27,.11,1.86,'dark')
+   box(0,9.68,12.771,1.48,1.48,.02,'glass')
+   box(0,10.84,7.1,.91,.71,.92,'park')
+   box(0,11.51,7,1.08,.14,1.13,'edge')
+   box(.67,9.99,7,.65,.85,1,'steel')
+  else:
+   box(0,6.88,3,2.42,1.78,8,'park')
+   box(0,8.91,3,1.99,.62,7.6,'dark')
+   for j in range(14):box(0,9.52,4+j*.39,1.51,.14,.23,'steel')
+   box(0,7,-1.5,2.09,1.44,4.5,'dark')
+   for j in range(9):box(0,7.14,-1.45+j*.48,2.23,1.57,.19,'park')
+   for side in (-1,1):
+    box(side*.86,6.56,-3.49,.32,.38,6.8,'steel')
+    box(side*.86,6.39,2.72,.61,.53,.78,'dark')
+    box(side*.68,9.51,9.77,.23,.81,.76,'park')
+   box(0,8.91,10.5,1.73,.66,.7,'park')
+   box(0,9.54,10.12,.65,.44,.21,'edge')
+   box(0,6.78,11.35,1.65,1.43,6.5,'rubber')
+   box(0,5,15,1.83,2,3,'rubber')
+   box(0,4.87,18,2,3.44,.41,'park')
+   box(0,3.55,10.23,1.4,3.35,1.67,'rubber')
+   box(-.72,3.12,4,4.35,3.8,3.79,'green')
+   for y in (3.1,6.63):box(-.72,y,3.94,4.48,.23,3.93,'dark')
+   for j in range(7):
+    x=-1.43-j*.29
+    y=8.29-.14*j-.025*j*j
+    box(x,y,4.41,.27,.31,1.73,'gold')
+    box(x,y+.02,4.04,.21,.26,.39,'bronze')
+    box(x,y-.04,5.18,.31,.4,.37,'park')
+   box(1.26,8.36,2,.32,1.87,.45,'steel')
+   box(1.26,9.9,2.39,.49,.49,2.1,'rubber')
+ elif i<3:
+  for j in range(7):box(0,3+j*.49,9.22,2.08,.16,2.04,'park')
+ elif i in (4,5,7,8,10):
+  for j in range(6):box(0,7.04,front+2+j*(3-front)/6,2.52,1.33,.12,'park')
+  for j in range(4):box(0,3.85,4.2+j*.54,2.08,2.98,.11,'park')
+ elif i==15:
+  e=[]
+  roundbar(8,-5,23,2.26,'green',11)
+  for j in range(6):roundbar(8,17+j*.47,.47,2.52+j*.33,'park')
+  for j in range(8):roundbar(8,-5-j*.59,.6,3.65-j*.43,'green')
+  box(0,3.4,7,1.45,3.7,1.62,'dark')
+  box(0,8.95,6,.45,1.65,.52,'steel')
  model(n,.62 if front<1 else .92)
 for n in ['burst_grenade','smoke_bomb','bowie','brass_knuckles']:
  e=[]
  if n=='bowie':
-  box(0,0,7,1.6,6,2,'oak');box(0,5,5.5,2,1,5,'gold');box(0,6,6,.8,8,3,'steel');box(0,6,5.5,.5,7,.7,'edge');box(0,14,7,.6,2,2,'edge')
+  for j in range(10):box(0,.5+j*.48,7.1,1.31,.49,1.8,'oak' if j%2 else 'wood')
+  box(0,.15,7,1.42,.4,2,'dark')
+  box(0,5.3,5.74,1.38,.48,4.55,'bronze')
+  for j in range(30):
+   a=6.25+max(0,j-17)**2*.007
+   b=9.45-max(0,j-14)*.118
+   box(0,5.78+j*.34,a,.18,.34,.37,'silver')
+   box(0,5.78+j*.34,a+.37,.36,.34,b-a-.37,'steel')
+   if j<17:box(0,5.78+j*.34,b-.52,.39,.34,.38,'dark')
  elif n=='brass_knuckles':
-  for j in range(5):box(0,6,2+j*3,2,4,.7,'gold')
-  for y in [5,10]:box(0,y,2,2,1,12.7,'gold')
-  box(0,4,5,1,1,7,'dark')
+  for j in range(4):
+   a=1.8+3*j
+   for y in (7,10):box(0,y,a,1.25,.69,3,'gold')
+   for y in (7.68,9.63):box(0,y,a+.42,1.22,.37,2.18,'bronze')
+  for j in range(5):box(0,7.69,1.55+3*j,1.26,2.31,.63,'gold')
+  for a in (3,11.6):box(0,5,a,1,2,1,'bronze')
+  box(0,4.3,3,1.4,.81,9.6,'gold')
+  box(0,4.22,6,1.44,.14,3.6,'dark')
  else:
-  smoke=n=='smoke_bomb'
-  box(0,3,5,6,8,6,'cream' if smoke else 'green')
-  for y in [3,6,9]:box(0,y,4.9,6.2,.6,6.2,'red' if smoke else 'dark')
-  box(0,11,6,4,2,4,'dark');box(0,13,6,2,.6,6,'edge');box(0,7,11.5,2,6,.6,'steel')
-  box(0,11,4,1,1,2,'gold')
- model(n,1)
+  if n=='smoke_bomb':
+   drum(2,9,2.91,'cream')
+   for y in (2,10.76):drum(y,.27,3.02,'steel')
+   for y in (3,9.3):drum(y,.58,2.96,'red')
+   for j in range(4):box(-2.83,5+j*.5,6.94,.31,.22,2.08-j*.22,'dark')
+  else:
+   for j in range(13):drum(3+j*.6,.6,3.81*(1-((j-6)/7)**2)**.5,'green')
+   drum(6.8,.19,3.88,'park')
+   drum(10.75,.3,2.07,'gold')
+  drum(11,1.49,1.42,'park')
+  box(0,12.48,6.57,1.36,.35,5.22,'edge')
+  box(0,7,11.48,1.36,5.49,.34,'steel')
+  box(-1.3,11.74,7.83,2,.36,.4,'bronze')
+  for j in range(24):
+   import math
+   t=j*math.pi/12
+   box(-2.2,11.58+1.31*math.sin(t),9.16+1.31*math.cos(t),.22,.36,.36,'silver')
+ model(n,.93)
 sheet=Image.new('RGB',(32*5,32*2),'#263143')
 for i,n in enumerate('bell jalapeno frost ghost volcano lucky'.split()):
  im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
@@ -157,4 +272,4 @@ for i,n in enumerate(['block/cinderite_ore','item/cinderite_ingot','item/cinderi
   for x in [7,11,15,21]:d.line((x-1,30-x,x+2,33-x),'#ffa438',2)
  png(n,im);sheet.paste(im,(32*(i+1),32),im)
 z.close()
-sheet.resize((480,192),Image.Resampling.NEAREST).save('preview.png')
+sheet.resize((480,192),Image.Resampling.NEAREST).save('harvest-v3.png')
