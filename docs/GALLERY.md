@@ -37,3 +37,6 @@ The laboratory is at x270 z360, entrance floor Y=max(flat ground, min build Y+8)
 
 ## Standing requirement
 Every new building, dungeon and structure variant must join the gallery via its actual placement code and documented coordinates in the same feature PR. Future structures must add their own exhibits when integrated. Keep normal generation independent.
+
+## Concept A architecture check
+New gallery worlds now instantiate the same Concept A pieces as new normal-world starts. Existing saved structure starts keep the previous serialized layout. Inspect each of the nine locations for the new silhouette and details, then walk the original entrance and check boss/loot access. Use a fresh normal Biomes O’ Plenty world to check forest, volcanic, snowy, dry, upland and ocean placement separately; gallery coordinates do not demonstrate biome compatibility.
