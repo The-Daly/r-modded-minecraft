@@ -33,8 +33,8 @@ final class District extends StructurePiece {
     final Style style;
     final int variant;
     District(BlockPos p,Style style,int variant) {
-        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-17,p.getY()-6,p.getZ()-17,
-            p.getX()+17,p.getY()+14,p.getZ()+17));
+        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-22,p.getY()-6,p.getZ()-22,
+            p.getX()+22,p.getY()+14,p.getZ()+22));
         this.style=style;
         this.variant=variant;
     }
@@ -63,7 +63,7 @@ final class District extends StructurePiece {
         BlockPos pos(int x,int y,int z) {
             if((variant&4)!=0) x=-x;
             for(int i=0;i<(variant&3);i++) { int t=x; x=-z; z=t; }
-            return new BlockPos(boundingBox.minX()+17+x,boundingBox.minY()+6+y,boundingBox.minZ()+17+z);
+            return new BlockPos(boundingBox.getCenter().getX()+x,boundingBox.minY()+6+y,boundingBox.getCenter().getZ()+z);
         }
         void put(int x,int y,int z,Block b) {
             var p=pos(x,y,z);
@@ -139,7 +139,8 @@ final class District extends StructurePiece {
         }
 
         void place() {
-            for(int x=-17;x<=17;x++) for(int z=-17;z<=17;z++) {
+            int radius=boundingBox.getXSpan()/2;
+            for(int x=-radius;x<=radius;x++) for(int z=-radius;z<=radius;z++) {
                 if(!clip.isInside(pos(x,0,z))) continue;
                 for(int y=-1;y>=-6;y--) {
                     var p=pos(x,y,z);
@@ -207,6 +208,35 @@ final class District extends StructurePiece {
                         if(busy) for(int a=-2;a<=2;a++) put(x+a,1,-12,BOOKSHELF);
                     }
                 }
+            }
+            // Preserve the footprint of partially generated legacy districts.
+            if(radius<22) return;
+            for(int side:new int[]{-1,1}) {
+                int x=19*side;
+                house(x,-8,2,4,false);
+                house(x,8,2,3,false);
+                for(int z=-19;z<=19;z++)
+                    for(int a=-1;a<=1;a++) put(x+a,0,z,style.road);
+                for(int z:new int[]{-19,19}) {
+                    for(int u=-20;u<=20;u++) put(u,0,z,style.road);
+                    column(side*4,z,1,4,style.post);
+                    put(side*4,5,z,SEA_LANTERN);
+                    for(int u=6;u<=14;u++) {
+                        put(side*u,1,z+Integer.signum(z),OAK_FENCE);
+                        put(side*u,1,z-Integer.signum(z),u%2==0?POPPY:DANDELION);
+                    }
+                }
+                // Covered freight stalls face the ring road.
+                for(int u=8;u<=12;u++) for(int v=13;v<=17;v++) {
+                    int a=side*(u+8);
+                    put(a,0,v,style.road);
+                    if((u==8 || u==12) && (v==13 || v==17))
+                        column(a,v,1,3,style.post);
+                    put(a,4,v,u%2==0?style.roof:WHITE_WOOL);
+                }
+                put(x,1,14,BARREL);
+                put(x-side,1,14,side<0?STONECUTTER:CARTOGRAPHY_TABLE);
+                put(x,2,14,LANTERN);
             }
         }
     }
