@@ -115,6 +115,11 @@ final class Marine extends PathfinderMob {
         default -> 0xff35dabb;
     }; }
     private int cooldown=30;
+    private int utility;
+    private ItemStack stowedPrimary=ItemStack.EMPTY;
+    private int utilityTicks;
+    boolean hasUtility() { return utility!=0; }
+    void reserveUtility(int type) { utility=type; setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY); }
     static Item loadout(Mood mood,int role) {
         return switch(role) {
             case 0 -> mood==Mood.TOLL?BRASS.get():BOWIE.get();
@@ -153,10 +158,7 @@ final class Marine extends PathfinderMob {
         this.role=MarineRole.legacyKit(role);
         getEntityData().set(LOOK,mood.ordinal()*4+role);
         var weapon=new ItemStack(factionLoadout(faction,mood,role));
-        if(role==0 || role==2) {
-            setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(role==0?Arsenal.SMOKE.get():Arsenal.FRAG.get()));
-            setDropChance(EquipmentSlot.OFFHAND,0.25F);
-        }
+        reserveUtility(role==0?1:role==2?2:0);
         setItemSlot(EquipmentSlot.MAINHAND,weapon);
         setDropChance(EquipmentSlot.MAINHAND,mood==Mood.FRIENDLY?0:0.12F);
         setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
@@ -183,6 +185,11 @@ final class Marine extends PathfinderMob {
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Kit",kit());
+        tag.putInt("Utility",utility);
+        if(!stowedPrimary.isEmpty()) {
+            tag.put("StowedPrimary",stowedPrimary.save(registryAccess()));
+            tag.putInt("UtilityTicks",utilityTicks);
+        }
         tag.putUUID("Squad",squad);
         tag.putString("Mood",mood.name());
         tag.putString("Faction",faction.toString());
@@ -193,6 +200,12 @@ final class Marine extends PathfinderMob {
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        utility=tag.getInt("Utility");
+        if(getOffhandItem().getItem() instanceof Arsenal.Bomb) reserveUtility(getOffhandItem().is(Arsenal.SMOKE.get())?1:2);
+        if(tag.contains("StowedPrimary")) {
+            stowedPrimary=ItemStack.parseOptional(registryAccess(),tag.getCompound("StowedPrimary"));
+            utilityTicks=Math.max(1,tag.getInt("UtilityTicks"));
+        }
         if(tag.hasUUID("Squad")) squad=tag.getUUID("Squad");
         if(tag.contains("Mood")) {
             try { mood=Mood.valueOf(tag.getString("Mood")); }
@@ -291,6 +304,18 @@ final class Marine extends PathfinderMob {
         var level=(ServerLevel)level();
         if(expires>0 && level.getGameTime()>=expires) { discard(); return; }
         if(cooldown>0) cooldown--;
+        if(!stowedPrimary.isEmpty()) {
+            if(--utilityTicks<=0) {
+                if(getTarget() instanceof Player target && target.isAlive() && hasLineOfSight(target)) {
+                    Charge.launch(level,this,getMainHandItem(),target.getEyePosition().subtract(getEyePosition()).normalize());
+                    swing(InteractionHand.MAIN_HAND);
+                }
+                setItemSlot(EquipmentSlot.MAINHAND,stowedPrimary);
+                stowedPrimary=ItemStack.EMPTY;
+                cooldown=60;
+            }
+            return;
+        }
         if(tickCount%5!=0) return;
         viewers.replaceAll((player,previous) -> {
             int current=bandsFor(player);
@@ -323,6 +348,13 @@ final class Marine extends PathfinderMob {
                 Patrols.reinforce(level,this,squad,exit,expires);
             double distance=distanceTo(attack);
             var aim=attack.getEyePosition().subtract(getEyePosition()).normalize();
+            if(utility!=0 && cooldown==0 && distance>=5 && distance<=15 && random.nextInt(4)==0) {
+                stowedPrimary=getMainHandItem().copy();
+                if(!stowedPrimary.isEmpty()) {
+                    setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(utility==1?SMOKE.get():FRAG.get()));
+                    utility=0; utilityTicks=8; getNavigation().stop(); return;
+                }
+            }
             if(getMainHandItem().getItem() instanceof Arsenal.Gun gun && distance>2 && distance<=gun.range) {
                 getNavigation().stop();
                 getLookControl().setLookAt(attack,35,35);
@@ -331,11 +363,6 @@ final class Marine extends PathfinderMob {
                     swing(InteractionHand.MAIN_HAND);
                     cooldown=gun.delay+24;
                 }
-            } else if(cooldown==0 && distance>=5 && distance<=15 && getOffhandItem().getItem() instanceof Arsenal.Bomb) {
-                Charge.launch(level,this,getOffhandItem(),aim);
-                setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
-                swing(InteractionHand.OFF_HAND);
-                cooldown=60;
             }
             return;
         }
@@ -354,3 +381,4 @@ final class Marine extends PathfinderMob {
         getNavigation().moveTo(goal.getX()+0.5,goal.getY(),goal.getZ()+0.5,0.78);
     }
 }
+

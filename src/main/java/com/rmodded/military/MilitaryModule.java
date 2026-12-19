@@ -39,6 +39,9 @@ public final class MilitaryModule {
     static final ModConfigSpec.IntValue WAVE_COOLDOWN=CONFIG.defineInRange("reinforcementCooldownTicks",600,200,6000);
     static final ModConfigSpec.IntValue LOCAL_CAP=CONFIG.defineInRange("reinforcementLocalPopulationCap",24,8,64);
 
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece preview(net.minecraft.core.BlockPos center,boolean fort,long plan) {
+        return new Camp(center,fort,plan);
+    }
     public static void init(IEventBus modBus,ModContainer container) {
         TYPES.register(modBus);
         com.rmodded.guns.Arsenal.init(modBus);
@@ -54,3 +57,4 @@ public final class MilitaryModule {
             .add(Attributes.ATTACK_DAMAGE,1).build());
     }
 }
+
