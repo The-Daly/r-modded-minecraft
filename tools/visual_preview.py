@@ -1,0 +1,111 @@
+from PIL import Image,ImageDraw
+import zipfile,json,io,random,sys
+z=zipfile.ZipFile(sys.argv[1],'w',8)
+z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Preview 1'))))
+root='assets/rmodded/'
+def png(path,im):
+ b=io.BytesIO();im.save(b,'PNG');z.writestr(root+'textures/'+path+'.png',b.getvalue())
+rng=random.Random(261)
+for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak='673b2c',green='56603a',gold='d6a348',red='bd482b',cream='d6d0b7',glass='407fa1').items():
+ im=Image.new('RGB',(16,16),'#'+c)
+ for y in range(16):
+  for x in range(16):
+   v=rng.randrange(-9,10)+(14 if y==0 else -15 if y==15 else 0)
+   im.putpixel((x,y),tuple(k+v for k in im.getpixel((x,y))))
+ png('item/remmy/'+name,im)
+def box(x,y,a,w,h,l,c):
+ e.append({'from':[8+x-w/2,y,a],'to':[8+x+w/2,y+h,a+l],'faces':{k:{'texture':'#'+c,'uv':[0,0,16,16]} for k in 'up down east west north south'.split()}})
+def model(name,scale):
+ colors={f['texture'][1:] for b in e for f in b['faces'].values()}
+ def pose(r,t,s):return dict(rotation=r,translation=t,scale=[s]*3)
+ d={'gui':pose([16,-68,0],[0,0,0],scale),'ground':pose([0,0,0],[0,3,0],.6),'fixed':pose([0,90,0],[0,0,0],scale)}
+ for hand in ['left','right']:
+  d['firstperson_'+hand+'hand']=pose([0,0,0],[-2,1,-3],1.1)
+  d['thirdperson_'+hand+'hand']=pose([75,0,0],[0,3,0],.85)
+ z.writestr(root+'models/item/'+name+'.json',json.dumps(dict(textures={**{c:'rmodded:item/remmy/'+c for c in colors},'particle':'#dark'},elements=e,display=d)))
+for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 ump45 m249 m60 musket blunderbuss longwatch sentinel rpg'.split()):
+ e=[];short=i<4;front=[3,2,2,1,-3,0,-5,-4,1,-5,-6,-6,-2,-6,-3,-6][i]
+ trim=['dark','edge','green','wood','wood','oak','oak','dark','dark','green','green','wood','wood','green','steel','green'][i]
+ end=12 if short else 18
+ box(0,7,4,2.5,2.25,8,'edge' if i==1 else 'steel')
+ box(0,9,4,2.6,.45,8,'dark')
+ box(0,3,9,2,4,2.4,trim);box(0,2.7,9,2.2,.5,2.6,'dark')
+ box(0,5.6,6.8,1,.4,2.4,'dark');box(0,6,6.8,1,1,.4,'dark')
+ box(0,7.55,front,1.5,1.5,5-front,'dark')
+ box(0,7.3,front,2,2,1,'steel')
+ if not short:
+  box(0,7,12,2,2,6,trim);box(0,5.5,15,2.3,2,3,trim);box(0,5.4,18,2.4,3.7,.6,'dark')
+  box(0,6.9,front+2,2.45,1.7,3-front,trim)
+  if i not in (11,12,15):
+   box(0,3.7,4,4 if i in (9,10) else 2,3.5,2.5,'green' if i in (9,10) else 'dark')
+   if i in (4,5):box(0,2.5,3.4,2,1.4,2.5,'steel')
+  for j in range(max(0,2-front)): box(0,8.5,front+2+j,2.6,.35,.32,'dark')
+ if i in (6,13,14):
+  box(0,9,6,1,1.4,4,'dark');box(0,10,3,2,2,9,'steel');box(0,9.7,11,2.6,2.6,1.6,'dark');box(0,10,12.6,2,2,.1,'glass')
+ elif i==15:
+  box(0,7,front,3.5,3.5,25,'green')
+  for k in [-6,1,16]:box(0,6.75,k,4,4,1,'dark')
+ elif i==12:box(0,6.7,front,3,3,2,'gold')
+ else:
+  for side in [-.74,.74]:box(side,9.4,10.8,.45,.7,.8,'dark')
+  box(0,9,front+.4,.35,1,.4,'edge')
+  box(0,9.95,front+.4,.36,.2,.4,'red')
+ box(0,7.5,8,2.65,.5,.6,'gold' if i in (3,11,12) else 'edge')
+ model(n,.62 if front<1 else .92)
+for n in ['burst_grenade','smoke_bomb','bowie','brass_knuckles']:
+ e=[]
+ if n=='bowie':
+  box(0,0,7,1.6,6,2,'oak');box(0,5,5.5,2,1,5,'gold');box(0,6,6,.8,8,3,'steel');box(0,6,5.5,.5,7,.7,'edge');box(0,14,7,.6,2,2,'edge')
+ elif n=='brass_knuckles':
+  for j in range(5):box(0,6,2+j*3,2,4,.7,'gold')
+  for y in [5,10]:box(0,y,2,2,1,12.7,'gold')
+  box(0,4,5,1,1,7,'dark')
+ else:
+  smoke=n=='smoke_bomb'
+  box(0,3,5,6,8,6,'cream' if smoke else 'green')
+  for y in [3,6,9]:box(0,y,4.9,6.2,.6,6.2,'red' if smoke else 'dark')
+  box(0,11,6,4,2,4,'dark');box(0,13,6,2,.6,6,'edge');box(0,7,11.5,2,6,.6,'steel')
+  box(0,11,4,1,1,2,'gold')
+ model(n,1)
+sheet=Image.new('RGB',(32*5,32*2),'#263143')
+for i,n in enumerate('bell jalapeno frost ghost volcano lucky'.split()):
+ im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+ a,b,c=['8c1837 e44136 ff9870','13563b 46ab46 b7ef66','20568d 4ccbe9 daffff','80629f cbb9e9 fffaff','912237 f26121 ffe267','ac611a f6b822 fff797'][i].split()
+ a,b,c=['#'+x for x in (a,b,c)]
+ pts=[(15,8),(22,8),(26,12),(25,18),(21,24),(14,28),(4,29),(10,25),(13,19),(12,13)] if i else [(7,10),(14,8),(22,9),(26,14),(24,26),(19,29),(15,27),(10,29),(6,25),(4,15)]
+ d.polygon(pts,a,outline='#281e31',width=2)
+ if i:
+  d.polygon([(15,10),(22,10),(24,14),(21,20),(16,24),(10,27),(15,20)],b)
+  d.line([(17,15),(18,12),(21,12)],c,2)
+  d.line([(14,23),(17,20)],c)
+ else:
+  for x in [7,13,19]:d.ellipse((x,11,x+5,25),b);d.line((x+1,14,x+2,12),c,2)
+ d.line([(17,10),(16,5),(20,2)],'#183d2b',4);d.line([(17,8),(17,5),(20,3)],'#9fce49',2)
+ d.polygon([(10,12),(15,7),(24,8),(20,11),(17,10)],'#55913a')
+ if i in [2,3,5]:
+  for x,y in [(6,9),(25,25),(28,5)]:d.line((x-2,y,x+2,y),c);d.line((x,y-2,x,y+2),c)
+ if i==4:d.line([(21,11),(18,16),(21,16),(16,22)],c,2)
+ png('item/'+n+'_pepper',im);sheet.paste(im,(i%5*32,i//5*32),im)
+for i,n in enumerate(['block/cinderite_ore','item/cinderite_ingot','item/cinderite_pickaxe']):
+ im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+ if i==0:
+  for x in range(0,32,2):
+   for y in range(0,32,2):
+    v=rng.randint(48,78);d.rectangle((x,y,x+1,y+1),(v,v-3,v+6))
+  for x,y in [(6,7),(17,5),(24,14),(12,19),(5,27),(23,26)]:
+   d.polygon([(x-5,y+2),(x,y-5),(x+5,y-3),(x+2,y+3)],'#211c2c')
+   d.line([(x-3,y+1),(x,y-3),(x+3,y-2)],'#ee5423',3);d.line((x-2,y+1,x+1,y-2),'#ffd265',2)
+ if i==1:
+  d.polygon([(2,20),(6,13),(19,6),(27,9),(30,17),(14,26),(3,24)],'#301f30')
+  d.polygon([(5,20),(8,14),(19,8),(26,10),(13,18)],'#ffb54d')
+  d.polygon([(14,19),(26,11),(28,16),(14,24)],'#ae3630')
+  d.line([(15,21),(20,17),(22,18),(27,14)],'#ff7732',2);d.line((10,14,19,9),'#fff09a',2)
+ if i==2:
+  d.line((3,29,24,8),'#241c29',5);d.line((3,28,24,7),'#975332',2)
+  d.polygon([(5,5),(14,2),(21,4),(28,11),(30,18),(28,26),(24,16),(16,8)],'#211b2b')
+  d.line([(9,5),(15,4),(21,6),(26,12),(28,20)],'#ed5726',3)
+  d.line([(10,4),(16,4),(21,6),(26,11)],'#ffcb60',1)
+  for x in [7,11,15,21]:d.line((x-1,30-x,x+2,33-x),'#ffa438',2)
+ png(n,im);sheet.paste(im,(32*(i+1),32),im)
+z.close()
+sheet.resize((480,192),Image.Resampling.NEAREST).save('preview.png')
