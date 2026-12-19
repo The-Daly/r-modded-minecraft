@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw
 import zipfile,json,io,random,sys
 z=zipfile.ZipFile(sys.argv[1],'w',8)
-z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Preview 1'))))
+z.writestr('pack.mcmeta',json.dumps(dict(pack=dict(pack_format=34,description='REMMY | Field equipment & harvest • Semi-real V2'))))
 root='assets/rmodded/'
 def png(path,im):
  b=io.BytesIO();im.save(b,'PNG');z.writestr(root+'textures/'+path+'.png',b.getvalue())
@@ -10,17 +10,29 @@ for name,c in dict(steel='465361',dark='222934',edge='83909b',wood='994a2a',oak=
  im=Image.new('RGB',(16,16),'#'+c)
  for y in range(16):
   for x in range(16):
-   v=rng.randrange(-9,10)+(14 if y==0 else -15 if y==15 else 0)
+   v=rng.randrange(-5,6)+(14 if y==0 else -15 if y==15 else 0)
+   if name in ('wood','oak'):v+=((y*7+x//6)%13-6)*3
+   if name=='green':v+=((x//4+3*(y//3))%5-2)*6
+   if name=='glass':
+    dist=((x-7.5)**2+(y-7.5)**2)**.5
+    col=(10,19,28) if dist>6.7 else (18,38,49) if x+y>12 else (37,72,83)
+    if 3<=x<=7 and x+y in (8,9):col=(106,155,158)
+    im.putpixel((x,y),col);continue
    im.putpixel((x,y),tuple(k+v for k in im.getpixel((x,y))))
  png('item/remmy/'+name,im)
 def box(x,y,a,w,h,l,c):
  e.append({'from':[8+x-w/2,y,a],'to':[8+x+w/2,y+h,a+l],'faces':{k:{'texture':'#'+c,'uv':[0,0,16,16]} for k in 'up down east west north south'.split()}})
+def tube(y,z0,length,width,mat):
+ # Three stepped spans form a bevel around the optic or barrel.
+ for side in (-1,1):
+  box(0,y+side*width*.4-width*.1,z0,width*.62,width*.2,length,mat)
+ box(0,y-width*.3,z0,width,width*.6,length,mat)
 def model(name,scale):
  colors={f['texture'][1:] for b in e for f in b['faces'].values()}
  def pose(r,t,s):return dict(rotation=r,translation=t,scale=[s]*3)
  d={'gui':pose([16,-68,0],[0,0,0],scale),'ground':pose([0,0,0],[0,3,0],.6),'fixed':pose([0,90,0],[0,0,0],scale)}
  for hand in ['left','right']:
-  d['firstperson_'+hand+'hand']=pose([0,0,0],[-2,1,-3],1.1)
+  d['firstperson_'+hand+'hand']=pose([0,0,0],[-2.65,.65,-4.4],.98)
   d['thirdperson_'+hand+'hand']=pose([75,0,0],[0,3,0],.85)
  z.writestr(root+'models/item/'+name+'.json',json.dumps(dict(textures={**{c:'rmodded:item/remmy/'+c for c in colors},'particle':'#dark'},elements=e,display=d)))
 for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 ump45 m249 m60 musket blunderbuss longwatch sentinel rpg'.split()):
@@ -31,8 +43,8 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
  box(0,9,4,2.6,.45,8,'dark')
  box(0,3,9,2,4,2.4,trim);box(0,2.7,9,2.2,.5,2.6,'dark')
  box(0,5.6,6.8,1,.4,2.4,'dark');box(0,6,6.8,1,1,.4,'dark')
- box(0,7.55,front,1.5,1.5,5-front,'dark')
- box(0,7.3,front,2,2,1,'steel')
+ tube(8.3,front,5-front,1.18,'dark')
+ tube(8.3,front-.1,1,1.46,'steel')
  if not short:
   box(0,7,12,2,2,6,trim);box(0,5.5,15,2.3,2,3,trim);box(0,5.4,18,2.4,3.7,.6,'dark')
   box(0,6.9,front+2,2.45,1.7,3-front,trim)
@@ -41,7 +53,19 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
    if i in (4,5):box(0,2.5,3.4,2,1.4,2.5,'steel')
   for j in range(max(0,2-front)): box(0,8.5,front+2+j,2.6,.35,.32,'dark')
  if i in (6,13,14):
-  box(0,9,6,1,1.4,4,'dark');box(0,10,3,2,2,9,'steel');box(0,9.7,11,2.6,2.6,1.6,'dark');box(0,10,12.6,2,2,.1,'glass')
+  width={6:1.94,13:2.18,14:1.78}[i]
+  for k in (5.6,9.4):
+   box(0,9.38,k,1.24,.72,.68,'dark')
+   tube(10.62,k,.62,1.5,'steel')
+  tube(10.62,3.4,7.5,1.16,'dark')
+  tube(10.62,2.2,1.7,width,'steel')
+  tube(10.62,2,.36,width+.15,'dark')
+  tube(10.62,10.5,1.45,width,'steel')
+  tube(10.62,11.6,.55,width+.12,'dark')
+  box(0,10.62-width*.31,12.15,width*.62,width*.62,.025,'glass')
+  box(0,11.1,7.1,.9,.54,.93,'steel')
+  box(.7,10.25,7.1,.57,.75,.9,'dark')
+  for k in [10.65,10.95,11.25]:tube(10.62,k,.11,width+.06,'dark')
  elif i==15:
   box(0,7,front,3.5,3.5,25,'green')
   for k in [-6,1,16]:box(0,6.75,k,4,4,1,'dark')
@@ -50,6 +74,31 @@ for i,n in enumerate('glock desert_eagle harrier flintlock ak47 ak74u m14 m16 um
   for side in [-.74,.74]:box(side,9.4,10.8,.45,.7,.8,'dark')
   box(0,9,front+.4,.35,1,.4,'edge')
   box(0,9.95,front+.4,.36,.2,.4,'red')
+ if i in (4,5,6,7,8,9,10,13,14):
+  for side in [-1,1]:
+   box(side*1.26,8.2,6,.11,.47,3.6,'dark')
+   for k in (5,10.5):box(side*1.26,7.58,k,.13,.24,.24,'edge')
+  box(.0,9.42,4.2,1.25,.1,6.5,'steel')
+  if i in (4,5):
+   tube(9.2,front+1,3-front,.64,'steel')
+   for k in range(3):box(0,1.6+k*.46,2.5+k*.3,1.95,.55,2.55,'dark')
+  if i==7:
+   for k in (6,9.6):box(0,9.5,k,.7,1,.52,'dark')
+   box(0,10.45,6,1,.32,4.12,'steel')
+  if i in (9,10):
+   box(-1.7,5.4,4.4,1.4,2.4,3,'green')
+   for k in range(5):box(-1.65,7.75,4.6+k*.48,1.14,.38,.32,'gold')
+   box(0,9.5,5,2,.45,4,'green')
+  if i==8:
+   box(0,2.2,4.1,1.7,1.7,2.1,'dark')
+   box(0,5.4,12,1,.5,4,'steel')
+ if i<3:
+  for k in range(5):box(0,7.72,10+k*.38,2.56,1.28,.14,'dark')
+  box(0,9.46,6,1.1,.06,2.2,'steel')
+  if i==2:box(0,6.45,4,1.35,.6,2.3,'green')
+ if i in (3,11,12):
+  box(1.45,8,8,.6,1.8,1,'gold')
+  for k in (5,10):box(0,6.95,k,2.55,2.4,.32,'gold')
  box(0,7.5,8,2.65,.5,.6,'gold' if i in (3,11,12) else 'edge')
  model(n,.62 if front<1 else .92)
 for n in ['burst_grenade','smoke_bomb','bowie','brass_knuckles']:
