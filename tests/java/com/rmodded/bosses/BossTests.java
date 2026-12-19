@@ -30,6 +30,27 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("rmodded")
 @PrefixGameTestTemplate(false)
 public class BossTests {
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void groundedDungeonTerrain(GameTestHelper h) {
+        var level=h.getLevel();
+        var center=h.absolutePos(new BlockPos(0,32,0));
+        var bounds=new BoundingBox(center.getX()-2,center.getY()-6,center.getZ()-2,
+            center.getX()+2,center.getY()+4,center.getZ()+2);
+        var clip=new BoundingBox(bounds.minX(),bounds.minY(),bounds.minZ(),
+            center.getX(),bounds.maxY(),bounds.maxZ());
+        for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++){
+            level.setBlock(center.offset(x,-6,z),Blocks.STONE.defaultBlockState(),2);
+            for(int y=-5;y<=4;y++)level.setBlock(center.offset(x,y,z),Blocks.AIR.defaultBlockState(),2);
+        }
+        var expansion=new DungeonExpansion(level,bounds,clip,center::offset,true);
+        expansion.ridge(0,0,2,2,3,Blocks.COBBLESTONE,Blocks.MOSS_BLOCK);
+        for(int y=-5;y<0;y++)
+            h.assertTrue(level.getBlockState(center.offset(0,y,0)).is(Blocks.COBBLESTONE),"Floating ridge foundation");
+        h.assertTrue(level.isEmptyBlock(center.offset(1,-1,0)),"Foundation escaped current clip");
+        h.assertTrue(level.getBlockState(center.offset(0,-6,0)).is(Blocks.STONE),"Natural support replaced");
+        h.succeed();
+    }
+
     private static HollowGuardian boss(GameTestHelper h,BlockPos home) {
         var boss=BossesModule.HOLLOW_GUARDIAN.get().create(h.getLevel());
         boss.moveTo(home.getBottomCenter());

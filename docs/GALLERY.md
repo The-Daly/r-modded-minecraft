@@ -43,7 +43,7 @@ New gallery worlds now instantiate the same Concept A pieces as new normal-world
 
 ### Architecture V3 — distinct routes
 
-All nine exhibits above use the current production piece constructors (Architecture=6); the coordinates above replace V3. Create a fresh gallery to see V6. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
+All nine exhibits above use the current production piece constructors (Architecture=7); the coordinates above replace V3. Create a fresh gallery to see V7. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
 
 ### Architecture V4 — larger estates
 
@@ -54,3 +54,6 @@ All nine production dungeon exhibits add a themed roadside or surface landmark w
 
 ### Architecture V6 — occupied and abandoned interiors
 The same nine exhibits now furnish their expanded rooms with unique archives, mess halls, display galleries, foundries, burial chambers, laboratory benches, mining workstations and ship interiors. Existing bounds, boss rooms and gallery coordinates do not change. See `DUNGEON_INTERIORS_V6.md`.
+
+### Architecture V7 — grounded scenery
+New starts retain V6 interiors and support V4/V5 landscape ridges, tree roots and pads down to existing solid ground or the saved piece boundary. The haunted warship samples the salvage tender's water depth as well as the main hull. No gallery coordinate changes.

@@ -24,7 +24,7 @@ final class GhostPiece extends StructurePiece {
     GhostPiece(BlockPos p,long seed) {
         super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=6;
+        this.architecture=7;
     }
     GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -81,9 +81,9 @@ final class GhostPiece extends StructurePiece {
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).shipGrand();
         if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).shipV3();
-        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).ship();
-        if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at).shipScenery();
-        if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at).shipInterior();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).ship();
+        if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).shipScenery();
+        if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).shipInterior();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/shipwreck_supply"));
             if(architecture>=5 && clip.isInside(at(-18,4,20))) createChest(world,clip,random,at(-18,4,20),supply,null);

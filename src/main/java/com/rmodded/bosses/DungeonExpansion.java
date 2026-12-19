@@ -13,20 +13,28 @@ final class DungeonExpansion {
     final WorldGenLevel world;
     final BoundingBox bounds, clip;
     final DungeonArchitecture.Anchor anchor;
-    DungeonExpansion(WorldGenLevel world, BoundingBox bounds, BoundingBox clip, DungeonArchitecture.Anchor anchor) {
-        this.world=world;this.bounds=bounds;this.clip=clip;this.anchor=anchor;
+    final boolean grounded;
+    DungeonExpansion(WorldGenLevel world, BoundingBox bounds, BoundingBox clip, DungeonArchitecture.Anchor anchor, boolean grounded) {
+        this.world=world;this.bounds=bounds;this.clip=clip;this.anchor=anchor;this.grounded=grounded;
         a=new DungeonArchitecture(world,bounds,clip,anchor);
     }
     void p(int x,int y,int z,Block b){a.p(x,y,z,b);}
     void box(int x1,int y1,int z1,int x2,int y2,int z2,Block b){a.box(x1,y1,z1,x2,y2,z2,b);}
+    // For new starts reach the real foundation inside the reserved piece. Stop
+    // at terrain; never edit outside the piece or the current chunk.
+    void footing(int x,int y,int z,Block rock){
+        int bottom=grounded?bounds.minY()-anchor.at(0,0,0).getY():-16;
+        for(int dy=y-1;dy>=bottom;dy--){
+            var b=anchor.at(x,dy,z);
+            if(!bounds.isInside(b)||!clip.isInside(b)||world.getBlockState(b).isSolidRender(world,b))break;
+            p(x,dy,z,rock);
+        }
+    }
     // Local clear and supported platform rather than flattening the entire bounding rectangle.
     void pad(int x1,int z1,int x2,int z2,int y,int clear,Block top,Block rock){
         for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++){
             var q=anchor.at(x,y,z);if(!bounds.isInside(q)||!clip.isInside(q))continue;
-            for(int dy=y-1;dy>=-16;dy--){
-                var b=anchor.at(x,dy,z);if(!bounds.isInside(b)||!clip.isInside(b)||world.getBlockState(b).isSolidRender(world,b))break;
-                p(x,dy,z,rock);
-            }
+            footing(x,y,z,rock);
             p(x,y,z,top);box(x,y+1,z,x,y+clear,z,AIR);
         }
     }
@@ -68,12 +76,16 @@ final class DungeonExpansion {
             double d=Math.sqrt((double)dx*dx/(rx*rx)+(double)dz*dz/(rz*rz));
             if(d>1)continue;
             int h=(int)((1-d)*height)+Math.floorMod(dx*17+dz*7,3);
-            if(h>0){box(x+dx,0,z+dz,x+dx,h,z+dz,rock);p(x+dx,h,z+dz,accent);}
+            if(h>0){if(grounded)footing(x+dx,0,z+dz,rock);box(x+dx,0,z+dz,x+dx,h,z+dz,rock);p(x+dx,h,z+dz,accent);}
         }
     }
     void tree(int x,int z,int y,int height){
+        if(grounded)for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)footing(x+dx,y,z+dz,ROOTED_DIRT);
         box(x-1,y,z-1,x+1,y+height,z+1,DARK_OAK_LOG);
         for(int s:new int[]{-1,1})for(int i=0;i<7;i++){
+            if(grounded)for(int w=-1;w<=1;w++){
+                footing(x+s*i,y,z+w,ROOTED_DIRT);footing(x+w,y,z+s*i,ROOTED_DIRT);
+            }
             box(x+s*i,y,z-1,x+s*i,y+Math.max(1,5-i),z+1,DARK_OAK_WOOD);
             box(x-1,y,z+s*i,x+1,y+Math.max(1,5-i),z+s*i,DARK_OAK_WOOD);
         }
