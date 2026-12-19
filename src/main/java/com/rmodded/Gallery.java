@@ -1,6 +1,10 @@
 package com.rmodded;
 
 import java.util.ArrayDeque;
+import java.util.LinkedHashMap;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.commands.Commands;
@@ -26,7 +30,13 @@ public final class Gallery {
     private static final Map<MinecraftServer,ArrayDeque<Runnable>> JOBS=new WeakHashMap<>();
     @SubscribeEvent public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("remmy_gallery")
-            .requires(source->source.hasPermission(2)).executes(context->{
+            .requires(source->source.hasPermission(2))
+            .then(Commands.literal("visit").then(Commands.argument("exhibit",StringArgumentType.word())
+                .suggests((context,builder)->{
+                    for(String name:destinations(0,-64).keySet())if(name.startsWith(builder.getRemainingLowerCase()))builder.suggest(name);
+                    return builder.buildFuture();
+                }).executes(context->visit(context.getSource(),StringArgumentType.getString(context,"exhibit")))))
+            .executes(context->{
                 var source=context.getSource();
                 var level=source.getLevel();
                 var server=source.getServer();
@@ -36,7 +46,7 @@ public final class Gallery {
                 if(JOBS.containsKey(server)) { source.sendFailure(Component.literal("Gallery is already building.")); return 0; }
                 int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,0,0)-1;
                 var marker=new BlockPos(0,y+1,0);
-                if(level.getBlockState(marker).is(Blocks.LODESTONE)) {
+                if(level.getBlockState(marker).is(Blocks.LODESTONE) || level.getBlockState(marker.below()).is(Blocks.LODESTONE)) {
                     source.sendFailure(Component.literal("Gallery already generated in this world. Create a new flat world to preview a new revision.")); return 0;
                 }
                 var jobs=new ArrayDeque<Runnable>();
@@ -61,11 +71,51 @@ public final class Gallery {
                     queue(level,jobs,exhibit.piece());
                 }
                 jobs.add(()->{level.setBlock(marker,Blocks.LODESTONE.defaultBlockState(),3);
-                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x90,235,380 at z540,685,830; casino x270 z270; laboratory x270 z360. Fly to raised entrances; use docs/GALLERY.md."),false);});
+                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x90,235,380 at z540,685,830; casino x270 z270; laboratory x270 z360. Use /remmy_gallery visit <exhibit> in Creative or Spectator; see docs/GALLERY.md."),false);});
                 JOBS.put(server,jobs);
                 source.sendSuccess(()->Component.literal("Building the gallery in small batches. Stay in this world until the ready message."),false);
                 return 1;
             }));
+    }
+    // Read-only navigation; all dungeon centers come from the same production
+    // exhibit registry used by the builder. Keep normal worlds untouched.
+    static Map<String,BlockPos> destinations(int ground,int minY) {
+        var result=new LinkedHashMap<String,BlockPos>();
+        result.put("start",new BlockPos(0,ground,0));
+        for(int i=0;i<4;i++){
+            result.put("town_"+(i+1),new BlockPos(64+i*102,ground,64));
+            result.put("camp_"+(i+1),new BlockPos(64+i*38,ground,134));
+        }
+        result.put("fort",new BlockPos(216,ground,134));
+        result.put("hq",new BlockPos(270,ground,150));
+        result.put("volcano",new BlockPos(477,ground,64));
+        result.put("casino",new BlockPos(270,ground,270));
+        result.put("laboratory",new BlockPos(270,ground,360));
+        for(var exhibit:com.rmodded.bosses.BossGallery.exhibits(ground,minY))
+            result.put(exhibit.name().toLowerCase(java.util.Locale.ROOT).replace(' ','_'),exhibit.center());
+        return result;
+    }
+    private static int visit(CommandSourceStack source,String name) throws CommandSyntaxException {
+        var level=source.getLevel();
+        var server=source.getServer();
+        if(server.isDedicatedServer() || !(level.getChunkSource().getGenerator() instanceof FlatLevelSource) || JOBS.containsKey(server)){
+            source.sendFailure(Component.literal("Finish generating a singleplayer Superflat gallery first."));return 0;
+        }
+        int top=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,0,0)-1;
+        if(!level.getBlockState(new BlockPos(0,top,0)).is(Blocks.LODESTONE)){
+            source.sendFailure(Component.literal("No completed REMMY gallery found."));return 0;
+        }
+        var player=source.getPlayerOrException();
+        if(!player.isCreative()&&!player.isSpectator()){
+            source.sendFailure(Component.literal("Switch to Creative or Spectator to visit exhibits safely."));return 0;
+        }
+        var target=destinations(top-1,level.getMinBuildHeight()).get(name);
+        if(target==null){source.sendFailure(Component.literal("Unknown exhibit. Use Tab to list the exhibit names."));return 0;}
+        int y=Math.min(level.getMaxBuildHeight()-2,Math.max(target.getY()+6,
+            level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,target.getX(),target.getZ())+6));
+        player.teleportTo(target.getX()+0.5,y,target.getZ()+0.5);
+        source.sendSuccess(()->Component.literal("Gallery: "+name.replace('_',' ')+" — fly down to inspect."),false);
+        return 1;
     }
     /** Raised cross-section: a grass surface above the real underground shell and shaft,
      * so the default 4-layer flat preset can display it without losing blocks below minY. */

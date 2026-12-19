@@ -57,3 +57,6 @@ The same nine exhibits now furnish their expanded rooms with unique archives, me
 
 ### Architecture V7 — grounded scenery
 New starts retain V6 interiors and support V4/V5 landscape ridges, tree roots and pads down to existing solid ground or the saved piece boundary. The haunted warship samples the salvage tender's water depth as well as the main hull. No gallery coordinate changes.
+
+### Named gallery navigation
+After the ready message, use `/remmy_gallery visit forest_temple` (Tab suggests all exhibit IDs). Other examples: `goblin_stronghold`, `haunted_warship`, `camp_1`, `hq`, `volcano`, `start`. Visits require a completed singleplayer Superflat gallery and Creative or Spectator. Arrivals are placed above the exhibit so you can fly down and inspect it. The generation command also detects the completion marker at the terrain top, preventing unintended rebuilding.
