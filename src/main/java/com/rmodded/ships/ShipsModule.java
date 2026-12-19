@@ -15,9 +15,9 @@ public final class ShipsModule {
     private static final DeferredRegister<EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,RModded.MODID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
     static final DeferredHolder<EntityType<?>,EntityType<Sloop>> SLOOP=TYPES.register("sloop",()->
-        EntityType.Builder.<Sloop>of(Sloop::new,MobCategory.MISC).sized(1.85F,0.8F).clientTrackingRange(12).build("rmodded:sloop"));
+        EntityType.Builder.<Sloop>of(Sloop::new,MobCategory.MISC).sized(3.7F,1.6F).clientTrackingRange(12).build("rmodded:sloop"));
     static final DeferredHolder<EntityType<?>,EntityType<Galleon>> GALLEON=TYPES.register("galleon",()->
-        EntityType.Builder.<Galleon>of(Galleon::new,MobCategory.MISC).sized(2.55F,1F).clientTrackingRange(12).build("rmodded:galleon"));
+        EntityType.Builder.<Galleon>of(Galleon::new,MobCategory.MISC).sized(5.1F,2F).clientTrackingRange(12).build("rmodded:galleon"));
     static final DeferredItem<ShipItem> SMALL=ITEMS.register("sloop",()->new ShipItem(SLOOP));
     static final DeferredItem<ShipItem> LARGE=ITEMS.register("galleon",()->new ShipItem(GALLEON));
 
