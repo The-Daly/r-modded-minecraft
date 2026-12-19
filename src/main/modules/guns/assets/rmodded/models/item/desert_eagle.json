@@ -1,3 +1,6 @@
 {
-  "parent": "rmodded:item/harrier"
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "rmodded:item/desert_eagle"
+  }
 }
