@@ -50,6 +50,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Forest temple not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x-12,origin.z-12);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),75,chunk.getMiddleBlockZ());
         var piece=new TemplePiece(center,0x7e3bL<<2);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -76,7 +84,11 @@ public class BossTests {
             h.assertTrue(!g.removeWhenFarAway(100000) && g.isPersistenceRequired(),"Guardian may despawn");
             g.discard();
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -276,6 +288,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Desert pyramid not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x-12,origin.z+12);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),70,chunk.getMiddleBlockZ());
         var piece=new PyramidPiece(center,0x9a7aL<<4);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -306,7 +326,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.sarcophagus().equals(found.getFirst().home()),"Expected one pharaoh on the dais");
             found.forEach(ForgottenPharaoh::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -349,6 +373,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Ruined castle not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x+14,origin.z+14);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
         var piece=new CastlePiece(center,0x4c57L<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -374,7 +406,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.throne().equals(found.getFirst().home()),"Expected one knight at the throne");
             found.forEach(FallenKnight::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -422,6 +458,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Ice palace not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x-14,origin.z-14);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
         var piece=new PalacePiece(center,0x1ce5L<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -454,7 +498,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.throne().equals(found.getFirst().home()),"Expected one matriarch at the throne");
             found.forEach(FrostMatriarch::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -511,6 +559,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Abandoned mine not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x+16,origin.z);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var surface=new BlockPos(chunk.getMiddleBlockX(),95,chunk.getMiddleBlockZ());
         var piece=new MinePiece(surface,0xb200dL<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -539,7 +595,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.nest().equals(found.getFirst().home()),"Expected one broodmother at the nest");
             found.forEach(Broodmother::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -602,6 +662,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Volcanic fortress not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x-16,origin.z);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
         var piece=new FortressPiece(center,0xf0e7L<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -639,7 +707,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.forge().equals(found.getFirst().home()),"Expected one titan at the forge");
             found.forEach(CinderTitan::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -683,6 +755,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Haunted warship not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x,origin.z+16);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),88,chunk.getMiddleBlockZ());
         var piece=new GhostPiece(center,0x6a05L<<2);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -711,7 +791,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.quarterdeck().equals(found.getFirst().home()),"Expected one admiral on the quarterdeck");
             found.forEach(DrownedAdmiral::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
@@ -782,6 +866,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Military bunker not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x,origin.z-16);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        h.runAfterDelay(20, () -> {
+        try {
         var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
         var piece=new BunkerPiece(center,0xb0c4L<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -809,7 +901,11 @@ public class BossTests {
             h.assertTrue(found.size()==1 && piece.post().equals(found.getFirst().home()),"Expected one commander at his post");
             found.forEach(IronCommander::discard);
         }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
+        }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
