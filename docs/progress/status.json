@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · V8 exterior sculpt and restrained recoil",
-  "task": "NEXT: V8 art review and native client fit/animation verification. PR #70 latest sculpt candidate, no runtime replacement or new ZIP.",
+  "updated": "Dec 19, 2026 · V8 provisionally approved / integration batch 1",
+  "task": "Combined CI for PR #71; then exact-revision pack staging and client playtest. Weapon remodel deferred.",
   "groups": {
     "Peppers": [
       [
@@ -90,7 +90,7 @@
       [
         "Mutated wildlife",
         3,
-        "Separate branch feature/mutated-wildlife (CI 50424726709 passed); merge safely and test natural spawning."
+        "#71 staged existing feature; combined CI pending. Check natural spawns in normal worlds."
       ]
     ],
     "Ships": [
@@ -156,12 +156,12 @@
       [
         "Traveling peddlers",
         3,
-        "Branch feature/towns-quests; CI passed separately, not in #67."
+        "#71 staged existing feature with source and tests; combined CI pending. Inspect trading and visit frequency in normal world."
       ],
       [
         "Daily requests and friendship",
         3,
-        "Branch feature/towns-quests; CI passed separately, not in #67."
+        "#71 staged existing feature, retained newer gallery preview and town layout. Combined CI pending; two-player friendship test needed."
       ]
     ],
     "Military": [
@@ -231,8 +231,8 @@
       ],
       [
         "V8 weapons visual overhaul",
-        2,
-        "#70: additional rounded cross-sections, sculpted stock and handguard profiles, softer surface shading. All 21 candidate OBJ files pass local structural audit; display transforms unchanged. User approval and native client review pending."
+        3,
+        "Sam provisionally approved the V8 review renders; further art redesign deferred. Static art checks passed. Use V8 resource pack with the new JAR; native Minecraft visuals not accepted yet."
       ],
       [
         "ADS, scope and recoil",
@@ -242,7 +242,7 @@
       [
         "First-person arms",
         3,
-        "#70: shared local weapon/arms pivot with restrained bounded recoil, no item-switch carryover. Local Java math/axis checks passed; prior revision CI passed. Latest revision client/skin fit, knife/grenade and multiplayer review pending."
+        "#70 latest commit CI passed; shared local pivot, restrained recoil, local math tests passed. Client arm alignment and knife/grenade test pending."
       ],
       [
         "Projectile appearance and effects",
@@ -357,7 +357,7 @@
       [
         "Laboratories and secret facilities",
         3,
-        "Separate feature/remmy-laboratories branch; CI passed, not in #67."
+        "#71 staged existing validated lab source/data and tests. Combined CI pending; explore fresh normal worlds."
       ],
       [
         "Faction and regional story integration",
@@ -384,7 +384,7 @@
       [
         "Cross-branch integration",
         2,
-        "#68 stacks on #67; #69 is review-only and not runtime. Separate Sean work not combined yet."
+        "#71 draft adds labs, peddlers/quests and mutated wildlife with preserved ancestry. Other independent branches not yet combined."
       ]
     ],
     "Civilian population": [
@@ -435,13 +435,12 @@
     ]
   },
   "release": [
-    "NEXT — V8 exterior sculpt and material pass AND first-person arm pose correction together. Compare actual first-person renders to Sam's earlier playtest screenshots, refine proportions and silhouette, then visual approval and in-game test.",
-    "Check civilian V3 models and randomized town layouts in actual gallery and fresh normal worlds.",
-    "Merge independent branch work safely with the current candidate; keep main and develop untouched until reviewed.",
-    "Test fresh normal BOP/Terralith/Tectonic seeds; compare optional ocean settings.",
-    "Test new arms, scope, volcano, vessel buoyancy, scientist rarity, greeting and HQ in client.",
-    "Verify exact pinned versions, survival economy, save/reconnect, rollback and two-player behavior.",
-    "Validate full optional pack before final release."
+    "Finish combined CI on #71; run the exact-revision assembler with V8 art, pinned dependencies and artifact checks.",
+    "Review separately developed battleships, Legends dungeons, casino and scope/launcher branch before any wider integration; do not overwrite current features.",
+    "Run compact Creative Superflat gallery first: inspect towns/civilian models, hands, scope, recoil, HQ, volcano and ships.",
+    "Fresh normal Biomes O' Plenty worlds: check natural structures, trees and stairs, Creeps spawn mix, labs and peddlers, and water behavior.",
+    "Two-player Essentials acceptance: same profile; trading, friendship, gear, reconnect, boat passenger and combat visuals.",
+    "Optional later work: weapon model redesign, new pepper/seed/ship visuals, ocean scaling and full optional pack."
   ],
   "stageLegend": [
     "Planned",
@@ -468,8 +467,92 @@
     "refinement_branch": "feature/armory-v8-anchored-viewmodel",
     "refinement_pr": 70,
     "refinement_revision": "3edf8cbfc58069745b287da61c3dc493fbf30d03",
-    "refinement_ci_result": "pending",
+    "refinement_ci_result": "success",
     "refinement_previous_ci": 50453792071,
-    "refinement_previous_ci_result": "success"
-  }
+    "refinement_previous_ci_result": "success",
+    "refinement_ci": 50454278126,
+    "integration_branch": "feature/v8-playtest-integration",
+    "integration_revision": "e8fb78508b0f431e2931873c2e7b7500375dd83e",
+    "integration_pr": 71,
+    "integration_ci_result": "pending"
+  },
+  "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Combined candidate staged",
+      "state": "In validation",
+      "detail": "Labs, town requests and peddlers, and mutated wildlife integrated from existing branches. Newer gallery code preserved. No playtest ZIP.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/71"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "V8 approved for testing",
+      "state": "Checkpoint complete",
+      "detail": "Sam provisionally approved the review renders and deferred another model redesign. Native rendering still needs testing.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/70"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "V8 build validation passed",
+      "state": "Checkpoint complete",
+      "detail": "Production compile, assets and both NeoForge server GameTest stacks passed at 3edf8cbf. Art is still a separate resource pack.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/actions/runs/50454278126"
+    },
+    {
+      "date": "Dec 19, 2026",
+      "title": "Civilian V3 and randomized towns",
+      "state": "Checkpoint complete",
+      "detail": "18 wardrobe variants and seeded house/road placement; standalone CI passed. Live visuals pending.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/68"
+    },
+    {
+      "date": "Dec 18, 2026",
+      "title": "Modern HQ / gallery build",
+      "state": "Checkpoint complete",
+      "detail": "HQ, lava containment, buoyancy recovery, compact gallery, scientist rarity and greeting mute. 60+60 automated tests passed; live acceptance pending.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/67"
+    }
+  ],
+  "nextPlaytest": [
+    {
+      "title": "V8 artwork review",
+      "state": "Done",
+      "detail": "Provisional approval, return to redesign later."
+    },
+    {
+      "title": "V8 compile and automated checks",
+      "state": "Done",
+      "detail": "Latest #70 CI succeeded."
+    },
+    {
+      "title": "Integrate selected existing branches",
+      "state": "Done",
+      "detail": "PR #71 contains labs, peddlers/quests and mutated wildlife; no runtime acceptance yet."
+    },
+    {
+      "title": "Combined build and test workflow",
+      "state": "In progress",
+      "detail": "Wait for #71 CI."
+    },
+    {
+      "title": "Verify exact JAR / V8 resource pack / dependencies",
+      "state": "Pending",
+      "detail": "Assembler defaults to check only."
+    },
+    {
+      "title": "Release next ZIP",
+      "state": "Pending",
+      "detail": "After validation; new profile, not old save."
+    },
+    {
+      "title": "Creative gallery client check",
+      "state": "Pending",
+      "detail": "Singleplayer; inspect models, controls and buildings."
+    },
+    {
+      "title": "Normal BOP world + two-player acceptance",
+      "state": "Pending",
+      "detail": "Fresh chunks, multiplayer and save/reload."
+    }
+  ]
 }
