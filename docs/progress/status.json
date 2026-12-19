@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Legends V2 playtest integration",
-  "task": "ACTIVE: exact Legends V2 and lab-correction CI passed separately; combined draft #74 validating. Nine dungeon exhibits and casino/lab in one gallery. Dungeon architecture concept approval pending; no redesign before review.",
+  "updated": "Dec 19, 2026 · Dungeon architecture approved",
+  "task": "ACTIVE: all nine dungeon concept designs approved by Sam. Combined #74 corrected two integration GameTests and missing loot references; exact CI running. Architecture implementation to proceed separately; no ZIP until validation.",
   "groups": {
     "Peppers": [
       [
@@ -374,8 +374,13 @@
       ],
       [
         "Dungeon architecture concept review",
-        1,
-        "Reference-led original designs proposed for all nine; approval required before redesigning existing structures."
+        4,
+        "Sam approved all nine original designs. Concept A is the visual target, actual dungeon redesign not yet implemented."
+      ],
+      [
+        "Dungeon architecture implementation",
+        0,
+        "Rework all nine existing structures on a separate feature branch; preserve gameplay, gallery, and worldgen compatibility. Approve actual structure renders before merge."
       ]
     ],
     "Project REMMY lore": [
@@ -540,10 +545,13 @@
     "legends_previous_ci": 50456964989,
     "legends_previous_ci_result": "success",
     "legends_playtest_branch": "feature/legends-playtest-integration",
-    "legends_playtest_revision": "47920cb6a0484d66a19fde0b39aeb352abfe3ed3",
+    "legends_playtest_revision": "7c7546e92d68772fcd3bb46e201e7b35e5a3ec2d",
     "legends_playtest_pr": 74,
-    "legends_playtest_ci": 50458993193,
-    "legends_playtest_ci_result": "pending"
+    "legends_playtest_ci": 50459306552,
+    "legends_playtest_ci_result": "pending",
+    "legends_playtest_previous_ci": 50458993193,
+    "legends_playtest_previous_ci_result": "failure",
+    "dungeon_architecture_approval": "all nine approved by Sam, Dec 19, 2026"
   },
   "updates": [
     {
