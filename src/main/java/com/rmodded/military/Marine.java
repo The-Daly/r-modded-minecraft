@@ -38,18 +38,58 @@ final class Marine extends PathfinderMob {
         if(isDeadOrDying() && role==MarineRole.OFFICER && mood==Mood.HOSTILE
             && level() instanceof net.minecraft.server.level.ServerLevel server) {
             EncounterStorage.get(server).officerDefeated(squad,getUUID());
+            if(vault!=null) openVault(server,vault);
         }
     }
     ResourceLocation faction() { return faction; }
-    void setFaction(ResourceLocation identity) { faction=java.util.Objects.requireNonNull(identity); }
+    /** Headquarters commander: the vault gate this officer holds shut, or null. */
+    private net.minecraft.world.level.levelgen.structure.BoundingBox vault;
+    net.minecraft.world.level.levelgen.structure.BoundingBox vault() { return vault; }
+    static final net.minecraft.resources.ResourceLocation COMMANDER_BONUS=com.rmodded.RModded.id("hq_commander");
+    /** Bind this officer to a headquarters vault and harden it into a commander. */
+    void command(net.minecraft.world.level.levelgen.structure.BoundingBox gate) {
+        vault=java.util.Objects.requireNonNull(gate);
+        applyCommanderBonus();
+        setHealth(getMaxHealth());
+        setCustomName(Component.translatable("marine.rmodded.commander",squadName(faction,mood)));
+    }
+    private void applyCommanderBonus() {
+        var health=getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        var armor=getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+        if(health!=null && !health.hasModifier(COMMANDER_BONUS)) health.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+            COMMANDER_BONUS,60,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        if(armor!=null && !armor.hasModifier(COMMANDER_BONUS)) armor.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+            COMMANDER_BONUS,6,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+    }
+    /** Clears only gate blocks inside the box, so player builds and other blocks are never removed. */
+    static int openVault(net.minecraft.server.level.ServerLevel level,net.minecraft.world.level.levelgen.structure.BoundingBox gate) {
+        int opened=0;
+        for(var p:BlockPos.betweenClosed(gate.minX(),gate.minY(),gate.minZ(),gate.maxX(),gate.maxY(),gate.maxZ())) {
+            if(level.hasChunkAt(p) && level.getBlockState(p).is(Compound.GATE)) {
+                level.setBlock(p,net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),3);
+                opened++;
+            }
+        }
+        if(opened>0) level.playSound(null,gate.getCenter(),net.minecraft.sounds.SoundEvents.IRON_DOOR_OPEN,net.minecraft.sounds.SoundSource.BLOCKS,1.5F,0.6F);
+        return opened;
+    }
+    void setFaction(ResourceLocation identity) {
+        faction=java.util.Objects.requireNonNull(identity);
+        getEntityData().set(FACTION,MarineFaction.index(faction));
+    }
+    /** Client-visible uniform index; unknown identities use the American baseline. */
+    int factionIndex() { return getEntityData().get(FACTION); }
     private BlockPos exit;
     private long expires;
     private BlockPos post;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK=
         net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FACTION=
+        net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(LOOK,0);
+        b.define(FACTION,0);
     }
     int kit() { return getEntityData().get(LOOK)%4; }
     int trim() { return switch(getEntityData().get(LOOK)/4) {
@@ -102,7 +142,13 @@ final class Marine extends PathfinderMob {
         }
         setItemSlot(EquipmentSlot.MAINHAND,weapon);
         setDropChance(EquipmentSlot.MAINHAND,mood==Mood.FRIENDLY?0:0.12F);
-        setCustomName(Component.translatable("marine.rmodded."+mood.name().toLowerCase(java.util.Locale.ROOT)));
+        setCustomName(squadName(faction,mood));
+    }
+    static Component squadName(ResourceLocation identity,Mood attitude) {
+        var mood=attitude.name().toLowerCase(java.util.Locale.ROOT);
+        return MarineFaction.index(identity)>0
+            ?Component.translatable("marine.rmodded."+identity.getPath()+"."+mood)
+            :Component.translatable("marine.rmodded."+mood);
     }
     /** Explicit class deployment for future faction encounters.
      * Existing patrol and camp callers continue using legacy deployment.
@@ -130,6 +176,7 @@ final class Marine extends PathfinderMob {
         tag.putString("Mood",mood.name());
         tag.putString("Faction",faction.toString());
         tag.putString("Role",role.id);
+        if(vault!=null) tag.putIntArray("VaultGate",new int[]{vault.minX(),vault.minY(),vault.minZ(),vault.maxX(),vault.maxY(),vault.maxZ()});
         tag.putLong("Until",expires);
         if(post!=null) tag.putLong("Post",post.asLong());
         if(exit!=null) tag.putLong("Exit",exit.asLong());
@@ -142,9 +189,11 @@ final class Marine extends PathfinderMob {
             catch(IllegalArgumentException ignored) { mood=Mood.FRIENDLY; }
         }
         var savedFaction=ResourceLocation.tryParse(tag.getString("Faction"));
-        faction=tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction;
+        setFaction(tag.getString("Faction").isEmpty() || savedFaction==null?AMERICAN:savedFaction);
         getEntityData().set(LOOK,mood.ordinal()*4+(tag.getInt("Kit")&3));
         role=MarineRole.fromId(tag.getString("Role"),MarineRole.legacyKit(kit()));
+        var gate=tag.getIntArray("VaultGate");
+        vault=gate.length==6?new net.minecraft.world.level.levelgen.structure.BoundingBox(gate[0],gate[1],gate[2],gate[3],gate[4],gate[5]):null;
         expires=tag.getLong("Until");
         if(tag.contains("Post")) guard(BlockPos.of(tag.getLong("Post")));
         if(tag.contains("Exit")) exit=BlockPos.of(tag.getLong("Exit"));

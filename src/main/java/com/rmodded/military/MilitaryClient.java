@@ -28,7 +28,7 @@ public final class MilitaryClient {
             super.render(m,yaw,partial,pose,buffers,light);
         }
         @Override public ResourceLocation getTextureLocation(Marine marine) {
-            return RModded.id("textures/entity/marine_"+marine.kit()+".png");
+            return RModded.id("textures/entity/"+MarineFaction.textureStem(marine.factionIndex())+marine.kit()+".png");
         }
     }
 }

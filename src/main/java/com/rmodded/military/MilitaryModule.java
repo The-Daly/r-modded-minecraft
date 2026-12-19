@@ -22,6 +22,10 @@ public final class MilitaryModule {
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, RModded.MODID);
     static final DeferredHolder<StructureType<?>, StructureType<Outpost>> TYPE = SITES.register("outpost", () -> () -> Outpost.CODEC);
     static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("camp", () -> (context,tag) -> new Camp(tag));
+    static final DeferredHolder<StructureType<?>, StructureType<Headquarters>> HQ_TYPE = SITES.register("headquarters", () -> () -> Headquarters.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> HQ_PIECE = PIECES.register("hq_compound", () -> (context,tag) -> new Compound(tag));
+    static final DeferredHolder<StructureType<?>, StructureType<Battleship>> SHIP_TYPE = SITES.register("battleship", () -> () -> Battleship.CODEC);
+    static final DeferredHolder<StructurePieceType, StructurePieceType> SHIP_PIECE = PIECES.register("warship", () -> (context,tag) -> new Warship(tag));
 
     private static final ModConfigSpec.Builder CONFIG=new ModConfigSpec.Builder();
     static final ModConfigSpec.DoubleValue WILD=CONFIG.defineInRange("wildernessChancePerMinute",0.08,0,1);

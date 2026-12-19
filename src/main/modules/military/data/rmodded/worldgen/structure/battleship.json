@@ -1,0 +1,6 @@
+{
+  "type": "rmodded:battleship",
+  "biomes": "#rmodded:has_battleship",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

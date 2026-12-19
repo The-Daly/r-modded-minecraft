@@ -1,0 +1,19 @@
+{
+  "name": "Battleships",
+  "category": "rmodded:military",
+  "icon": "minecraft:chain",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Enemy warships ride at anchor in deep ocean. Look for a grey hull with a coloured stripe, a funnel trailing smoke, two gun turrets and a bridge. Cold seas favour the expeditionary navy; other waters fly American or Free Company colours."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Board amidships: sail alongside the low step on either beam, climb one block, then step through the gap in the rail. A crew of nine defends the ship, including heavy gunners by the turrets and a sniper on the bridge."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The hold hatch is sealed with reinforced deepslate. Defeat the captain and it opens. Below are two hold chests with machine guns, ammunition, grenades, treasure and enchanted gear, plus an armory chest. Climb the scaffolding to get back out."
+    }
+  ]
+}
