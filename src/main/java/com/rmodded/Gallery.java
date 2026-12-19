@@ -48,12 +48,58 @@ public final class Gallery {
                 queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(216,y,134),true,16));
                 queue(level,jobs,com.rmodded.volcano.VolcanoModule.preview(new BlockPos(477,Math.max(y,level.getMinBuildHeight()+12),64)));
                 queue(level,jobs,com.rmodded.military.MilitaryModule.previewHeadquarters(new BlockPos(270,y,150),16));
+                int casinoY=Math.max(y,level.getMinBuildHeight()+8);
+                queue(level,jobs,com.rmodded.casino.CasinoModule.preview(new BlockPos(270,casinoY,270),16));
+                for(var exhibit:com.rmodded.bosses.BossGallery.exhibits(y,level.getMinBuildHeight())) {
+                    var c=exhibit.center();
+                    switch(exhibit.surround()) {
+                        case CUTAWAY -> queuePad(level,jobs,c,exhibit.piece().getBoundingBox());
+                        case WATER -> queueBasin(level,jobs,c);
+                        default -> {}
+                    }
+                    queue(level,jobs,exhibit.piece());
+                }
                 jobs.add(()->{level.setBlock(marker,Blocks.LODESTONE.defaultBlockState(),3);
-                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y),false);});
+                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x64,124,184 at z240,300,360; casino x270 z270. Fly to raised entrances; use docs/GALLERY.md."),false);});
                 JOBS.put(server,jobs);
                 source.sendSuccess(()->Component.literal("Building the gallery in small batches. Stay in this world until the ready message."),false);
                 return 1;
             }));
+    }
+    /** Raised cross-section: a grass surface above the real underground shell and shaft,
+     * so the default 4-layer flat preset can display it without losing blocks below minY. */
+    private static void queuePad(ServerLevel level,ArrayDeque<Runnable> jobs,BlockPos c,BoundingBox b) {
+        for(int cx=b.minX()>>4;cx<=b.maxX()>>4;cx++) for(int cz=b.minZ()>>4;cz<=b.maxZ()>>4;cz++) {
+            var chunk=new ChunkPos(cx,cz);
+            jobs.add(()->{
+                level.getChunk(chunk.x,chunk.z);
+                for(int x=Math.max(b.minX(),chunk.getMinBlockX());x<=Math.min(b.maxX(),chunk.getMaxBlockX());x++)
+                    for(int z=Math.max(b.minZ(),chunk.getMinBlockZ());z<=Math.min(b.maxZ(),chunk.getMaxBlockZ());z++)
+                        level.setBlock(new BlockPos(x,c.getY(),z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
+            });
+        }
+    }
+    /** Display-only basin. Complete its perimeter and floor before filling it. */
+    private static void queueBasin(ServerLevel level,ArrayDeque<Runnable> jobs,BlockPos c) {
+        int r=24;
+        for(int pass=0;pass<2;pass++) {
+            final boolean fill=pass==1;
+            for(int cx=(c.getX()-r)>>4;cx<=(c.getX()+r)>>4;cx++)
+                for(int cz=(c.getZ()-r)>>4;cz<=(c.getZ()+r)>>4;cz++) {
+                    var chunk=new ChunkPos(cx,cz);
+                    jobs.add(()->{
+                        level.getChunk(chunk.x,chunk.z);
+                        for(int x=Math.max(c.getX()-r,chunk.getMinBlockX());x<=Math.min(c.getX()+r,chunk.getMaxBlockX());x++)
+                            for(int z=Math.max(c.getZ()-r,chunk.getMinBlockZ());z<=Math.min(c.getZ()+r,chunk.getMaxBlockZ());z++) {
+                                boolean edge=Math.abs(x-c.getX())==r || Math.abs(z-c.getZ())==r;
+                                if(!fill) {
+                                    level.setBlock(new BlockPos(x,c.getY()-4,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                                    if(edge) for(int dy=-3;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                                } else if(!edge) for(int dy=-3;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.WATER.defaultBlockState(),2);
+                            }
+                    });
+                }
+        }
     }
     private static void queue(ServerLevel level,ArrayDeque<Runnable> jobs,StructurePiece piece) {
         var bounds=piece.getBoundingBox();

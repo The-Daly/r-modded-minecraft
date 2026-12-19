@@ -1,0 +1,5 @@
+# Legends & Dungeons — Sculpt V1
+
+Original client-side geometry for Sean's existing nine bosses. 184 attached sculpt pieces, nine 256px atlases; old 64px texture UVs retained and original atlases archived below. Existing boss registration, entities, AI, health, loot, structures, save IDs, and renderer scaling are unchanged. New pieces inherit head, torso, arm, leg or spider joints. This is an angular layered cube sculpt (not a smooth polygon mesh), with material variation and faceted silhouettes. Preview is an offline geometry study, not a Minecraft screenshot. In-game animation, texture seams, held-item clipping and multiplayer appearance need manual client verification. No new endgame bosses implemented yet.
+
+Regenerate: `python tools/boss_sculpt.py --source art-review/legends-sculpt/base-textures --out /tmp/remmy-sculpt` (Pillow, NumPy). `python tools/render_boss_sculpt.py /tmp/LEGENDS-Sculpt-V1.jpg` produces the larger clay preview (DejaVu fonts). Compare generated Java and textures with runtime files. No playtest ZIP.
