@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Legends boss sculpt V2 pushed",
-  "task": "ACTIVE: approved Legends V2 concept implemented in 719 attached geometry parts + nine 512px atlases; exact CI queued. Client appearance, silhouette refinement, and animated clipping review pending. Lab correction remains separate.",
+  "updated": "Dec 19, 2026 · Legends V2 playtest integration",
+  "task": "ACTIVE: exact Legends V2 and lab-correction CI passed separately; combined draft #74 validating. Nine dungeon exhibits and casino/lab in one gallery. Dungeon architecture concept approval pending; no redesign before review.",
   "groups": {
     "Peppers": [
       [
@@ -349,8 +349,8 @@
       ],
       [
         "Custom sculpted boss geometry and skin pass",
-        2,
-        "Nine concept-matched draft sculpts: 719 attached native parts, 512px material atlases, narrower heads and layered gear. Actual client acceptance pending."
+        3,
+        "719 pieces and nine 512px atlases; #73 exact server CI passed. Client appearance still pending."
       ],
       [
         "Original boss sculpt V1",
@@ -359,8 +359,8 @@
       ],
       [
         "Nine dungeon gallery exhibits",
-        2,
-        "Production pieces added in #73, including raised underground cutaways and ship basin; CI and client inspection pending."
+        3,
+        "#73 passed exact CI; combined gallery #74 includes all nine, casino and laboratory. In-game inspection pending."
       ],
       [
         "Boss V2 concept approval",
@@ -371,6 +371,11 @@
         "Boss V2 animation and visual validation",
         1,
         "Native pivots retained; inspect walking, attacks, heads, capes, armor and eight spider legs in a running client. No custom attack motion yet."
+      ],
+      [
+        "Dungeon architecture concept review",
+        1,
+        "Reference-led original designs proposed for all nine; approval required before redesigning existing structures."
       ]
     ],
     "Project REMMY lore": [
@@ -519,10 +524,10 @@
     "integration_branch": "feature/v8-playtest-integration",
     "integration_revision": "8f3862c77f255ce6e295b9635acfbb36887bd9fd",
     "integration_pr": 71,
-    "integration_ci_result": "pending",
+    "integration_ci_result": "success",
     "integration_previous_ci": 50457009775,
     "integration_previous_ci_result": "failure",
-    "integration_ci": 50455704131,
+    "integration_ci": 50457677341,
     "develop_revision": "61915b80c3ab9038a18425fb8d263bd7f204c740",
     "develop_sync_pr": 72,
     "develop_sync_ci": 50456336802,
@@ -531,11 +536,23 @@
     "legends_revision": "791ddc49db953ef65a5224f0879e8347d5d1f820",
     "legends_pr": 73,
     "legends_ci": 50458645926,
-    "legends_ci_result": "pending",
+    "legends_ci_result": "success",
     "legends_previous_ci": 50456964989,
-    "legends_previous_ci_result": "success"
+    "legends_previous_ci_result": "success",
+    "legends_playtest_branch": "feature/legends-playtest-integration",
+    "legends_playtest_revision": "47920cb6a0484d66a19fde0b39aeb352abfe3ed3",
+    "legends_playtest_pr": 74,
+    "legends_playtest_ci": 50458993193,
+    "legends_playtest_ci_result": "pending"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Legends and laboratory combined playtest",
+      "state": "In validation",
+      "detail": "Both previous heads passed exact CI. #74 preserves both histories and unifies all gallery exhibits; new combined CI running. Dungeon concepts require Sam approval.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/74"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Legends V2 geometry implemented",
