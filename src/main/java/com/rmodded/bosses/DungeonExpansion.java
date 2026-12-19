@@ -295,4 +295,188 @@ final class DungeonExpansion {
             for(int x=-35;x<=35;x+=9)p(x,4,s*10,SOUL_LANTERN);
         }
     }
+    // V5: small destinations along the routes, not interchangeable rooms. Every
+    // decoration is local to the reserved footprint, deterministic and chunk clipped.
+    void trail(int x1,int z1,int x2,int z2,Block base,Block worn,Block edge,Block rock){
+        path(x1,z1,x2,z2,0,base,rock);
+        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++){
+            int h=Math.floorMod(x*73+z*37+x*z*3,17);
+            boolean rim=x==x1||x==x2||z==z1||z==z2;
+            if(h<4)p(x,0,z,worn);
+            else if(rim&&h<10)p(x,0,z,edge);
+        }
+    }
+    void lowWall(int x,int z,int dx,int dz,int length,Block base,Block cap){
+        for(int i=0;i<length;i++){
+            if(i%7==5)continue;
+            int xx=x+i*dx,zz=z+i*dz;
+            p(xx,1,zz,base);
+            if(i%4==0)p(xx,2,zz,cap);
+        }
+    }
+    void bench(int x,int z,Block seat,Block end){
+        box(x,1,z,x+2,1,z,seat);p(x-1,1,z,end);p(x+3,1,z,end);
+    }
+    void garden(int x,int z,int rx,int rz){
+        for(int dx=-rx;dx<=rx;dx++)for(int dz=-rz;dz<=rz;dz++){
+            int h=Math.floorMod(dx*31+dz*17+dx*dz,9);
+            if(dx*dx*rz*rz+dz*dz*rx*rx>rx*rx*rz*rz || h==0)continue;
+            pad(x+dx,z+dz,x+dx,z+dz,0,2,h<3?ROOTED_DIRT:MOSS_BLOCK,DIRT);
+            if(h==2)p(x+dx,1,z+dz,FERN);
+            if(h==4)p(x+dx,1,z+dz,AZALEA);
+            if(h==6)p(x+dx,1,z+dz,MOSS_CARPET);
+        }
+    }
+    void forestScenery(){
+        // A pilgrim used to leave offerings midway up this processional.
+        trail(-16,40,12,43,MOSSY_STONE_BRICKS,MOSSY_COBBLESTONE,COARSE_DIRT,COBBLESTONE);
+        trail(10,36,14,42,STONE_BRICKS,MOSSY_STONE_BRICKS,MOSS_BLOCK,COBBLESTONE);
+        pad(7,27,19,36,0,8,MOSSY_STONE_BRICKS,COBBLESTONE);
+        for(int x:new int[]{8,18})for(int z:new int[]{28,35}){
+            box(x,1,z,x,4,z,MOSSY_STONE_BRICKS);p(x,5,z,CHISELED_STONE_BRICKS);
+        }
+        box(8,5,28,18,5,28,STONE_BRICKS);box(10,6,28,16,6,28,MOSSY_STONE_BRICKS);
+        box(12,7,28,14,7,28,STONE_BRICKS);
+        box(10,1,29,16,1,29,MOSSY_STONE_BRICKS);
+        p(11,2,29,DECORATED_POT);p(15,2,29,DECORATED_POT);p(13,2,29,SHROOMLIGHT);
+        lowWall(7,30,0,1,6,MOSSY_COBBLESTONE,MOSSY_COBBLESTONE_WALL);
+        bench(8,33,STONE_BRICK_SLAB,MOSSY_STONE_BRICK_WALL);
+        garden(25,31,5,6);garden(-8,33,5,4);
+        garden(35,37,7,7);tree(35,37,1,12);
+        // Smaller tree has exposed roots; do not plant across the walkway.
+        lowWall(-13,45,1,0,22,MOSSY_COBBLESTONE,MOSSY_COBBLESTONE_WALL);
+    }
+    void castleScenery(){
+        // Stable ruins and a detached lookout; small things imply a former settlement.
+        trail(4,29,14,33,COBBLESTONE,GRAVEL,COARSE_DIRT,STONE);
+        pad(14,23,25,35,0,7,COARSE_DIRT,COBBLESTONE);
+        box(14,1,23,25,2,23,STONE_BRICKS);box(25,1,23,25,2,35,CRACKED_STONE_BRICKS);
+        for(int x:new int[]{15,19,24}){box(x,1,24,x,5,24,SPRUCE_LOG);box(x,1,34,x,4,34,SPRUCE_LOG);}
+        for(int i=0;i<4;i++)box(15+i,5+i,24,15+i,5+i,30,SPRUCE_PLANKS);
+        box(24,5,24,24,5,30,SPRUCE_PLANKS);box(23,6,24,23,6,30,SPRUCE_PLANKS);
+        for(int z=25;z<=33;z+=4){p(24,1,z,HAY_BLOCK);p(23,1,z,CAULDRON);}
+        p(16,1,25,COMPOSTER);p(17,1,25,LANTERN);
+        trail(4,50,12,54,COBBLESTONE,MOSSY_COBBLESTONE,GRAVEL,STONE);
+        rise(12,52,0,7,1,0,STONE_BRICKS,STONE_BRICK_STAIRS);
+        box(19,6,48,25,6,55,STONE_BRICKS);
+        for(int x:new int[]{19,25})for(int z:new int[]{48,55})box(x,1,z,x,8,z,STONE_BRICKS);
+        lowWall(25,49,0,1,6,STONE_BRICKS,STONE_BRICK_WALL);
+        for(int i=20;i<=24;i+=2){p(i,7,48,STONE_BRICK_WALL);p(i,7,55,STONE_BRICK_WALL);}
+        p(24,7,53,LANTERN);p(23,7,49,LECTERN);
+        garden(-10,31,5,5);garden(12,39,5,4);
+    }
+    void iceScenery(){
+        // Rest shelter used by a travelling expedition, with broken frost pillars.
+        trail(3,28,13,32,POLISHED_DIORITE,PACKED_ICE,SNOW_BLOCK,PACKED_ICE);
+        pad(13,25,21,35,0,7,QUARTZ_BLOCK,PACKED_ICE);
+        box(13,1,25,21,3,25,PACKED_ICE);box(21,1,25,21,3,35,BLUE_ICE);
+        for(int x:new int[]{13,21})for(int z:new int[]{25,35})box(x,1,z,x,5,z,QUARTZ_PILLAR);
+        for(int i=0;i<4;i++)box(13+i,5+i,25,21-i,5+i,35,PACKED_ICE);
+        p(20,1,27,WHITE_WOOL);p(20,1,28,WHITE_CARPET);p(19,1,26,BARREL);
+        p(14,1,26,SOUL_LANTERN);p(20,1,34,CAULDRON);
+        for(int z=28;z<=37;z+=4){p(-7,1,z,SNOW_BLOCK);box(-8,1,z,-8,2+Math.floorMod(z,4),z,BLUE_ICE);}
+        trail(-15,30,-3,33,QUARTZ_BLOCK,PACKED_ICE,SNOW_BLOCK,PACKED_ICE);
+        pad(-20,34,-12,39,0,6,PACKED_ICE,PACKED_ICE);
+        for(int x=-19;x<=-13;x+=3){box(x,1,39,x,4,39,BLUE_ICE);p(x,5,39,SEA_LANTERN);}
+        box(-20,1,34,-12,1,34,QUARTZ_SLAB);p(-16,1,37,DECORATED_POT);
+    }
+    void fortressScenery(){
+        // Open-sided ore sorting yard, handcart and abandoned work stations.
+        trail(4,43,12,47,BASALT,POLISHED_BLACKSTONE,BLACKSTONE,BLACKSTONE);
+        pad(12,39,25,50,0,8,POLISHED_BLACKSTONE,BLACKSTONE);
+        for(int x:new int[]{12,19,25})for(int z:new int[]{40,49})box(x,1,z,x,5,z,POLISHED_BASALT);
+        box(12,5,39,25,5,43,POLISHED_BLACKSTONE_BRICKS);
+        box(13,6,40,24,6,42,BLACKSTONE);
+        for(int x=13;x<=22;x+=4){p(x,1,40,BLAST_FURNACE);p(x+1,1,40,BLACKSTONE);p(x+1,2,40,RAW_IRON_BLOCK);}
+        p(24,1,48,ANVIL);p(22,1,48,CAULDRON);p(14,1,48,SHROOMLIGHT);
+        box(16,1,45,20,1,46,DARK_OAK_PLANKS);for(int x:new int[]{16,20})p(x,1,47,BLACKSTONE);
+        box(17,2,45,19,2,46,RAW_IRON_BLOCK);
+        trail(4,27,19,30,POLISHED_BLACKSTONE,BASALT,BLACKSTONE,BLACKSTONE);
+        ridge(19,19,5,5,5,BASALT,BLACKSTONE);
+        for(int z=24;z<=33;z+=3)p(8,1,z,BLACKSTONE_WALL);
+    }
+    void pyramidScenery(){
+        // Archaeological shelter, pots and a dry well near the old road.
+        trail(4,38,10,42,CUT_SANDSTONE,SANDSTONE,SMOOTH_SANDSTONE,SANDSTONE);
+        pad(10,36,20,45,0,6,CUT_SANDSTONE,SANDSTONE);
+        box(10,1,36,20,2,36,SMOOTH_SANDSTONE);
+        for(int x:new int[]{11,19})for(int z:new int[]{37,44})box(x,1,z,x,4,z,STRIPPED_ACACIA_LOG);
+        for(int x=10;x<=20;x++)box(x,4,37,x,4,44,x%3==0?WHITE_WOOL:ORANGE_WOOL);
+        p(11,1,38,DECORATED_POT);p(12,1,38,CHISELED_SANDSTONE);
+        p(19,1,37,CRAFTING_TABLE);p(19,1,38,BARREL);p(19,1,44,LANTERN);
+        trail(-13,38,-4,42,CUT_SANDSTONE,SMOOTH_SANDSTONE,SANDSTONE,SANDSTONE);
+        pad(-17,35,-10,44,0,5,SANDSTONE,SANDSTONE);
+        for(int x=-16;x<=-11;x++)for(int z=37;z<=42;z++)
+            if(x==-16||x==-11||z==37||z==42)p(x,1,z,CHISELED_SANDSTONE);
+        box(-15,0,38,-12,0,41,CUT_SANDSTONE);
+        p(-16,2,37,LANTERN);p(-11,2,42,DECORATED_POT);
+        for(int i=0;i<4;i++){p(-9,1+i,34,CHISELED_SANDSTONE);p(8,1+i,23,CUT_SANDSTONE);}
+    }
+    void bunkerScenery(){
+        // Civilian evacuation/recovery point outside the operations buildings.
+        trail(4,30,13,34,GRAY_CONCRETE,GRAVEL,COARSE_DIRT,STONE);
+        pad(13,20,24,34,0,7,GRAY_CONCRETE,STONE);
+        for(int x:new int[]{13,24})for(int z:new int[]{20,34})box(x,1,z,x,4,z,STRIPPED_SPRUCE_LOG);
+        for(int x=13;x<=24;x++)box(x,5,20,x,5,25,x%4==0?BROWN_WOOL:GREEN_WOOL);
+        box(13,1,21,16,1,23,SMOOTH_STONE);p(14,2,22,WHITE_CARPET);p(15,2,22,CAULDRON);
+        p(23,1,21,BARREL);p(23,1,23,CRAFTING_TABLE);p(23,1,24,LANTERN);
+        box(19,1,31,23,1,32,GRAY_CONCRETE);p(20,2,31,BARREL);p(22,2,31,BARREL);
+        // Weathered barriers and a public notice plinth, not a second armed encounter.
+        for(int z=24;z<=43;z+=4){p(8,1,z,SMOOTH_STONE);p(8,2,z,IRON_BARS);}
+        trail(4,42,11,44,GRAY_CONCRETE,GRAVEL,COARSE_DIRT,STONE);pad(11,39,22,46,0,5,COARSE_DIRT,STONE);
+        lowWall(11,39,1,0,12,STONE_BRICKS,STONE_BRICK_WALL);
+        bench(14,42,SPRUCE_SLAB,STONE_BRICK_WALL);p(21,1,44,LECTERN);p(20,1,44,LANTERN);
+    }
+    void goblinScenery(){
+        // Broken surface caravan station and a continuous approach to the scaffold.
+        trail(-2,12,2,31,COBBLESTONE,COARSE_DIRT,GRAVEL,COBBLESTONE);
+        box(-1,1,11,1,4,11,AIR);box(-1,0,11,1,0,11,COBBLESTONE);p(0,0,9,COBBLESTONE);
+        trail(2,22,10,26,COBBLESTONE,MOSSY_COBBLESTONE,COARSE_DIRT,COBBLESTONE);
+        pad(10,18,19,30,0,7,COARSE_DIRT,COBBLESTONE);
+        for(int x:new int[]{10,19})for(int z:new int[]{18,30})box(x,1,z,x,4,z,DARK_OAK_LOG);
+        box(10,4,18,19,4,22,DARK_OAK_PLANKS);box(11,5,19,18,5,21,DARK_OAK_SLAB);
+        p(18,1,20,BARREL);p(17,1,20,HAY_BLOCK);p(18,1,29,LANTERN);
+        lowWall(10,28,1,0,8,MOSSY_COBBLESTONE,COBBLESTONE_WALL);
+        garden(8,34,5,4);
+        // A small abandoned craftsman's niche inside the eastern hall.
+        int f=HoldPiece.FLOOR;
+        box(25,f+1,20,25,f+4,25,DEEPSLATE_BRICKS);
+        p(26,f+1,22,CRAFTING_TABLE);p(26,f+1,23,ANVIL);p(25,f+5,22,LANTERN);
+    }
+    void mineScenery(){
+        // Surface workshop and rails lead toward the mine entrance.
+        trail(-2,13,2,29,GRAVEL,COARSE_DIRT,COBBLESTONE,STONE);
+        box(-1,0,12,1,0,12,GRAVEL);p(0,0,10,GRAVEL);box(-1,1,12,1,3,12,AIR);
+        trail(-16,23,-2,26,GRAVEL,COARSE_DIRT,COBBLESTONE,STONE);
+        pad(-26,18,-16,30,0,8,SPRUCE_PLANKS,STONE);
+        for(int x:new int[]{-26,-16})for(int z:new int[]{18,30})box(x,1,z,x,5,z,SPRUCE_LOG);
+        box(-26,5,18,-16,5,30,SPRUCE_PLANKS);
+        for(int i=1;i<=4;i++)box(-26+i,5+i,18,-16-i,5+i,30,SPRUCE_PLANKS);
+        box(-26,1,18,-26,3,30,SPRUCE_PLANKS);box(-25,1,18,-17,3,18,SPRUCE_PLANKS);
+        p(-25,1,20,FURNACE);p(-24,1,20,CRAFTING_TABLE);p(-25,1,28,BARREL);p(-24,1,28,LANTERN);
+        for(int x=-14;x<=-3;x++)p(x,1,24,RAIL);
+        p(-13,1,21,RAW_COPPER_BLOCK);p(-12,1,21,RAW_IRON_BLOCK);
+        garden(-29,33,4,4);
+        int f=MinePiece.FLOOR;
+        for(int z=-17;z<=-9;z+=4){p(35,f+1,z,RAW_COPPER_BLOCK);p(36,f+1,z,RAW_IRON_BLOCK);p(37,f+2,z,LANTERN);}
+    }
+    void shipScenery(){
+        // A damaged tender lashed to the deck and a short gangway. The hull
+        // floats at the existing waterline, no artificial terrain in oceans.
+        box(-20,3,7,-16,3,16,DARK_OAK_PLANKS);
+        box(-20,4,11,-20,4,16,DARK_OAK_FENCE);box(-16,4,11,-16,4,16,DARK_OAK_FENCE);
+        box(-19,4,12,-17,4,13,AIR);
+        for(int x=-23;x<=-13;x++)for(int z=17;z<=23;z++){
+            if((x==-23||x==-13)&&(z==17||z==23))continue;
+            p(x,1,z,DARK_OAK_PLANKS);p(x,2,z,SPRUCE_PLANKS);p(x,3,z,SPRUCE_PLANKS);
+            if(x>-23&&x<-13&&z>17&&z<23)p(x,0,z,DARK_OAK_PLANKS);
+            if(x>-22&&x<-14&&z>18&&z<22)p(x,-1,z,DARK_OAK_PLANKS);
+            if(x==-23||x==-13||z==23||z==17&&Math.abs(x+18)>2)p(x,4,z,DARK_OAK_FENCE);
+        }
+        p(-22,4,20,BARREL);p(-21,4,20,SOUL_LANTERN);
+        box(-15,4,21,-14,4,22,DARK_OAK_SLAB);
+        p(-18,4,23,CHAIN);
+        // Rope and salvage scenery on deck.
+        p(32,4,-5,BARREL);p(33,4,-5,BARREL);p(32,5,-5,CHAIN);
+    }
 }

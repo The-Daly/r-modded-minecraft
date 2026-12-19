@@ -24,7 +24,7 @@ final class TemplePiece extends StructurePiece {
     TemplePiece(BlockPos p,long seed) {
         super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=4;
+        this.architecture=5;
     }
     TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -83,8 +83,10 @@ final class TemplePiece extends StructurePiece {
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).forestGrand();
         if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).forest();
+        if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at).forestScenery();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/jungle_temple"));
+            if(architecture>=5 && clip.isInside(at(14,1,34))) createChest(world,clip,random,at(14,1,34),supply,null);
             if(architecture>=4) {
                 if(clip.isInside(at(-36,1,28))) createChest(world,clip,random,at(-36,1,28),supply,null);
                 if(clip.isInside(at(-35,11,29))) createChest(world,clip,random,at(-35,11,29),supply,null);

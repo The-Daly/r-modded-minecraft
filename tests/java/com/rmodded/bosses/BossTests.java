@@ -82,6 +82,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(14,1,34);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -269,6 +277,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(15,1,25);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
@@ -371,6 +387,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(17,1,41);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
@@ -466,6 +490,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(22,7,52);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
@@ -571,6 +603,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(18,1,32);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
@@ -677,6 +717,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(-21,1,26);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
@@ -804,6 +852,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(23,1,44);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
@@ -899,6 +955,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(-18,4,20);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
@@ -1021,6 +1085,14 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockEntity(outer) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v4Supply && v4Supply.getLootTable()!=null,"V4 outer district supply missing");
+        var scenic=piece.at(17,1,24);
+        if(!(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity)) {
+            var pos=new ChunkPos(scenic);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockEntity(scenic) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v5Supply && v5Supply.getLootTable()!=null,"V5 scenic supply missing");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");
