@@ -30,7 +30,7 @@ final class FieldGear extends HumanoidModel<Marine> {
     private record Face(Vertex[] corners, Vector3f normal, int shade) {}
     private static final Face[][][] KITS = load();
     private final ModelPart[] bones = {head, body, rightArm, leftArm, rightLeg, leftLeg};
-    private int kit, badge;
+    private int kit, badge, unit, standing;
     private boolean fieldGrip;
 
     FieldGear() {
@@ -81,6 +81,8 @@ final class FieldGear extends HumanoidModel<Marine> {
         }
         kit = marine.kit();
         badge = marine.trim();
+        unit = marine.unitColor();
+        standing = marine.standingColor();
     }
 
     @Override public void translateToHand(HumanoidArm arm, PoseStack pose) {
@@ -105,7 +107,12 @@ final class FieldGear extends HumanoidModel<Marine> {
             bones[i].translateAndRotate(pose);
             var matrix = pose.last();
             for (Face face : KITS[kit][i]) {
-                int tint = face.shade==0 ? badge : 0xff000000 | face.shade*0x010101;
+                int tint = switch (face.shade) {
+                    case 0 -> badge;
+                    case 1 -> unit;
+                    case 2 -> standing;
+                    default -> 0xff000000 | face.shade*0x010101;
+                };
                 var n = face.normal;
                 for (Vertex v : face.corners) {
                     out.addVertex(matrix,v.x,v.y,v.z).setColor((color & 0xff000000) | (tint & 0xffffff))

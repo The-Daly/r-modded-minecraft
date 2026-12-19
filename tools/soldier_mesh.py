@@ -23,6 +23,8 @@ backs=[211,583,958,1330]
 def bake(kit):
     parts=[[] for _ in range(6)]
     def panel(key):
+        if key in ('unit','standing','piping'):
+            return (2,2,6,6)
         x,y,r,b=materials[key]
         center=backs[kit] if y>640 else centers[kit]
         return (center+x-kit*384,y,center+r-kit*384,b)
@@ -30,6 +32,7 @@ def bake(kit):
         u,v,r,b=panel(key)
         v,b=v+(b-v)*span[0],v+(b-v)*span[1]
         assert 0<=u<r<=384 and 0<=v<b<=1024
+        brightness={'unit':1,'standing':2,'piping':246}.get(key,brightness)
         parts[bone].append((brightness,[(x,y,z,s/384,t/1024) for (x,y,z),(s,t)
             in zip(points,[(u,v),(u,b),(r,b),(r,v)])]))
     def shape(x,y,z,w,h,d,key,cut=.16,front=None,back=None,shade=1,profile=None,lean=0):
@@ -102,6 +105,10 @@ def bake(kit):
         x=s*.97
         shape(x,-2,0,3.58,9.55,3.78,'fabric',.19,profile=[(0,.79),(.1,1),(.55,.98),(.97,.88),(1,.9)])
         shape(x+s*1.65,-.69,0,.64,2.95,2.83,'cloth')
+        # Wrap below the sleeve pocket. White piping separates the unit from personal standing.
+        shape(x,2.34,0,3.88,1.76,4.09,'unit' if s<0 else 'standing',.18)
+        for y in (2.27,4.05):
+            shape(x,y,0,3.95,.14,4.16,'piping' if s<0 else 'black',.18)
         shape(x,6.35,0,3.58,1.03,3.71,'strap')
         shape(x,7.31,0,3.39,2.71,3.52,'glove',.21,profile=[(0,1),(.8,.97),(1,.82)])
         bone+=2
@@ -115,7 +122,9 @@ def bake(kit):
 if __name__=='__main__':
     with gzip.GzipFile(root/'soldier.mesh.gz','wb',mtime=0) as f:
         for i in range(4):
-            art.crop((384*i,0,384*i+384,1024)).save(dest/f'field_{i}.png')
+            atlas=art.crop((384*i,0,384*i+384,1024))
+            atlas.paste('white',(0,0,8,8))
+            atlas.save(dest/f'field_{i}.png')
             for part in bake(i):
                 f.write(struct.pack('>H',len(part)))
                 for shade,vertices in part:

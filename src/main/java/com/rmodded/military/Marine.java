@@ -1,6 +1,11 @@
 package com.rmodded.military;
 
 import java.util.UUID;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import com.rmodded.guns.*;
 import static com.rmodded.guns.Arsenal.*;
 import net.minecraft.core.BlockPos;
@@ -47,9 +52,61 @@ final class Marine extends PathfinderMob {
     private BlockPos post;
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> LOOK=
         net.minecraft.network.syncher.SynchedEntityData.defineId(Marine.class,net.minecraft.network.syncher.EntityDataSerializers.INT);
+    // The server keeps this field at its default. Only the tracking viewer receives their colors.
+    private static final EntityDataAccessor<Integer> BANDS =
+        SynchedEntityData.defineId(Marine.class, EntityDataSerializers.INT);
+    private final java.util.Map<ServerPlayer,Integer> viewers = new java.util.WeakHashMap<>();
+    private static final int GREEN=0xff42ef69, RED=0xffff3636, GOLD=0xffffbf16, CLEAR=0xff51baff;
+
+    int unitColor() {
+        return switch (getEntityData().get(BANDS) >> 2) {
+            case 0 -> 0xff00c3cd; // Harbor Watch
+            case 1 -> 0xffa432ef; // Red Fleet
+            case 2 -> 0xffff751e; // Gold Caps
+            default -> 0xff989898; // unassigned or unknown faction
+        };
+    }
+
+    int standingColor() {
+        int value=getEntityData().get(BANDS);
+        if (value<0) return 0xff989898;
+        return switch (value & 3) {
+            case 1 -> RED;
+            case 2 -> GOLD;
+            case 3 -> CLEAR;
+            default -> GREEN;
+        };
+    }
+
+    int bandsFor(Player viewer) {
+        long status=state(viewer);
+        int unit=AMERICAN.equals(faction) ? mood.ordinal() : 3;
+        boolean expired=status>0 && level().getGameTime()>=status;
+        int standing=mood==Mood.HOSTILE || status==ANGRY ? 1 :
+            !toll() ? 0 : status==PAID ? 3 : expired ? 1 : 2;
+        return (unit<<2) | standing;
+    }
+
+    private int sendBands(ServerPlayer viewer, int value) {
+        viewer.connection.send(new ClientboundSetEntityDataPacket(getId(),
+            java.util.List.of(SynchedEntityData.DataValue.create(BANDS,value))));
+        return value;
+    }
+
+    @Override public void startSeenByPlayer(ServerPlayer viewer) {
+        super.startSeenByPlayer(viewer);
+        viewers.put(viewer,sendBands(viewer,bandsFor(viewer)));
+    }
+
+    @Override public void stopSeenByPlayer(ServerPlayer viewer) {
+        viewers.remove(viewer);
+        super.stopSeenByPlayer(viewer);
+    }
+
     @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
         b.define(LOOK,0);
+        b.define(BANDS,-1);
     }
     int kit() { return getEntityData().get(LOOK)%4; }
     int trim() { return switch(getEntityData().get(LOOK)/4) {
@@ -235,6 +292,10 @@ final class Marine extends PathfinderMob {
         if(expires>0 && level.getGameTime()>=expires) { discard(); return; }
         if(cooldown>0) cooldown--;
         if(tickCount%5!=0) return;
+        viewers.replaceAll((player,previous) -> {
+            int current=bandsFor(player);
+            return previous==current ? previous : sendBands(player,current);
+        });
         if(hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)) {
             setTarget(null);
             getNavigation().stop();
