@@ -192,4 +192,36 @@ public class ArsenalTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void scopedShots(GameTestHelper h) {
+        var level=h.getLevel();
+        var origin=h.absolutePos(BlockPos.ZERO).atY(120);
+        var p=h.makeMockPlayer(GameType.SURVIVAL);
+        var sniper=new ItemStack(Arsenal.SNIPER.get());
+        h.assertTrue(Arsenal.Gun.hasScope(sniper) && Arsenal.Gun.hasScope(new ItemStack(Arsenal.M14.get())),"Missing scoped weapons");
+        h.assertTrue(!Arsenal.Gun.hasScope(new ItemStack(Arsenal.GLOCK.get())),"Pistol should not have a scope");
+        p.setShiftKeyDown(false);
+        h.assertTrue(!Arsenal.Gun.scoped(p,sniper),"Scoped without sneaking");
+        p.setShiftKeyDown(true);
+        h.assertTrue(Arsenal.Gun.scoped(p,sniper),"Sneaking did not scope");
+        var gun=Arsenal.SNIPER.get();
+        int base=gun.range;
+        // A target just beyond normal range is only reachable through the scope.
+        for(boolean aimed:new boolean[]{false,true}) {
+            var shooterPos=origin.offset(aimed?6:0,0,0);
+            p.setPos(shooterPos.getBottomCenter());
+            var target=EntityType.IRON_GOLEM.create(level);
+            target.setPos(shooterPos.offset(0,0,base+6).getBottomCenter());
+            target.setNoAi(true);
+            level.addFreshEntity(target);
+            var aim=target.getBoundingBox().getCenter().subtract(p.getEyePosition()).normalize();
+            gun.fire(level,p,aim,null,aimed?Arsenal.Gun.SCOPE_RANGE:1,aimed?Arsenal.Gun.SCOPE_DAMAGE:1);
+            boolean hit=target.getHealth()<target.getMaxHealth();
+            h.assertTrue(hit==aimed,aimed?"Scoped shot fell short":"Unscoped shot exceeded range");
+            if(aimed) h.assertTrue(target.getMaxHealth()-target.getHealth()>=gun.power*Arsenal.Gun.SCOPE_DAMAGE-0.01F,"No scoped damage bonus");
+            target.discard();
+        }
+        h.succeed();
+    }
 }

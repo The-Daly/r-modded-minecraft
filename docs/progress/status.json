@@ -270,8 +270,8 @@
       ],
       [
         "Scoped sniper gameplay",
-        0,
-        "Three requested sniper models, fictional projectile physics, PvE rule and cross-mod boss protection"
+        2,
+        "Sneak with Longwatch or M14: zoom and scope overlay in first person; scoped shots +50% range, +25% damage. Client view needs an in-game check"
       ]
     ],
     "Industrial automation": [

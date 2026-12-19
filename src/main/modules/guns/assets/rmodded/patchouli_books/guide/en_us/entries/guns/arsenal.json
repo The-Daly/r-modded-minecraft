@@ -109,6 +109,10 @@
       "type": "patchouli:crafting",
       "recipe": "rmodded:he_rocket",
       "recipe2": "rmodded:incendiary_rocket"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Scopes: the Longwatch Sniper and the M14 carry scopes. Hold $(k:sneak) while holding one in first person to look through the scope. Scoped shots reach 50% farther and hit 25% harder. Release to see your surroundings again."
     }
   ]
 }

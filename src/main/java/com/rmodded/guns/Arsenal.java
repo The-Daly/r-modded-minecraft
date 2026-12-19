@@ -79,7 +79,8 @@ public final class Arsenal {
                     return InteractionResultHolder.fail(gun);
                 }
                 rounds.ifPresent(s->s.consume(1,p));
-                fire(level,p,p.getLookAngle(),null);
+                boolean aimed=scoped(p,gun);
+                fire(level,p,p.getLookAngle(),null,aimed?SCOPE_RANGE:1,aimed?SCOPE_DAMAGE:1);
                 if(gun.isDamageableItem() && !p.isCreative()) gun.hurtAndBreak(1,p,hand==InteractionHand.MAIN_HAND?EquipmentSlot.MAINHAND:EquipmentSlot.OFFHAND);
                 for(var type:new Gun[]{PISTOL.get(),MUSKET.get(),SCATTER.get(),SNIPER.get(),SIDEARM.get(),RIFLE.get(),GLOCK.get(),DEAGLE.get(),UMP.get(),AK74U.get(),AK47.get(),M16.get(),M14.get(),M249.get(),M60.get()})
                     p.getCooldowns().addCooldown(type,delay);
@@ -87,6 +88,20 @@ public final class Arsenal {
             return InteractionResultHolder.sidedSuccess(gun,world.isClientSide);
         }
         public void fire(ServerLevel level,LivingEntity shooter,Vec3 direction,Player intended) {
+            fire(level,shooter,direction,intended,1,1);
+        }
+        /** Scoped weapons: sneak to aim down the scope for longer range and harder hits. */
+        public static final double SCOPE_RANGE=1.5;
+        public static final float SCOPE_DAMAGE=1.25F;
+        public static boolean hasScope(ItemStack stack) {
+            return stack.is(SNIPER.get()) || stack.is(M14.get());
+        }
+        public static boolean scoped(LivingEntity user,ItemStack stack) {
+            return hasScope(stack) && user.isShiftKeyDown();
+        }
+        public void fire(ServerLevel level,LivingEntity shooter,Vec3 direction,Player intended,double rangeScale,float damageScale) {
+            int range=(int)Math.round(this.range*rangeScale);
+            float power=this.power*damageScale;
             var start=shooter.getEyePosition();
             level.playSound(null,shooter.blockPosition(),SoundEvents.FIREWORK_ROCKET_BLAST,
                 SoundSource.PLAYERS,1.3F,range>40?0.55F:0.9F);
