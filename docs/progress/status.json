@@ -358,6 +358,33 @@
         3,
         "Both modes passed CI. Verify downloads and Windows launch."
       ]
+    ],
+    "Remy's Big Slot House": [
+      [
+        "Casino balance and cashier",
+        2,
+        "Uncapped saved balance, deposit and withdraw, table tray, escrow refunds, comps. Two-player check pending"
+      ],
+      [
+        "Seven games with real odds",
+        2,
+        "Redstone Slots, Dragon Luck progressive, Creeper Roulette, Ender Blackjack, Diamond Dice, Villager Fortune wheel, Bedrock Baccarat; odds verified in tests"
+      ],
+      [
+        "Table menu and messages",
+        2,
+        "Clickable chat menu with every requested action and the casino messages; graphical screen is a follow-up"
+      ],
+      [
+        "Two-storey casino building",
+        2,
+        "Fountain atrium, cashier lobby, slots hall, four game areas, high-limit room and jackpot mezzanine; stronghold-rare. In-game look pending"
+      ],
+      [
+        "Chips and tokens",
+        0,
+        "Planned follow-up"
+      ]
     ]
   },
   "release": [

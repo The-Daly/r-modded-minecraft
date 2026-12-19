@@ -1,0 +1,211 @@
+package com.rmodded.casino;
+
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.*;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import static net.minecraft.world.level.block.Blocks.*;
+
+/** Building layout in local coordinates: x and z in [-HALF,HALF], entrance at +Z, y=0 ground floor,
+ * upper floor slab at UPPER, roof at TOP. The atrium void (|x|,|z| <= VOID) is open from fountain to skylight.
+ */
+final class CasinoPiece extends StructurePiece {
+    static final int HALF=20, FOUNDATION=8, UPPER=7, TOP=14, VOID=4, FORECOURT=5;
+    final long seed;
+    CasinoPiece(BlockPos p,long seed) {
+        super(CasinoModule.CASINO_PIECE.get(),0,new BoundingBox(p.getX()-HALF-FORECOURT,p.getY()-FOUNDATION,p.getZ()-HALF-FORECOURT,
+            p.getX()+HALF+FORECOURT,p.getY()+TOP+2,p.getZ()+HALF+FORECOURT));
+        this.seed=seed;
+    }
+    CasinoPiece(CompoundTag tag) { super(CasinoModule.CASINO_PIECE.get(),tag); seed=tag.getLong("Plan"); }
+    @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    int turns() { return (int)(seed&3); }
+    BlockPos at(int x,int y,int z) {
+        for(int i=0;i<turns();i++) { int a=x; x=-z; z=a; }
+        return center().offset(x,y,z);
+    }
+    /** Rotation matching {@link #at}: each turn maps east to south (clockwise). */
+    Rotation rotation() { return switch(turns()) { case 1 -> Rotation.CLOCKWISE_90; case 2 -> Rotation.CLOCKWISE_180; case 3 -> Rotation.COUNTERCLOCKWISE_90; default -> Rotation.NONE; }; }
+
+    private WorldGenLevel world; private BoundingBox clip;
+    void set(int x,int y,int z,BlockState s) { var p=at(x,y,z); if(clip.isInside(p)) world.setBlock(p,s.rotate(rotation()),2); }
+    void put(int x,int y,int z,Block b) { set(x,y,z,b.defaultBlockState()); }
+    void station(int x,int z,int y,CasinoBlock b) { put(x,y,z,b); }
+    static boolean inVoid(int x,int z) { return Math.abs(x)<=VOID && Math.abs(z)<=VOID; }
+    /** The stair run: 2 wide (z 5..6), rising toward -X from x=5 (step 1) to x=-1 (step 7). */
+    static boolean overStairs(int x,int z) { return z>=5 && z<=6 && x>=-1 && x<=5; }
+
+    @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
+            RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
+        this.world=world; this.clip=clip;
+        int R=HALF+FORECOURT;
+        // Site: foundation, forecourt and clearance.
+        for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
+            if(!clip.isInside(at(x,0,z))) continue;
+            for(int y=-1;y>=-FOUNDATION;y--) {
+                var p=at(x,y,z);
+                if(world.getBlockState(p).isSolidRender(world,p)) break;
+                put(x,y,z,STONE);
+            }
+            boolean inside=Math.abs(x)<=HALF && Math.abs(z)<=HALF;
+            put(x,0,z,inside?floor(x,z):(z>HALF && Math.abs(x)<=8?SMOOTH_QUARTZ:GRASS_BLOCK));
+            for(int y=1;y<=TOP+2;y++) put(x,y,z,AIR);
+        }
+        shell();
+        groundFloor();
+        upperFloor();
+        fountain();
+        stairs();
+        marquee();
+    }
+
+    Block floor(int x,int z) {
+        if(inVoid(x,z)) return POLISHED_DIORITE;
+        if(Math.abs(x)<=1 || Math.abs(z)<=1) return RED_TERRACOTTA;            // main aisles
+        return ((x+z)&1)==0?BLACK_TERRACOTTA:RED_TERRACOTTA;
+    }
+
+    void shell() {
+        for(int x=-HALF;x<=HALF;x++) for(int z=-HALF;z<=HALF;z++) {
+            boolean edge=Math.abs(x)==HALF || Math.abs(z)==HALF;
+            boolean corner=Math.abs(x)==HALF && Math.abs(z)==HALF;
+            if(edge) for(int y=1;y<TOP;y++) {
+                boolean door=z==HALF && Math.abs(x)<=2 && y<=4;
+                boolean window=!corner && (y==3 || y==10) && ((x+z)%4==0);
+                if(door) continue;
+                Block b=corner || (x%8==0 && z%8==0)?QUARTZ_PILLAR:y==UPPER || y==TOP-1?YELLOW_CONCRETE:window?YELLOW_STAINED_GLASS:SMOOTH_QUARTZ;
+                put(x,y,z,b);
+            }
+            // Upper floor slab with the atrium void and the stair opening.
+            if(!edge && !inVoid(x,z) && !overStairs(x,z)) put(x,UPPER,z,(x+z)%6==0?SEA_LANTERN:SMOOTH_QUARTZ);
+            // Roof with a glass skylight over the atrium.
+            put(x,TOP,z,inVoid(x,z)?GLASS:(x%5==0 && z%5==0?SEA_LANTERN:SMOOTH_QUARTZ));
+            // Ceiling lights on the ground floor (under the slab) every 4 blocks keep mobs from spawning.
+            if(!edge && !inVoid(x,z) && !overStairs(x,z) && x%4==0 && z%4==0) put(x,UPPER,z,SEA_LANTERN);
+        }
+        // Gold-trim cornice.
+        for(int i=-HALF;i<=HALF;i++) for(int s:new int[]{-1,1}) { put(i,TOP,s*HALF,YELLOW_CONCRETE); put(s*HALF,TOP,i,YELLOW_CONCRETE); }
+    }
+
+    void wallLine(int x0,int z0,int x1,int z1,int y0,int y1,int archA,int archB,boolean alongX) {
+        for(int x=x0;x<=x1;x++) for(int z=z0;z<=z1;z++) {
+            int along=alongX?x:z;
+            if(along>=archA && along<=archB) { put(x,y1,z,CHISELED_QUARTZ_BLOCK); for(int y=y0;y<y1;y++) put(x,y,z,AIR); continue; }
+            for(int y=y0;y<=y1;y++) put(x,y,z,y==y0?YELLOW_CONCRETE:SMOOTH_QUARTZ);
+        }
+    }
+
+    void groundFloor() {
+        // Partitions with 3-wide arches.
+        for(int s:new int[]{-1,1}) {
+            int wx=s*7;
+            for(int z=-HALF+1;z<=HALF-1;z++) {
+                boolean arch=Math.abs(z+13)<=1 || Math.abs(z)<=1 || Math.abs(z-13)<=1;
+                for(int y=1;y<UPPER;y++) put(wx,y,z,arch?(y>=5?CHISELED_QUARTZ_BLOCK:AIR):(y==1?YELLOW_CONCRETE:SMOOTH_QUARTZ));
+            }
+        }
+        wallLine(8,-7,HALF-1,-7,1,UPPER-1,12,14,true);
+        wallLine(8,7,HALF-1,7,1,UPPER-1,12,14,true);
+        wallLine(-6,-7,6,-7,1,UPPER-1,-1,1,true);
+        // West wing: the Redstone Slots hall, two rows of machines facing a centre aisle.
+        for(int z=-18;z<=18;z+=3) for(int x:new int[]{-18,-11}) station(x,z,1,CasinoModule.REDSTONE_SLOTS.get());
+        for(int z=-18;z<=18;z+=3) put(-14,1,z,RED_CARPET);
+        // East wing: blackjack pit (north), roulette (centre), baccarat (south).
+        for(int x:new int[]{11,14,17}) station(x,-13,1,CasinoModule.BLACKJACK.get());
+        for(int x:new int[]{12,16}) station(x,0,1,CasinoModule.ROULETTE.get());
+        for(int x:new int[]{12,16}) station(x,13,1,CasinoModule.BACCARAT.get());
+        // North centre: Diamond Dice.
+        for(int x:new int[]{-3,3}) station(x,-13,1,CasinoModule.DICE.get());
+        // Lobby: cashier windows either side of the entrance hall.
+        for(int z:new int[]{10,15}) { station(-5,z,1,CasinoModule.CASHIER.get()); station(5,z,1,CasinoModule.CASHIER.get()); }
+        for(int z=8;z<=HALF-1;z++) put(0,1,z,RED_CARPET);
+        // Plants and lights along the hall.
+        for(int z:new int[]{9,17}) for(int s:new int[]{-1,1}) { put(s*3,1,z,POTTED_FLOWERING_AZALEA); }
+    }
+
+    void upperFloor() {
+        int y=UPPER+1;
+        // High-limit room across the north side, behind a wall with a central arch.
+        wallLine(-HALF+1,-6,HALF-1,-6,y,TOP-1,-1,1,true);
+        for(int x=-17;x<=17;x+=3) station(x,-18,y,CasinoModule.DRAGON_LUCK.get());
+        station(-12,-11,y,CasinoModule.HIGH_BLACKJACK.get());
+        station(-6,-11,y,CasinoModule.HIGH_BLACKJACK.get());
+        station(6,-11,y,CasinoModule.HIGH_ROULETTE.get());
+        station(12,-11,y,CasinoModule.HIGH_BACCARAT.get());
+        for(int x=-HALF+1;x<=HALF-1;x++) for(int z=-HALF+1;z<=-7;z++) if((x+z)%2==0) put(x,UPPER,z,PURPLE_TERRACOTTA);
+        for(int x=-HALF+1;x<=HALF-1;x++) put(x,y,-8,PURPLE_CARPET);
+        // Mezzanine railing around the atrium void (skipping the stair opening).
+        for(int x=-VOID-1;x<=VOID+1;x++) for(int z=-VOID-1;z<=VOID+1;z++) {
+            boolean ring=Math.abs(x)==VOID+1 || Math.abs(z)==VOID+1;
+            if(ring && !overStairs(x,z)) put(x,y,z,GLASS_PANE);
+        }
+        // Villager Fortune jackpot wheels on the south mezzanine, with a decorative wheel on the wall.
+        station(-4,10,y,CasinoModule.FORTUNE.get());
+        station(4,10,y,CasinoModule.FORTUNE.get());
+        Block[] ring={RED_WOOL,YELLOW_WOOL,LIME_WOOL,LIGHT_BLUE_WOOL,PURPLE_WOOL,ORANGE_WOOL};
+        for(int dx=-3;dx<=3;dx++) for(int dy=0;dy<=6;dy++) {
+            double d=Math.sqrt(dx*dx+(dy-3)*(dy-3));
+            if(d<=3.4) put(dx,y+dy,HALF-1,d<1?YELLOW_CONCRETE:ring[(int)Math.floorMod(Math.round(Math.atan2(dy-3,dx)*3/Math.PI)+6,6L)]);
+        }
+        // Lounge seating near the wheels.
+        for(int x:new int[]{-8,8}) for(int z:new int[]{9,13}) put(x,y,z,RED_WOOL);
+    }
+
+    void fountain() {
+        // Quartz basin (5x5 rim, 3x3 water) with a centre spout; contained, so water never escapes.
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+            boolean rim=Math.abs(x)==2 || Math.abs(z)==2;
+            put(x,0,z,QUARTZ_BRICKS);
+            put(x,-1,z,QUARTZ_BRICKS);
+            if(rim) put(x,1,z,QUARTZ_SLAB);
+            else if(x==0 && z==0) for(int y=0;y<=3;y++) put(0,y,0,y==3?SEA_LANTERN:QUARTZ_PILLAR);
+            else put(x,0,z,WATER);
+        }
+        put(0,4,0,WATER);
+        for(int s:new int[]{-1,1}) { put(s*4,1,0,POTTED_BAMBOO); put(0,1,s*4,POTTED_BAMBOO); }
+    }
+
+    void stairs() {
+        // Seven quartz steps rising west from the lobby to the mezzanine.
+        for(int k=0;k<UPPER;k++) {
+            int x=5-k;
+            for(int z=5;z<=6;z++) {
+                set(x,k+1,z,QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST).setValue(StairBlock.HALF,Half.BOTTOM));
+                for(int y=1;y<=k;y++) put(x,y,z,SMOOTH_QUARTZ);
+            }
+        }
+        for(int z=5;z<=6;z++) put(-2,UPPER,z,SMOOTH_QUARTZ);
+    }
+
+    void marquee() {
+        // Lit marquee over the entrance and the house sign.
+        for(int x=-6;x<=6;x++) { put(x,6,HALF+1,YELLOW_CONCRETE); put(x,7,HALF+1,(x&1)==0?SEA_LANTERN:GLOWSTONE); }
+        for(int s:new int[]{-1,1}) for(int y=1;y<=6;y++) put(s*6,y,HALF+1,QUARTZ_PILLAR);
+        String[][] lines={{"","REMY'S","BIG SLOT",""},{"","HOUSE","",""},{"","OPEN","24/7",""}};
+        for(int x=-1;x<=1;x++) put(x,5,HALF+1,YELLOW_CONCRETE);   // backing for the wall signs
+        for(int i=0;i<3;i++) {
+            int x=i-1;
+            set(x,5,HALF+2,OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING,Direction.SOUTH));
+            var pos=at(x,5,HALF+2);
+            if(clip.isInside(pos) && world.getBlockEntity(pos) instanceof SignBlockEntity sign) {
+                var text=new SignText();
+                for(int l=0;l<4;l++) text=text.setMessage(l,Component.literal(lines[i][l]));
+                sign.setText(text.setHasGlowingText(true),true);
+                sign.setText(text.setHasGlowingText(true),false);
+            }
+        }
+        // Entrance steps and forecourt lamps.
+        for(int x=-3;x<=3;x++) put(x,0,HALF+1,SMOOTH_QUARTZ);
+        for(int s:new int[]{-1,1}) for(int z:new int[]{HALF+2,HALF+4}) { put(s*8,1,z,QUARTZ_PILLAR); put(s*8,2,z,SEA_LANTERN); }
+    }
+}

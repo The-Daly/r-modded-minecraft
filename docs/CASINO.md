@@ -1,0 +1,52 @@
+# Remy's Big Slot House: casino design
+
+Requested by Sean on Dec 19, 2026. This feature lives on `feature/casino` and targets `develop`. It uses the More Creeps and Weirdos money item (`morecreeps:money`, "Revival Money") throughout. If that mod is missing, the casino doesn't take bets and says why.
+
+## Money: the casino balance
+Minecraft caps every item stack at 99, so money can't stack to 1,000. Instead every player has a **casino balance** with no cap, saved with the world.
+- **Cashier windows** (lobby): deposit all money from your inventory, deposit one stack, withdraw 1, 10 or 64 at a time, view balance.
+- Every bet comes from the balance. Winnings land in the **table tray**. *Collect winnings* moves the tray to your balance, and leaving the table collects automatically.
+- A wager that is mid-round (blackjack, baccarat) is held in **escrow**. If the server stops or you disconnect mid-round, the escrow goes back to your balance, so nothing is lost or duplicated.
+- **Comps (Claim reward):** every 1,000 wagered earns 10 Money (1%), which you claim at any table. This is like a real casino's player rewards.
+- Chips and tokens are a planned follow-up, not part of this version.
+
+## Table menu
+Right-click a table or machine to sit down. The menu appears in chat as clickable buttons, and the server checks every click: you must be seated within 6 blocks of that table.
+
+| Button | What it does |
+|---|---|
+| Place bet | Starts a round (spin, deal or roll) with your current wager |
+| Increase / Decrease wager | Steps through the table's limit ladder |
+| Repeat last bet | Same game, bet type and amount again |
+| Double down / Split | Blackjack only, when the rules allow it |
+| Hit / Stand | Blackjack |
+| Bet type buttons | Red, black, dozen, number, big or small, banker or player, and so on |
+| Collect winnings | Tray → balance |
+| View balance | Balance, tray, comps |
+| Claim reward | Comps → balance |
+| Leave table | Collects the tray and ends the session |
+
+Messages: **JACKPOT!**, **You won 500 Revival Money!**, **Insufficient funds.**, **Place your bet.**, **Betting is now closed.**, **Your winnings have been multiplied by 5!**, **Better luck next time.**, **Fortune favors you!**
+
+## Games (real-casino rules and odds)
+| Game | Real counterpart | Rules and payouts | House edge |
+|---|---|---|---|
+| Redstone Slots | 3-reel classic slot | 34 stops per reel including blanks. Three 7s pay 500×, three diamonds 100×, emeralds 50×, bells 20×, redstone or cherries 10×, two cherries 5×, one cherry 2× | 6.5% (93.5% return, verified exactly in tests) |
+| Dragon Luck | Progressive slot (high-limit room) | 36 stops per reel. Three dragons win the progressive jackpot (starts at 1,000; 2% of every bet feeds it). Other lines pay up to 500× | 9.3% before the jackpot (90.7% return) |
+| Creeper Roulette | European roulette | Single zero, 37 pockets. Red/black/odd/even/low/high 1:1, dozens 2:1, straight number 35:1 | 2.70% |
+| Ender Blackjack | Blackjack, continuous shuffler | Dealer stands on all 17s. Blackjack pays 3:2. Double on any two cards. Split pairs once. No insurance | about 0.5% with basic strategy |
+| Diamond Dice | Sic Bo | Three dice. Big (11–17) and Small (4–10) pay 1:1 but lose to triples. Any triple 30:1. Chosen triple 180:1 | 2.78% (big/small) |
+| Villager Fortune | Big Six money wheel (the jackpot wheel) | 54 segments: 24×1, 15×2, 7×5, 4×10, 2×20, Villager 40, Jackpot 40. Pays N:1 on the segment you back. Jackpot announces JACKPOT! | 11–24% depending on the segment |
+| Bedrock Baccarat | Punto banco | Full third-card rules. Player 1:1, Banker 1:1 less 5% commission, Tie 8:1 (Player and Banker bets push on a tie) | Banker 1.06%, Player 1.24% |
+
+**Limits:** main floor 1–100 per bet. High-limit room 50–2,000.
+
+## The building
+It is as rare as a stronghold (random spread, spacing 100 chunks) and stays away from towns. It's an above-ground, two-storey facility, not a single room:
+- **Exterior:** quartz and gold facade, a lit marquee with the name, entrance steps and a forecourt.
+- **Ground floor:** an atrium with a working fountain at the centre, a cashier lobby, a slots hall (Redstone Slots), and a blackjack pit, roulette area, baccarat area and dice area, all separated by walls and arches.
+- **Upper floor** (stairs from the atrium): the **high-limit room** (Dragon Luck slots, high-limit blackjack, roulette and baccarat) and a mezzanine for the **Villager Fortune jackpot wheel** that overlooks the fountain.
+- It is lit throughout. It doesn't count as a safe zone: night mobs can't spawn inside because the light level is high.
+
+## Not in this version (follow-ups)
+Chips and tokens, dealer NPCs, a graphical table screen (the chat menu is used for now), and casino music.

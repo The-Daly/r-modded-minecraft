@@ -1,0 +1,85 @@
+package com.rmodded.casino;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.rmodded.RModded;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.registries.*;
+
+/** Remy's Big Slot House: stations, the casino building, the bank and the /casino menu command. */
+public final class CasinoModule {
+    private CasinoModule() {}
+    private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(RModded.MODID);
+    private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
+    private static final DeferredRegister<StructureType<?>> SITES=DeferredRegister.create(Registries.STRUCTURE_TYPE,RModded.MODID);
+    private static final DeferredRegister<StructurePieceType> PIECES=DeferredRegister.create(Registries.STRUCTURE_PIECE,RModded.MODID);
+
+    /** Station id -> block. */
+    public static final Map<String,DeferredBlock<CasinoBlock>> STATIONS=new LinkedHashMap<>();
+    static DeferredBlock<CasinoBlock> station(String id,Game game,boolean high) {
+        var block=BLOCKS.register(id,()->new CasinoBlock(game,high,BlockBehaviour.Properties.of()
+            .strength(-1F,3600000F).sound(SoundType.WOOD).lightLevel(s->game==Game.REDSTONE_SLOTS || game==Game.DRAGON_LUCK || game==Game.FORTUNE?10:0).noOcclusion()));
+        ITEMS.registerSimpleBlockItem(id,block);
+        STATIONS.put(id,block);
+        return block;
+    }
+    public static final DeferredBlock<CasinoBlock> REDSTONE_SLOTS=station("redstone_slots",Game.REDSTONE_SLOTS,false);
+    public static final DeferredBlock<CasinoBlock> DRAGON_LUCK=station("dragon_luck_slots",Game.DRAGON_LUCK,true);
+    public static final DeferredBlock<CasinoBlock> ROULETTE=station("roulette_table",Game.ROULETTE,false);
+    public static final DeferredBlock<CasinoBlock> HIGH_ROULETTE=station("high_limit_roulette_table",Game.ROULETTE,true);
+    public static final DeferredBlock<CasinoBlock> BLACKJACK=station("blackjack_table",Game.BLACKJACK,false);
+    public static final DeferredBlock<CasinoBlock> HIGH_BLACKJACK=station("high_limit_blackjack_table",Game.BLACKJACK,true);
+    public static final DeferredBlock<CasinoBlock> DICE=station("dice_table",Game.DICE,false);
+    public static final DeferredBlock<CasinoBlock> FORTUNE=station("fortune_wheel",Game.FORTUNE,false);
+    public static final DeferredBlock<CasinoBlock> BACCARAT=station("baccarat_table",Game.BACCARAT,false);
+    public static final DeferredBlock<CasinoBlock> HIGH_BACCARAT=station("high_limit_baccarat_table",Game.BACCARAT,true);
+    public static final DeferredBlock<CasinoBlock> CASHIER=station("cashier_window",Game.CASHIER,false);
+
+    static final DeferredHolder<StructureType<?>,StructureType<Casino>> CASINO_TYPE=SITES.register("slot_house",()->()->Casino.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> CASINO_PIECE=PIECES.register("slot_house_piece",()->(ctx,tag)->new CasinoPiece(tag));
+
+    public static void init(IEventBus modBus,ModContainer container) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        SITES.register(modBus);
+        PIECES.register(modBus);
+        NeoForge.EVENT_BUS.addListener(CasinoModule::commands);
+        NeoForge.EVENT_BUS.addListener(CasinoModule::logout);
+        NeoForge.EVENT_BUS.addListener(CasinoModule::started);
+    }
+
+    private static void commands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("casino")
+            .then(Commands.argument("action",StringArgumentType.word())
+                .executes(c->run(c.getSource().getPlayer(),StringArgumentType.getString(c,"action"),""))
+                .then(Commands.argument("arg",StringArgumentType.word())
+                    .executes(c->run(c.getSource().getPlayer(),StringArgumentType.getString(c,"action"),StringArgumentType.getString(c,"arg"))))));
+    }
+    private static int run(ServerPlayer p,String action,String arg) {
+        if(p==null) return 0;
+        Tables.act(p,action,arg);
+        return 1;
+    }
+    /** Leaving mid-round plays the hand out (no free refunds), then the tray is collected. */
+    private static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if(event.getEntity() instanceof ServerPlayer p) Tables.leave(p,false);
+    }
+    /** Rounds cannot survive a restart: return any escrow and tray to balances. */
+    private static void started(ServerStartedEvent event) {
+        Bank.get(event.getServer()).refundAll();
+    }
+}

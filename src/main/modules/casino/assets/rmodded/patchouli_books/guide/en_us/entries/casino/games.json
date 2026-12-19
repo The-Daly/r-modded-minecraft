@@ -1,0 +1,23 @@
+{
+  "name": "Games and odds",
+  "category": "rmodded:casino",
+  "icon": "rmodded:roulette_table",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Redstone Slots: three reels with blanks. Three 7s pay 500 times your bet, diamonds 100, emeralds 50, bells 20, redstone or cherries 10, two cherries 5, one cherry 2. Returns 93.5% over time. Dragon Luck (upstairs): three dragons win the progressive jackpot, which grows with every spin."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creeper Roulette: a European wheel with one zero. Red, black, odd, even, 1-18 and 19-36 pay even money; dozens pay 2 to 1; a single number pays 35 to 1. Diamond Dice: three dice. Big (11-17) or Small (4-10) pay even money but lose to triples; any triple pays 30 to 1; triple 6 pays 180 to 1."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ender Blackjack: get closer to 21 than the dealer without going over. Blackjack pays 3 to 2. The dealer stands on 17. Double down on your first two cards for one more card; split a matching pair once (split aces take one card each). No insurance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Bedrock Baccarat: back Player, Banker or Tie; the dealer follows the standard third-card rules. Player pays even money, Banker pays even money less 5%, Tie pays 8 to 1 and returns Player and Banker bets. Villager Fortune: the big money wheel. Back 1, 2, 5, 10, 20, Villager or JACKPOT; win at those odds when it stops on your segment."
+    }
+  ]
+}
