@@ -45,11 +45,11 @@ public final class ShipClient {
                 pose.pushPose();
                 if(i<6) {
                     var pos=deck.seat(i);
-                    pose.translate(pos.x,pos.y,pos.z);
-                    pose.scale(0.65F,0.65F,0.65F);
+                    pose.translate(pos.x*2,0.4+pos.y*2,pos.z*2);
+                    pose.scale(1.15F,1.15F,1.15F);
                 } else {
-                    if(i==Deck.FLAG) pose.translate(0,deck.first==1?3.4:2.7,0);
-                    else pose.translate((i%2==0?-1:1)*0.42,0.68,(i-10)*0.19);
+                    if(i==Deck.FLAG) pose.translate(0,deck.first==1?6.8:5.4,0);
+                    else pose.translate((i%2==0?-1:1)*0.84,1.36,(i-10)*0.38);
                     float scale=i==Deck.FLAG?1.15F:0.32F;
                     pose.scale(scale,scale,scale);
                 }
@@ -62,8 +62,8 @@ public final class ShipClient {
             pose.popPose();
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180F-yaw));
-            pose.translate(0,1.5,0);
-            pose.scale(-1,-1,1);
+            pose.translate(0,3.2,0);
+            pose.scale(-2,-2,2);
             mask.visible=false;
             root.render(pose,buffers.getBuffer(RenderType.entityCutoutNoCull(texture)),light,OverlayTexture.NO_OVERLAY);
             mask.visible=true;
