@@ -68,29 +68,42 @@ public final class CasinoClient {
             head.addOrReplaceChild("hair_right",CubeListBuilder.create()
                 .texOffs(8,0).addBox(-4.7F,-7,-2.3F,1.2F,9,5.5F),PartPose.ZERO);
         }
-        var torso=root.addOrReplaceChild("torso",CubeListBuilder.create()
-            .texOffs(16,16).addBox(performer?-3.6F:-4.5F,0,-2,performer?7.2F:9,10,4)
-            .texOffs(20,27).addBox(performer?-2.9F:-4.5F,7.5F,-2.2F,performer?5.8F:9,4.5F,4.4F),PartPose.ZERO);
+        var torsoShape=CubeListBuilder.create();
+        if(performer) {
+            // Half-unit slices form shoulders, ribcage, narrow waist and hips.
+            for(int i=0;i<24;i++) {
+                float y=i*0.5F;
+                float width=bodyWidth(y),depth=bodyDepth(y);
+                torsoShape.texOffs(16,16+(int)y).addBox(-width/2,y,-depth/2,width,0.49F,depth);
+            }
+        } else {
+            torsoShape.texOffs(16,16).addBox(-4.5F,0,-2,9,12,4);
+        }
+        var torso=root.addOrReplaceChild("torso",torsoShape,PartPose.ZERO);
         if(performer) {
             for(boolean right:new boolean[]{false,true}) {
                 var sculpt=CubeListBuilder.create();
-                for(int iy=0;iy<7;iy++) for(int ix=0;ix<6;ix++) {
-                    float dx=(ix-2.5F)/3.2F,dy=(iy-3F)/3.8F;
+                for(int iy=0;iy<12;iy++) for(int ix=0;ix<10;ix++) {
+                    float dx=(ix-4.5F)/5.1F,dy=(iy-6F)/6.7F;
                     float round=1-dx*dx-dy*dy;
                     if(round<=0) continue;
-                    float projection=chestDepth*(float)Math.sqrt(round);
-                    sculpt.texOffs((right?24:20)+(ix*4/6),22+(iy*5/7))
-                        .addBox(-2F+ix*(4F/6F),-2.5F+iy*(5F/7F),-projection,
-                            0.66F,0.70F,projection+0.15F);
+                    float projection=chestDepth*(float)Math.sqrt(round)*(0.83F+iy*0.023F);
+                    sculpt.texOffs((right?24:20)+(ix*4/10),22+(iy*5/12))
+                        .addBox(-2F+ix*0.4F,-2.5F+iy*(5F/12F),-projection,
+                            0.398F,0.414F,projection+0.15F);
                 }
                 torso.addOrReplaceChild(right?"chest_right":"chest_left",sculpt,
                     PartPose.offset(right?2F:-2F,3.8F,-2));
             }
             var tiers=CubeListBuilder.create();
-            for(int y=0;y<(int)skirtLength;y++) {
-                float flare=y/skirtLength;
-                float width=7.5F+flare*3.2F;
-                tiers.texOffs(20,28).addBox(-width/2,y,-2.35F-flare*0.4F,width,0.98F,4.7F+flare*0.8F);
+            for(int i=0;i<(int)(skirtLength*2);i++) {
+                float y=i*0.5F;
+                float hip=Math.min(y/2.5F,1F);
+                float hem=Math.max(0,y-3F)/skirtLength;
+                float width=7.0F+hip*1.6F+hem*1.5F;
+                float depth=4.1F+hip*0.8F+hem*0.6F;
+                tiers.texOffs(20,28+(int)y).addBox(-width/2,y,-depth/2,
+                    width,0.49F,depth);
             }
             torso.addOrReplaceChild("skirt",tiers,PartPose.offset(0,10,0));
         }
@@ -119,6 +132,17 @@ public final class CasinoClient {
                 .texOffs(left?20:4,left?56:24).addBox(-1.5F,6,-1.7F,3,6,3.4F),PartPose.offset(side*1.9F,12,0));
         }
         return LayerDefinition.create(mesh,64,64);
+    }
+    private static float bodyWidth(float y) {
+        if(y<2) return 6.2F+y*0.55F;
+        if(y<4) return 7.3F;
+        if(y<8) return 7.3F-(y-4)*0.48F;
+        return 5.38F+(y-8)*0.65F;
+    }
+    private static float bodyDepth(float y) {
+        if(y<4) return 3.7F+y*0.12F;
+        if(y<8) return 4.18F-(y-4)*0.2F;
+        return 3.38F+(y-8)*0.2F;
     }
     private static final class StaffModel extends HierarchicalModel<Staff> {
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
