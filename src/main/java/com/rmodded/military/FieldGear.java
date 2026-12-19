@@ -1,6 +1,10 @@
 package com.rmodded.military;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -27,6 +31,7 @@ final class FieldGear extends HumanoidModel<Marine> {
     private static final Face[][][] KITS = load();
     private final ModelPart[] bones = {head, body, rightArm, leftArm, rightLeg, leftLeg};
     private int kit, badge;
+    private boolean fieldGrip;
 
     FieldGear() {
         super(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot());
@@ -65,8 +70,31 @@ final class FieldGear extends HumanoidModel<Marine> {
             rightArm.z = -1.45F;
             leftArm.z = -1.45F;
         }
+        fieldGrip = false;
+        if (rightArmPose == ArmPose.CROSSBOW_HOLD && marine.getMainArm() == HumanoidArm.RIGHT) {
+            var model = Minecraft.getInstance().getItemRenderer().getModel(
+                marine.getMainHandItem(), marine.level(), marine, marine.getId());
+            var transform = model.getTransforms().getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+            fieldGrip = transform.rotation.equals(75F,0F,0F);
+            fieldGrip = fieldGrip && transform.translation.equals(0F,3F/16,0F)
+                && transform.scale.equals(.85F,.85F,.85F);
+        }
         kit = marine.kit();
         badge = marine.trim();
+    }
+
+    @Override public void translateToHand(HumanoidArm arm, PoseStack pose) {
+        super.translateToHand(arm, pose);
+        if (!fieldGrip || arm != HumanoidArm.RIGHT) return;
+        // Anchor the V5/V6 mesh at the palm. Undo the inward crossbow yaw,
+        // then compensate for the item layer and the OBJ display transform.
+        pose.translate(-1/16F, 8/16F, 0);
+        pose.mulPose(Axis.YP.rotation(.3F));
+        pose.mulPose(Axis.XP.rotationDegrees(90));
+        pose.translate(0, -2.1F/16, -3.5F/16);
+        pose.mulPose(Axis.XP.rotationDegrees(-105));
+        pose.translate(1/16F, -5/16F, -10/16F);
+        pose.mulPose(Axis.XP.rotationDegrees(90));
     }
 
     @Override public void renderToBuffer(PoseStack pose, VertexConsumer out, int light, int overlay, int color) {
