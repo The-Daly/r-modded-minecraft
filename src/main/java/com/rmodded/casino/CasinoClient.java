@@ -4,6 +4,7 @@ import com.rmodded.RModded;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -55,21 +56,23 @@ public final class CasinoClient {
                 .texOffs(24,22).addBox(0.1F,1.8F,-2-bustDepth,3.9F,4.2F,bustDepth),PartPose.ZERO);
             body.addOrReplaceChild("skirt",CubeListBuilder.create()
                 .texOffs(20,28).addBox(-skirtWidth,10,-2.4F,skirtWidth*2,skirtLength,4.8F),PartPose.ZERO);
-            root.addOrReplaceChild("right_arm",CubeListBuilder.create()
-                .texOffs(40,16).addBox(-1.5F,-2,-1.6F,3,5.5F,3.2F)
-                .texOffs(44,22).addBox(-1.25F,3.5F,-1.35F,2.5F,6.5F,2.7F)
-                .texOffs(44,28).addBox(-1.1F,10,-1.2F,2.2F,2,2.4F),PartPose.offset(-5,2,0));
-            root.addOrReplaceChild("left_arm",CubeListBuilder.create()
-                .texOffs(32,48).mirror().addBox(-1.5F,-2,-1.6F,3,5.5F,3.2F)
-                .texOffs(36,54).mirror().addBox(-1.25F,3.5F,-1.35F,2.5F,6.5F,2.7F)
-                .texOffs(36,54).mirror().addBox(-1.1F,10,-1.2F,2.2F,2,2.4F),PartPose.offset(5,2,0));
+            var rightArm=root.addOrReplaceChild("right_arm",CubeListBuilder.create()
+                .texOffs(40,16).addBox(-1.5F,-2,-1.6F,3,6,3.2F),PartPose.offset(-5,2,0));
+            rightArm.addOrReplaceChild("forearm",CubeListBuilder.create()
+                .texOffs(44,22).addBox(-1.25F,0,-1.35F,2.5F,6,2.7F)
+                .texOffs(44,28).addBox(-1.1F,6,-1.2F,2.2F,2,2.4F),PartPose.offset(0,4,0));
+            var leftArm=root.addOrReplaceChild("left_arm",CubeListBuilder.create()
+                .texOffs(32,48).mirror().addBox(-1.5F,-2,-1.6F,3,6,3.2F),PartPose.offset(5,2,0));
+            leftArm.addOrReplaceChild("forearm",CubeListBuilder.create()
+                .texOffs(36,54).mirror().addBox(-1.25F,0,-1.35F,2.5F,6,2.7F)
+                .texOffs(36,54).mirror().addBox(-1.1F,6,-1.2F,2.2F,2,2.4F),PartPose.offset(0,4,0));
             root.addOrReplaceChild("right_leg",CubeListBuilder.create()
                 .texOffs(0,16).addBox(-1.9F,0,-2,3.8F,6,4)
                 .texOffs(4,24).addBox(-1.5F,6,-1.7F,3,6,3.4F),PartPose.offset(-1.9F,12,0));
             root.addOrReplaceChild("left_leg",CubeListBuilder.create()
                 .texOffs(16,48).mirror().addBox(-1.9F,0,-2,3.8F,6,4)
                 .texOffs(20,56).mirror().addBox(-1.5F,6,-1.7F,3,6,3.4F),PartPose.offset(1.9F,12,0));
-            return new HumanoidModel<>(LayerDefinition.create(mesh,64,64).bakeRoot());
+            return new CasinoStaffModel(LayerDefinition.create(mesh,64,64).bakeRoot());
         }
         @Override protected void scale(Staff staff,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
             if(staff.role()==Staff.Role.BOUNCER) pose.scale(1.15F,1.15F,1.15F);
@@ -77,6 +80,29 @@ public final class CasinoClient {
         @Override public ResourceLocation getTextureLocation(Staff staff) {
             if(staff.role()==Staff.Role.DANCER) return RModded.id("textures/entity/casino_dancer_"+(staff.variant()+1)+".png");
             return RModded.id("textures/entity/casino_"+staff.role().name().toLowerCase(java.util.Locale.ROOT)+".png");
+        }
+    }
+    private static final class CasinoStaffModel extends HumanoidModel<Staff> {
+        private final ModelPart rightForearm,leftForearm;
+        CasinoStaffModel(ModelPart root) {
+            super(root);
+            rightForearm=rightArm.getChild("forearm");
+            leftForearm=leftArm.getChild("forearm");
+        }
+        @Override public void setupAnim(Staff staff,float limbSwing,float limbSwingAmount,float ageInTicks,float headYaw,float headPitch) {
+            super.setupAnim(staff,limbSwing,limbSwingAmount,ageInTicks,headYaw,headPitch);
+            rightForearm.xRot=0;
+            leftForearm.xRot=0;
+            if(staff.role()==Staff.Role.DANCER) {
+                float phase=ageInTicks*0.13F+staff.variant()*0.9F;
+                rightArm.zRot=-0.35F+(float)Math.sin(phase)*0.2F;
+                leftArm.zRot=0.35F-(float)Math.sin(phase)*0.2F;
+                rightForearm.xRot=-0.45F+(float)Math.sin(phase)*0.18F;
+                leftForearm.xRot=-0.45F-(float)Math.sin(phase)*0.18F;
+                body.yRot=(float)Math.sin(phase)*0.07F;
+            } else {
+                body.yRot=0;
+            }
         }
     }
 }
