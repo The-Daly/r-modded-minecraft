@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "rmodded:ice_palace",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 24,
+    "salt": 67390151,
+    "exclusion_zone": {
+      "other_set": "rmodded:towns",
+      "chunk_count": 5
+    }
+  }
+}

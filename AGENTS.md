@@ -20,3 +20,6 @@ Before modifying a file, inspect current branch heads and read [docs/DEVELOPMENT
 3. Preserve all existing tests, assets, saves, workflows and compatibility. Add tests where appropriate. Validate the exact pushed revision through the resource checks, production build and both server GameTest stages. Never disable tests to get a pass.
 4. Open PRs against develop, record actual results and blockers, and keep documentation accurate. Don't claim visual, gameplay or multiplayer compatibility from CI alone. Do not merge main, delete branches, rewrite history or overwrite unrelated work.
 5. Keep Sam and Sean informed of exact branch, commit, PR and validation status.
+
+## Required Superflat Gallery coverage
+Every new modded building, dungeon, structure and structure variant must be added to the `/remmy_gallery` Creative Superflat inspection world in the same feature PR. Reuse the production placement piece (no lookalike rebuild), reserve nonoverlapping coordinates, and document the exhibit, Y/terrain accommodations and access in `docs/GALLERY.md`. Preserve normal biome/worldgen placement. Include below-ground or water display accommodations for shallow flat presets and tests where appropriate. For separately developed features, coordinate their gallery additions before integration. Do not mark the gallery visually accepted until inspected in Minecraft.

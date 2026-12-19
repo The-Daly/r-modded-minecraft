@@ -27,6 +27,10 @@ import net.neoforged.neoforge.registries.*;
 /** Remy's Big Slot House: stations, the casino building, the bank and the /casino menu command. */
 public final class CasinoModule {
     private CasinoModule() {}
+    /** Actual casino piece used by the opt-in inspection gallery. */
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece preview(net.minecraft.core.BlockPos center,long seed) {
+        return new CasinoPiece(center,seed);
+    }
     private static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(RModded.MODID);
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
     private static final DeferredRegister<StructureType<?>> SITES=DeferredRegister.create(Registries.STRUCTURE_TYPE,RModded.MODID);
