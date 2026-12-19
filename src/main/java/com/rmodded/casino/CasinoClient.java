@@ -29,14 +29,15 @@ public final class CasinoClient {
         private final StaffModel bouncer,hostess,cardHost;
         private final StaffModel[] dancers=new StaffModel[5];
         StaffRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
-            super(ctx,new StaffModel(layer(false,0,0).bakeRoot(),0),0.5F);
+            super(ctx,new StaffModel(layer(false,0,0).bakeRoot(),0,1),0.5F);
             bouncer=this.model;
-            hostess=new StaffModel(layer(true,0,0).bakeRoot(),4.6F);
-            float[] chests={4.2F,3.4F,4.5F,3.7F,4.0F};
+            hostess=new StaffModel(layer(true,0,0).bakeRoot(),4.6F,1.06F);
+            float[] chests={4.8F,2.3F,5.5F,3.3F,4.1F};
+            float[] chestScales={1.07F,0.72F,1.14F,0.86F,1.0F};
             float[] waists={-0.65F,0.3F,-0.4F,0.55F,-0.2F};
             float[] hips={0.8F,-0.4F,0.55F,-0.65F,0.15F};
-            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,waists[i],hips[i]).bakeRoot(),chests[i]);
-            cardHost=new StaffModel(layer(true,0.1F,-0.2F).bakeRoot(),2.3F);
+            for(int i=0;i<dancers.length;i++) dancers[i]=new StaffModel(layer(true,waists[i],hips[i]).bakeRoot(),chests[i],chestScales[i]);
+            cardHost=new StaffModel(layer(true,0.1F,-0.2F).bakeRoot(),2.3F,0.82F);
         }
         @Override public void render(Staff staff,float yaw,float partialTicks,PoseStack pose,MultiBufferSource buffer,int light) {
             this.model=switch(staff.role()) {
@@ -133,10 +134,11 @@ public final class CasinoClient {
         private static final float[] LEG_DEPTHS={1.72F,1.67F,1.42F,1.17F,1.22F,1.36F,0.96F,0.9F};
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
         private final ModelPart leftChest,rightChest,hair;
-        private final float chestDepth;
-        StaffModel(ModelPart root,float chestDepth) {
+        private final float chestDepth,chestScale;
+        StaffModel(ModelPart root,float chestDepth,float chestScale) {
             this.root=root;
             this.chestDepth=chestDepth;
+            this.chestScale=chestScale;
             head=root.getChild("head"); torso=root.getChild("torso");
             leftArm=root.getChild("left_arm"); rightArm=root.getChild("right_arm");
             leftForearm=leftArm.getChild("forearm"); rightForearm=rightArm.getChild("forearm");
@@ -180,7 +182,7 @@ public final class CasinoClient {
             float z=-chestDepth*round*(0.58F+v*0.72F);
             float nx=dx*0.65F,ny=dy*0.55F,nz=-Math.max(0.12F,round);
             float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
-            vertices.addVertex(pose.last(),(u*4-2)/16F,(v*5-2.3F)/16F,z/16F)
+            vertices.addVertex(pose.last(),(u*4-2)*chestScale/16F,(v*5-2.3F)*chestScale/16F,z/16F)
                 .setColor(color).setUv((atlasU+u*4)/64F,(22+v*5)/64F)
                 .setOverlay(overlay).setLight(light)
                 .setNormal(pose.last(),nx/length,ny/length,nz/length);
@@ -220,6 +222,8 @@ public final class CasinoClient {
             float step=Mth.sin(stride*0.48F)*Mth.clamp(amount,0,1);
             float pulse=Mth.abs(step);
             if(leftChest!=null) {
+                leftChest.x=-2F*chestScale;
+                rightChest.x=2F*chestScale;
                 float phase=age*0.055F+staff.variant()*0.8F;
                 float groove=staff.role()==Staff.Role.DANCER?Mth.sin(phase):0;
                 torso.yRot=groove*0.025F;
