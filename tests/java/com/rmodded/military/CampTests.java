@@ -339,7 +339,7 @@ public class CampTests {
             h.assertTrue(level.getBlockState(center.above()).is(Blocks.CAMPFIRE),"Missing fire");
             if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
                 var guards=level.getEntitiesOfClass(Marine.class,new net.minecraft.world.phys.AABB(center).inflate(17),Marine::stationed);
-                h.assertTrue(guards.size()==(fort?7:2),"Wrong sentry count "+guards.size());
+                h.assertTrue(guards.size()==(fort?7:4),"Wrong sentry count "+guards.size());
                 for(var guard:guards) {
                     h.assertTrue(guard.getMainHandItem().getItem() instanceof com.rmodded.guns.Arsenal.Gun,"Unarmed sentry");
                     h.assertTrue(!guard.getOffhandItem().isEmpty(),"Missing utility");
