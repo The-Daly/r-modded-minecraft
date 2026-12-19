@@ -15,7 +15,18 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class GuideModule {
     private GuideModule() {}
 
+    private static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> SITES =
+        net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_TYPE, RModded.MODID);
+    private static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> PIECES =
+        net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_PIECE, RModded.MODID);
+    static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<Laboratory>> LAB_TYPE =
+        SITES.register("laboratory", () -> () -> Laboratory.CODEC);
+    static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType, net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> LAB_PIECE =
+        PIECES.register("lab_site", () -> (context, tag) -> new LabSite(tag));
+
     public static void init(IEventBus modBus, ModContainer container) {
+        SITES.register(modBus);
+        PIECES.register(modBus);
         NeoForge.EVENT_BUS.addListener(GuideModule::join);
     }
 
