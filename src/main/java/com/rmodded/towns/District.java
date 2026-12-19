@@ -213,10 +213,10 @@ final class District extends StructurePiece {
             if(radius<22) return;
             for(int side:new int[]{-1,1}) {
                 int x=19*side;
-                house(x,-8,2,4,false);
-                house(x,8,2,3,false);
                 for(int z=-19;z<=19;z++)
                     for(int a=-1;a<=1;a++) put(x+a,0,z,style.road);
+                house(x,-8,2,4,false);
+                house(x,8,2,3,false);
                 for(int z:new int[]{-19,19}) {
                     for(int u=-20;u<=20;u++) put(u,0,z,style.road);
                     column(side*4,z,1,4,style.post);
