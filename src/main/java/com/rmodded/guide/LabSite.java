@@ -143,12 +143,14 @@ final class LabSite extends StructurePiece {
             }
             for(int bed=0;bed<BEDS;bed++) {
                 int z=bed<2?-3+bed:2+(bed-2);
-                for(int x=3;x<=8;x++) {
+                // Keep all six crops within the center chunk for every quarter-turn.
+                // This avoids crop neighbor updates across partially placed chunks.
+                for(int x=2;x<=7;x++) {
                     put(x,0,z,FARMLAND);
                     if(!crops.isEmpty()) set(x,1,z,crops.get((int)Math.floorMod(seed+x*7L+z*13L,(long)crops.size())));
                 }
             }
-            for(int x=3;x<=8;x++) put(x,0,0,WATER);
+            for(int x=2;x<=7;x++) put(x,0,0,WATER);
             for(int x=3;x<=8;x+=5) for(int z:new int[]{-4,4}) put(x,1,z,MOSS_CARPET);
             put(9,1,-4,COMPOSTER);
         }
