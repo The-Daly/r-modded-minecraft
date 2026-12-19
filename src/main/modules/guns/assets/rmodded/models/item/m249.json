@@ -1,3 +1,6 @@
 {
-  "parent": "rmodded:item/sentinel"
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "rmodded:item/m249"
+  }
 }
