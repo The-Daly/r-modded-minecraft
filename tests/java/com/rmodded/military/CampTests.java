@@ -437,6 +437,8 @@ public class CampTests {
             var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
             var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
             h.assertTrue(saved!=null && saved.isValid(),"Headquarters did not survive save");
+            // Fully load every chunk first so guards spawned into it are tracked like in real generation.
+            for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) level.getChunk(chunk.x+x,chunk.z+z);
             for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
                 var pos=new ChunkPos(chunk.x+x,chunk.z+z);
                 var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
@@ -459,8 +461,10 @@ public class CampTests {
                 }
             h.assertTrue(vaults==2,"Expected two vault chests, found "+vaults);
             if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
-                var guards=level.getEntitiesOfClass(Marine.class,new net.minecraft.world.phys.AABB(center).inflate(Compound.R+2),Marine::stationed);
-                h.assertTrue(guards.size()==Compound.GARRISON,"Wrong garrison size "+guards.size());
+                var area=new net.minecraft.world.phys.AABB(center).inflate(Compound.R+2);
+                var guards=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                    .filter(e->e instanceof Marine m && m.stationed() && area.contains(e.position())).map(e->(Marine)e).toList();
+                h.assertTrue(guards.size()==Compound.GARRISON,"Wrong garrison size "+guards.size()+" "+guards.stream().map(m->m.role()+"@"+m.blockPosition().subtract(center).toShortString()).toList());
                 var faction=piece.faction(level);
                 h.assertTrue(guards.stream().allMatch(m->m.faction().equals(faction)),"Mixed garrison factions");
                 var commanders=guards.stream().filter(m->m.vault()!=null).toList();
