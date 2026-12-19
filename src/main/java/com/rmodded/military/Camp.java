@@ -170,8 +170,10 @@ final class Camp extends StructurePiece {
             put(-1,6,1,canvas);
             put(-2,5,1,canvas);
             for(int side:new int[]{-1,1}) {
-                int x=side*(fort?9:4);
-                tent(x,-3);
+                int layout=(int)((seed>>>8)&3);
+                int x=side*(fort?9:4+(layout&1));
+                int tentZ=fort?-3:(layout>=2?0:-3);
+                tent(x,tentZ);
                 sentry(x,1,side<0?0:1);
                 put(side*2,1,3,SPRUCE_LOG);
             }
@@ -180,7 +182,9 @@ final class Camp extends StructurePiece {
                 if(r<12) return;
                 tower(-8,8);
                 put(-8,10,8,canvas);
-                tent(7,6);
+                int layout=(int)((seed>>>8)&3);
+                int fieldTentX=layout%2==0?7:6;
+                tent(fieldTentX,6);
                 put(7,1,5,BARREL);
                 put(6,1,5,BREWING_STAND);
                 put(8,1,5,WHITE_WOOL);
@@ -194,7 +198,13 @@ final class Camp extends StructurePiece {
                     if(r<16) for(int i=4;i<=8;i++) put(side*i,1,-9,i%2==0?BARREL:SPRUCE_PLANKS);
                     if(r<16) put(side*6,2,-9,canvas);
                 }
-                if(r>=16) operations();
+                if(r>=16) {
+                    operations();
+                    int guards=4+(int)((seed>>>12)%3);
+                    int[][] posts={{-9,3},{9,3},{-6,-6},{6,-6}};
+                    for(int i=0;i<guards-2;i++)
+                        sentry(posts[i][0],posts[i][1],i%4);
+                }
                 put(-4,1,4,SMOKER);
                 put(-5,1,4,CAULDRON);
                 return;
