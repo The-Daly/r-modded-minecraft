@@ -212,6 +212,14 @@ public final class Tables {
                 if(mult<0) { long pot=bank.winJackpot(); payout(p,bank,w,Math.max(pot,w*1000),true,0); }
                 else payout(p,bank,w,w*mult,mult>=500,mult);
             }
+            case NEON_ALLEY, STORM_CROWN, SUGAR_GARDEN, GOLD_HEIST, HERBAL_TRAIL -> {
+                var kind=FeatureSlots.Kind.valueOf(s.game.name());
+                var spin=FeatureSlots.spin(kind,rng);
+                say(p,Component.literal(kind.rules).withStyle(ChatFormatting.AQUA));
+                for(String line:spin.display()) say(p,Component.literal("  "+line).withStyle(ChatFormatting.WHITE));
+                say(p,Component.literal(spin.feature()+" · "+spin.multiplier()+"× return").withStyle(ChatFormatting.GOLD));
+                payout(p,bank,w,w*spin.multiplier(),spin.multiplier()>=100,spin.multiplier());
+            }
             case ROULETTE -> {
                 var bet=parseEnum(Games.RouletteBet.class,s.bet,Games.RouletteBet.RED);
                 int pocket=rng.nextInt(37);

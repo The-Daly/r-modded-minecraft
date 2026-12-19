@@ -248,7 +248,13 @@ final class CasinoPiece extends StructurePiece {
         wallLine(8,7,HALF-1,7,1,UPPER-1,12,14,true);
         wallLine(-6,-7,6,-7,1,UPPER-1,-1,1,true);
         // West wing: the Redstone Slots hall, two rows of machines facing a centre aisle.
-        for(int z=-18;z<=18;z+=3) for(int x:new int[]{-18,-11}) station(x,z,1,CasinoModule.REDSTONE_SLOTS.get());
+        var featureCabinets=java.util.List.of(CasinoModule.NEON_ALLEY.get(),CasinoModule.STORM_CROWN.get(),
+            CasinoModule.SUGAR_GARDEN.get(),CasinoModule.GOLD_HEIST.get(),CasinoModule.HERBAL_TRAIL.get());
+        int cabinet=0;
+        for(int z=-18;z<=18;z+=3) {
+            station(-18,z,1,CasinoModule.REDSTONE_SLOTS.get());
+            station(-11,z,1,featureCabinets.get(cabinet++%featureCabinets.size()));
+        }
         for(int z=-18;z<=18;z+=3) put(-14,1,z,RED_CARPET);
         // East wing: blackjack pit (north), roulette (centre), baccarat (south).
         for(int x:new int[]{11,14,17}) station(x,-13,1,CasinoModule.BLACKJACK.get());

@@ -47,6 +47,24 @@ public class CasinoTests {
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
+    public static void featureSlots(GameTestHelper h) {
+        var rng=RandomSource.create(20261219);
+        for(var kind:FeatureSlots.Kind.values()) {
+            long total=0;int wins=0;
+            for(int i=0;i<3000;i++) {
+                var spin=FeatureSlots.spin(kind,rng);
+                h.assertTrue(spin.display().size()==kind.rows,"Wrong row count for "+kind);
+                h.assertTrue(spin.display().stream().allMatch(row->row.length()==kind.columns*2-1),"Wrong grid width for "+kind);
+                h.assertTrue(spin.multiplier()>=0 && spin.multiplier()<=250,"Invalid payout for "+kind);
+                total+=spin.multiplier();if(spin.multiplier()>0)wins++;
+            }
+            h.assertTrue(wins>0 && wins<3000,"Slot outcomes must include wins and losses: "+kind);
+            h.assertTrue(total>0,"Slot never pays: "+kind);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
     public static void tableOdds(GameTestHelper h) {
         // European roulette: every bet returns 36/37.
         for(var bet:Games.RouletteBet.values()) {
@@ -246,7 +264,7 @@ public class CasinoTests {
             if(level.getFluidState(p).isSource()) water++;
             if(state.is(Blocks.QUARTZ_STAIRS)) stairs++;
         }
-        h.assertTrue(counts.getOrDefault("redstone_slots",0)==26,"Slots hall: "+counts);
+        h.assertTrue(counts.getOrDefault("redstone_slots",0)==13,"Original row of Redstone machines: "+counts);
         h.assertTrue(counts.getOrDefault("dragon_luck_slots",0)==12,"High-limit slots: "+counts);
         h.assertTrue(counts.getOrDefault("cashier_window",0)==4 && counts.getOrDefault("fortune_wheel",0)==2,"Cashier or wheel: "+counts);
         for(var id:CasinoModule.STATIONS.keySet()) h.assertTrue(counts.getOrDefault(id,0)>0,"Missing station "+id);
@@ -265,7 +283,7 @@ public class CasinoTests {
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).count()==5,"Five VIP dancers expected");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).map(Staff::variant).distinct().count()==5,"Dancers need distinct skins");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.CARD_HOST).count()==1,"Upstairs card host expected");
-        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BLACKJACK_DEALER).count()==1,"Ruby must be at blackjack");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BLACKJACK_DEALER).count()==1,"Mara must be at blackjack");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.ROULETTE_HOST).count()==1,"Vesper must be at roulette");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BAR_ATTENDANT).count()==2,"Both bars need attendants");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BAR_ATTENDANT).map(Staff::variant).distinct().count()==2,"Bars need distinct attendants");

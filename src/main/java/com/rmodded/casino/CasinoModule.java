@@ -56,6 +56,11 @@ public final class CasinoModule {
     public static final DeferredBlock<CasinoBlock> HIGH_BACCARAT=station("high_limit_baccarat_table",Game.BACCARAT,true);
     public static final DeferredBlock<CasinoBlock> CASHIER=station("cashier_window",Game.CASHIER,false);
     public static final DeferredBlock<CasinoBlock> BAR=station("skyline_bar",Game.BAR,false);
+    public static final DeferredBlock<CasinoBlock> NEON_ALLEY=station("neon_alley_slots",Game.NEON_ALLEY,false);
+    public static final DeferredBlock<CasinoBlock> STORM_CROWN=station("storm_crown_slots",Game.STORM_CROWN,false);
+    public static final DeferredBlock<CasinoBlock> SUGAR_GARDEN=station("sugar_garden_slots",Game.SUGAR_GARDEN,false);
+    public static final DeferredBlock<CasinoBlock> GOLD_HEIST=station("gold_heist_slots",Game.GOLD_HEIST,false);
+    public static final DeferredBlock<CasinoBlock> HERBAL_TRAIL=station("herbal_trail_slots",Game.HERBAL_TRAIL,false);
     public static final DeferredItem<CasinoDrink> HOUSE_COCKTAIL=ITEMS.register("house_cocktail",()->new CasinoDrink(new Item.Properties().stacksTo(16).food(
         new FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible()
             .effect(()->new MobEffectInstance(MobEffects.CONFUSION,20*15),1F).build())));
@@ -68,6 +73,7 @@ public final class CasinoModule {
             .effect(()->new MobEffectInstance(MobEffects.CONFUSION,20*10),1F)
             .effect(()->new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20*3),1F).build())));
     public static final DeferredItem<CasinoSmoke> HERBAL_ROLL=ITEMS.register("herbal_roll",()->new CasinoSmoke(new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<CasinoTestEgg> TEST_EGG=ITEMS.register("casino_test_egg",()->new CasinoTestEgg(new Item.Properties().stacksTo(1)));
 
     static final DeferredHolder<StructureType<?>,StructureType<Casino>> CASINO_TYPE=SITES.register("slot_house",()->()->Casino.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> CASINO_PIECE=PIECES.register("slot_house_piece",()->(ctx,tag)->new CasinoPiece(tag));
@@ -85,6 +91,7 @@ public final class CasinoModule {
         NeoForge.EVENT_BUS.addListener(CasinoModule::commands);
         NeoForge.EVENT_BUS.addListener(CasinoModule::logout);
         NeoForge.EVENT_BUS.addListener(CasinoModule::started);
+        NeoForge.EVENT_BUS.addListener(CasinoMaps::trader);
     }
 
     private static void commands(RegisterCommandsEvent event) {

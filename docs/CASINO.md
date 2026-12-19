@@ -29,10 +29,17 @@ Right-click a table or machine to sit down. The menu appears in chat as clickabl
 Messages: **JACKPOT!**, **You won 500 Revival Money!**, **Insufficient funds.**, **Place your bet.**, **Betting is now closed.**, **Your winnings have been multiplied by 5!**, **Better luck next time.**, **Fortune favors you!**
 
 ## Games (real-casino rules and odds)
+For a quick creative-world test, run `/give @s rmodded:casino_test_egg`, then right-click a clear patch of ground. The egg places a cashier, blackjack table and all five new slot games in a seven-block row. It only works in creative mode.
+
 | Game | Real counterpart | Rules and payouts | House edge |
 |---|---|---|---|
 | Redstone Slots | 3-reel classic slot | 34 stops per reel including blanks. Three 7s pay 500×, three diamonds 100×, emeralds 50×, bells 20×, redstone or cherries 10×, two cherries 5×, one cherry 2× | 6.5% (93.5% return, verified exactly in tests) |
 | Dragon Luck | Progressive slot (high-limit room) | 36 stops per reel. Three dragons win the progressive jackpot (starts at 1,000; 2% of every bet feeds it). Other lines pay up to 500× | 9.3% before the jackpot (90.7% return) |
+| Neon Alley | Original 5×5 line slot | 19 paylines, 3+ matching symbols from the left, whole-reel expanding wilds | Balance under review |
+| Storm Crown | Original 5×4 ways slot | 3+ matching reels from the left; coin symbols add a bonus at 4+ | Balance under review |
+| Sugar Garden | Original 6×5 cluster slot | Five or more connected symbols win; up to three cascades | Balance under review |
+| Gold Heist | Original 6×5 cluster slot | Connected groups, up to four cascades and a 2× gold square | Balance under review |
+| Herbal Trail | Original 7×5 cluster slot | Connected groups, up to two cascades and a 4+ scatter bonus | Balance under review |
 | Creeper Roulette | European roulette | Single zero, 37 pockets. Red/black/odd/even/low/high 1:1, dozens 2:1, straight number 35:1 | 2.70% |
 | Ender Blackjack | Blackjack, single 52-card deck | The deck is shuffled per round and cards are drawn without replacement. Dealer stands on all 17s. Blackjack pays 3:2. Double on any two cards. Split matching ranks once. No insurance | Depends on the single-deck rules and player strategy |
 | Diamond Dice | Sic Bo | Three dice. Big (11–17) and Small (4–10) pay 1:1 but lose to triples. Any triple 30:1. Chosen triple 180:1 | 2.78% (big/small) |
@@ -44,7 +51,7 @@ Messages: **JACKPOT!**, **You won 500 Revival Money!**, **Insufficient funds.**,
 ## The building
 It is as rare as a stronghold (random spread, spacing 100 chunks) and stays away from towns. It's an above-ground, two-storey facility, not a single room:
 - **Exterior:** taller brick and stone walls, framed glass bays, projecting quartz columns, an entrance portico, upper balcony, roof parapet, lit marquee, steps and a forecourt.
-- **Ground floor:** an atrium with a working fountain at the centre, a cashier lobby, a slots hall (Redstone Slots), a downstairs bar, and a blackjack pit, roulette area, baccarat area and dice area, all separated by walls and arches.
+- **Ground floor:** an atrium with a working fountain at the centre, a cashier lobby, a slots hall (Redstone Slots and five original grid machines), a downstairs bar, and a blackjack pit, roulette area, baccarat area and dice area, all separated by walls and arches.
 - **Upper floor** (stairs from the atrium): the **high-limit room** (Dragon Luck slots, high-limit blackjack, roulette and baccarat), the **Skyline Bar** and a mezzanine for the **Villager Fortune jackpot wheel** that overlooks the fountain.
 - **Bars:** the downstairs and Skyline counters sell Casino Beer for 6, House Cocktails for 10, VIP Cocktails for 25, and Weed Joints for 20 Revival Money from the saved casino balance. Beer gives 10 seconds of nausea and 3 seconds of slowness when drunk. A joint has a 32-tick hand-to-mouth use pose with smoke particles, then gives 15 seconds of nausea and 5 seconds of slowness. The counters use the same server-side reach and balance checks as other stations.
 - It is lit throughout. It doesn't count as a safe zone: night mobs can't spawn inside because the light level is high.
@@ -57,7 +64,7 @@ The approved visual target for all five dancers is [this original character shee
 - **VIP lounge:** a walled lounge on the upper east side with a lounge singer, booths, and a separate private dance room. The dance room has a wide entry arch, its own lit stage, velvet ropes and five adult dancers with distinct high-resolution skins.
 - **Card hosts:** one on the main floor and one upstairs greet players near the card tables.
 - **Slot cabinets:** Redstone Slots and Dragon Luck use modeled plinths, cabinets, recessed reel surrounds and thin gold trim.
-- Staff spawn only at assigned casino posts, patrol a small area around each post, can't be hurt and never despawn. Celeste works reception, Ruby the blackjack pit, Vesper roulette, Azure the upstairs bar and Ember the downstairs bar. The in-game renderer still uses the existing generic staff models; the named character rigs are being tested in the separate 3D viewer and are not yet integrated.
+- Staff spawn only at assigned casino posts, patrol a small area around each post, can't be hurt and never despawn. Celeste works reception, Mara the blackjack pit, Vesper roulette, Azure the upstairs bar and Ember the downstairs bar. The in-game renderer still uses the existing generic staff models; the named character rigs are being tested in the separate 3D viewer and are not yet integrated.
 
 The hostess, dancers and card hosts are adult casino characters. The five base dancer skins are generated by `tools/dancer_skins.py`; `tools/concept_to_skins.py` maps the approved character art onto 256x256 textures using the standard 64x64 UV layout at four times the resolution. The result still needs an in-game visual check. Card host skins need an art pass. Their dialogue remains available as text, including blackjack action and bust lines. Voice clips are still needed. Any voice files added to the distributed mod must have rights that cover redistribution; the current build has no recorded speech.
 
