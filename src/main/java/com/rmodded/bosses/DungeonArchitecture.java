@@ -694,6 +694,8 @@ final class DungeonArchitecture {
             int r=y<5?2:1;
             box(s*5-r,y,18-r,s*5+r,y,18+r,y==9?GOLD_BLOCK:CUT_SANDSTONE);
         }
+        box(-9,0,15,9,0,15,CUT_SANDSTONE);
+        box(-9,1,15,9,3,15,AIR);
         p(-10,1,16,LANTERN);p(10,1,16,LANTERN);
     }
     void shipV3(){
