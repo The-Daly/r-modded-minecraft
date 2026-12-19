@@ -25,8 +25,13 @@ final class DungeonArchitecture {
         if(bounds.isInside(pos)&&clip.isInside(pos)) world.setBlock(pos,s,2);
     }
     void box(int x1,int y1,int z1,int x2,int y2,int z2,Block b) {
-        for(int x=x1;x<=x2;x++) for(int z=z1;z<=z2;z++) for(int y=y1;y<=y2;y++) p(x,y,z,b);
+        for(int x=x1;x<=x2;x++) for(int z=z1;z<=z2;z++) {
+            var q=anchor.at(x,y1,z);
+            if(q.getX()<clip.minX()||q.getX()>clip.maxX()||q.getZ()<clip.minZ()||q.getZ()>clip.maxZ())continue;
+            for(int y=y1;y<=y2;y++) p(x,y,z,b);
+        }
     }
+    void persistentLeaf(int x,int y,int z,Block block) { state(x,y,z,block.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT,true)); }
     void stair(int x,int y,int z,Block block,int dx,int dz) {
         var a=anchor.at(0,0,0);var b=anchor.at(dx,0,dz);
         Direction facing=b.getX()>a.getX()?Direction.EAST:b.getX()<a.getX()?Direction.WEST:b.getZ()>a.getZ()?Direction.SOUTH:Direction.NORTH;
@@ -254,9 +259,11 @@ final class DungeonArchitecture {
         }
     }
     void room(int x1,int y1,int z1,int x2,int y2,int z2,Block wall,Block floor,Block rim) {
-        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++)for(int y=y1;y<=y2;y++){
+        for(int x=x1;x<=x2;x++)for(int z=z1;z<=z2;z++){
+            var q=anchor.at(x,y1,z);
+            if(q.getX()<clip.minX()||q.getX()>clip.maxX()||q.getZ()<clip.minZ()||q.getZ()>clip.maxZ())continue;
             boolean edge=x==x1||x==x2||z==z1||z==z2;
-            p(x,y,z,y==y1?floor:y==y2?rim:edge?wall:AIR);
+            for(int y=y1;y<=y2;y++)p(x,y,z,y==y1?floor:y==y2?rim:edge?wall:AIR);
         }
     }
     void forestGrand() {

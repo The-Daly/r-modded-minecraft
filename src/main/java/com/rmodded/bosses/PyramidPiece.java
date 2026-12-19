@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class PyramidPiece extends StructurePiece {
     static final int R=14, HALL=6, HALL_HEIGHT=6, FOUNDATION=9;
+    static final int V4_RADIUS=55, V4_DEPTH=16, V4_HEIGHT=26;
     final long seed;
     final int architecture;
     PyramidPiece(BlockPos p,long seed) {
-        super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+18,p.getZ()+21));
+        super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:FOUNDATION)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -79,8 +80,15 @@ final class PyramidPiece extends StructurePiece {
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramid();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidGrand();
         if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidV3();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).pyramid();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/desert_pyramid"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-35,1,24))) createChest(world,clip,random,at(-35,1,24),supply,null);
+                if(clip.isInside(at(35,1,30))) createChest(world,clip,random,at(35,1,30),supply,null);
+                if(clip.isInside(at(35,9,28))) createChest(world,clip,random,at(35,9,28),supply,null);
+                if(clip.isInside(at(40,9,34))) createChest(world,clip,random,at(40,9,34),supply,null);
+            }
             if(clip.isInside(at(-12,1,16))) createChest(world,clip,random,at(-12,1,16),supply,null);
             if(clip.isInside(at(12,1,16))) createChest(world,clip,random,at(12,1,16),supply,null);
         }

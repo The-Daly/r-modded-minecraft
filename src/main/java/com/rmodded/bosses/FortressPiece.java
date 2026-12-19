@@ -19,16 +19,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class FortressPiece extends StructurePiece {
     static final int R=16, WALL=13, FOUNDATION=9;
+    static final int V4_RADIUS=60, V4_DEPTH=16, V4_HEIGHT=38;
     final long seed;
     final int architecture;
     FortressPiece(BlockPos p,long seed) {
-        super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+28,p.getZ()+21));
+        super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:FOUNDATION)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -83,8 +84,15 @@ final class FortressPiece extends StructurePiece {
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).fortress();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressGrand();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).fortress();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/nether_bridge"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-39,1,25))) createChest(world,clip,random,at(-39,1,25),supply,null);
+                if(clip.isInside(at(-39,12,24))) createChest(world,clip,random,at(-39,12,24),supply,null);
+                if(clip.isInside(at(40,1,-18))) createChest(world,clip,random,at(40,1,-18),supply,null);
+                if(clip.isInside(at(43,1,-12))) createChest(world,clip,random,at(43,1,-12),supply,null);
+            }
             if(clip.isInside(at(-12,1,8))) createChest(world,clip,random,at(-12,1,8),supply,null);
             if(clip.isInside(at(12,1,10))) createChest(world,clip,random,at(12,1,10),supply,null);
         }

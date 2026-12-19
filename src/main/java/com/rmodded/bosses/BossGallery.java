@@ -10,18 +10,18 @@ public final class BossGallery {
     public enum Surround { NONE, CUTAWAY, WATER }
     public record Exhibit(String name, BlockPos center, StructurePiece piece, Surround surround) {}
     public static List<Exhibit> exhibits(int ground, int minY) {
-        int land=Math.max(ground,minY+10);
+        int land=Math.max(ground,minY+16);
         int deep=Math.max(ground,minY+24);
-        int water=Math.max(ground+4,minY+5);
-        var temple=new BlockPos(64,land,240);
-        var hold=new BlockPos(124,deep,240);
-        var pyramid=new BlockPos(184,land,240);
-        var castle=new BlockPos(64,land,300);
-        var palace=new BlockPos(124,land,300);
-        var mine=new BlockPos(184,deep,300);
-        var fortress=new BlockPos(64,land,360);
-        var ship=new BlockPos(124,water,360);
-        var bunker=new BlockPos(184,land,360);
+        int water=Math.max(ground+7,minY+8);
+        var temple=new BlockPos(90,land,540);
+        var hold=new BlockPos(235,deep,540);
+        var pyramid=new BlockPos(380,land,540);
+        var castle=new BlockPos(90,land,685);
+        var palace=new BlockPos(235,land,685);
+        var mine=new BlockPos(380,deep,685);
+        var fortress=new BlockPos(90,land,830);
+        var ship=new BlockPos(235,water,830);
+        var bunker=new BlockPos(380,land,830);
         return List.of(
             new Exhibit("Forest temple",temple,new TemplePiece(temple,0x100L),Surround.NONE),
             new Exhibit("Goblin stronghold",hold,new HoldPiece(hold,0x200L),Surround.CUTAWAY),

@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class BunkerPiece extends StructurePiece {
     static final int R=15, WALL=13, FOUNDATION=8;
+    static final int V4_RADIUS=55, V4_DEPTH=16, V4_HEIGHT=28;
     final long seed;
     final int architecture;
     BunkerPiece(BlockPos p,long seed) {
-        super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+20,p.getZ()+21));
+        super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:FOUNDATION)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -87,8 +88,15 @@ final class BunkerPiece extends StructurePiece {
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).bunker();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).bunkerGrand();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).bunker();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-38,1,23))) createChest(world,clip,random,at(-38,1,23),supply,null);
+                if(clip.isInside(at(-35,-11,-5))) createChest(world,clip,random,at(-35,-11,-5),supply,null);
+                if(clip.isInside(at(37,1,-16))) createChest(world,clip,random,at(37,1,-16),supply,null);
+                if(clip.isInside(at(43,1,-13))) createChest(world,clip,random,at(43,1,-13),supply,null);
+            }
             if(clip.isInside(at(-10,1,-5))) createChest(world,clip,random,at(-10,1,-5),supply,null);
             if(clip.isInside(at(11,1,10))) createChest(world,clip,random,at(11,1,10),supply,null);
         }

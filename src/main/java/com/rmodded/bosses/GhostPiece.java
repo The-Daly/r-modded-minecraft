@@ -18,17 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class GhostPiece extends StructurePiece {
     static final int HALF_LENGTH=20, HALF_WIDTH=6, DECK=3, KEEL=-3;
+    static final int V4_RADIUS=44, V4_DEPTH=7, V4_HEIGHT=28;
     final long seed;
     final int architecture;
     GhostPiece(BlockPos p,long seed) {
-        super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-HALF_LENGTH-2,p.getY()+KEEL-1,p.getZ()-HALF_LENGTH-2,
-            p.getX()+HALF_LENGTH+2,p.getY()+20,p.getZ()+HALF_LENGTH+2));
+        super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()-KEEL+1); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:-KEEL+1)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -81,8 +81,15 @@ final class GhostPiece extends StructurePiece {
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).shipGrand();
         if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).shipV3();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).ship();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/shipwreck_supply"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-30,4,2))) createChest(world,clip,random,at(-30,4,2),supply,null);
+                if(clip.isInside(at(-30,11,2))) createChest(world,clip,random,at(-30,11,2),supply,null);
+                if(clip.isInside(at(33,-1,3))) createChest(world,clip,random,at(33,-1,3),supply,null);
+                if(clip.isInside(at(32,4,5))) createChest(world,clip,random,at(32,4,5),supply,null);
+            }
             if(clip.isInside(at(-16,4,1))) createChest(world,clip,random,at(-16,4,1),supply,null);
             if(clip.isInside(at(14,4,1))) createChest(world,clip,random,at(14,4,1),supply,null);
         }

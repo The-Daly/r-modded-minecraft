@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class CastlePiece extends StructurePiece {
     static final int R=16, WALL=13, FOUNDATION=8;
+    static final int V4_RADIUS=65, V4_DEPTH=16, V4_HEIGHT=34;
     final long seed;
     final int architecture;
     CastlePiece(BlockPos p,long seed) {
-        super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+23,p.getZ()+21));
+        super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:FOUNDATION)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -93,8 +94,15 @@ final class CastlePiece extends StructurePiece {
         }
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).castle();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).castleGrand();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).castle();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-42,1,28))) createChest(world,clip,random,at(-42,1,28),supply,null);
+                if(clip.isInside(at(-40,11,30))) createChest(world,clip,random,at(-40,11,30),supply,null);
+                if(clip.isInside(at(41,1,-16))) createChest(world,clip,random,at(41,1,-16),supply,null);
+                if(clip.isInside(at(47,1,-13))) createChest(world,clip,random,at(47,1,-13),supply,null);
+            }
             if(clip.isInside(at(-13,1,4))) createChest(world,clip,random,at(-13,1,4),supply,null);
             if(clip.isInside(at(5,1,-11))) createChest(world,clip,random,at(5,1,-11),supply,null);
         }

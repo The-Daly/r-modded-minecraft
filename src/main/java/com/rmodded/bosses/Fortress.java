@@ -21,11 +21,7 @@ public final class Fortress extends Structure {
         int r=FortressPiece.R;
         if(y<c.chunkGenerator().getSeaLevel() || y-FortressPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+28>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-r;dx<=r;dx+=r) for(int dz=-r;dz<=r;dz+=r) if(Math.abs(ground(c,x+dx,z+dz)-y)>MAX_SLOPE) return Optional.empty();
-        // The new outer terrace tolerates gentle terrain variation within its foundation depth.
-        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
-            int outer=ground(c,x+dx,z+dz);
-            if(Math.abs(outer-y)>9) return Optional.empty();
-        }
+        if(!DungeonSite.land(c,x,y,z,FortressPiece.V4_RADIUS,FortressPiece.V4_DEPTH,FortressPiece.V4_HEIGHT)) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new FortressPiece(center,c.random().nextLong());
         return Optional.of(new GenerationStub(center,b->b.addPiece(piece)));

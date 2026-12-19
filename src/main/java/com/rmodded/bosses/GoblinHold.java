@@ -18,9 +18,9 @@ public final class GoblinHold extends Structure {
         int x=c.chunkPos().getMiddleBlockX(), z=c.chunkPos().getMiddleBlockZ();
         int y=ground(c,x,z);
         int sea=c.chunkGenerator().getSeaLevel();
-        if(y<sea || y+HoldPiece.FLOOR-4<c.heightAccessor().getMinBuildHeight()+8 || y+10>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
+        if(y<sea || y+HoldPiece.FLOOR-4<c.heightAccessor().getMinBuildHeight()+8 || y+HoldPiece.V4_HEIGHT>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-4;dx<=4;dx+=4) for(int dz=4;dz<=12;dz+=4)
-            if(Math.abs(ground(c,x+dx,z+dz)-y)>3) return Optional.empty();
+            if(Math.abs(ground(c,x+dx,z+dz)-y)>3 || Math.abs(ground(c,x+dz,z+dx)-y)>3 || Math.abs(ground(c,x-dx,z-dz)-y)>3 || Math.abs(ground(c,x-dz,z-dx)-y)>3) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new HoldPiece(center,c.random().nextLong());
         return Optional.of(new GenerationStub(center,b->b.addPiece(piece)));

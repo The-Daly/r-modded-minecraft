@@ -15,6 +15,7 @@ public final class BossGalleryTests {
         var types=new java.util.HashSet<Class<?>>();
         for(var a:sites) {
             var bounds=a.piece().getBoundingBox();
+            h.assertTrue(bounds.maxX()-bounds.minX()>=88 && bounds.maxZ()-bounds.minZ()>=88,"V4 estate radius missing: "+a.name());
             h.assertTrue(types.add(a.piece().getClass()),"Duplicated gallery piece");
             h.assertTrue(bounds.minY()>=-64 && bounds.maxY()<320,"Gallery would clip "+a.name());
             for(var b:sites) if(a!=b)

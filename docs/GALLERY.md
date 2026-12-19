@@ -19,18 +19,18 @@ Use the ground Y displayed in chat, plus 8 for a Creative aerial view; the volca
 
 | x | z | Exhibit |
 |---|---|---|
-| 64 | 240 | Forest temple — Hollow Guardian |
-| 124 | 240 | Goblin stronghold — Goblin King |
-| 184 | 240 | Desert pyramid — Forgotten Pharaoh |
-| 64 | 300 | Ruined castle — Fallen Knight |
-| 124 | 300 | Ice palace — Frost Matriarch |
-| 184 | 300 | Abandoned mine — Broodmother |
-| 64 | 360 | Volcanic fortress — Cinder Titan |
-| 124 | 360 | Haunted warship — Drowned Admiral |
-| 184 | 360 | Military bunker — Iron Commander |
+| 90 | 540 | Forest temple — Hollow Guardian |
+| 235 | 540 | Goblin stronghold — Goblin King |
+| 380 | 540 | Desert pyramid — Forgotten Pharaoh |
+| 90 | 685 | Ruined castle — Fallen Knight |
+| 235 | 685 | Ice palace — Frost Matriarch |
+| 380 | 685 | Abandoned mine — Broodmother |
+| 90 | 830 | Volcanic fortress — Cinder Titan |
+| 235 | 830 | Haunted warship — Drowned Admiral |
+| 380 | 830 | Military bunker — Iron Commander |
 | 270 | 270 | Remy's Big Slot House |
 
-All use the actual production piece including boss/loot placement (Normal difficulty). The ground-floor exhibits use max(flat ground, min build Y + 10); the stronghold and mine use max(flat ground, min build Y + 24) as their surface, with raised grass pads exposing a cross-section; enter via scaffolding at the shaft head. The haunted warship is in a display-only bounded basin at max(flat ground + 4, min build Y + 5). Casino floor uses max(flat ground, min build Y + 8). Fly in Creative to see raised exhibits. These artificial supports are not natural world generation changes. Manual Minecraft inspection remains outstanding; the gallery is not evidence of natural frequency or multiplayer behavior.
+All use the actual production piece including boss/loot placement (Normal difficulty). The ground-floor exhibits use max(flat ground, min build Y + 16); the stronghold and mine use max(flat ground, min build Y + 24) as their surface, with raised grass pads exposing a cross-section; enter via scaffolding at the shaft head. The haunted warship is in a display-only bounded basin at max(flat ground + 7, min build Y + 8). Casino floor uses max(flat ground, min build Y + 8). Fly in Creative to see raised exhibits. These artificial supports are not natural world generation changes. Manual Minecraft inspection remains outstanding; the gallery is not evidence of natural frequency or multiplayer behavior.
 
 ## Laboratory
 The laboratory is at x270 z360, entrance floor Y=max(flat ground, min build Y+8). Uses the actual LabSite production piece and its greenhouse, research chests, and anomalies. Enter on Normal difficulty with mob spawning enabled. This location is included alongside the Legends district. No normal biome generation changes from gallery placement.
@@ -43,4 +43,8 @@ New gallery worlds now instantiate the same Concept A pieces as new normal-world
 
 ### Architecture V3 — distinct routes
 
-All nine exhibits above use the current production piece constructors (Architecture=3); their locations and bounds remain unchanged. Create a fresh gallery to see V3. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
+All nine exhibits above use the current production piece constructors (Architecture=4); the coordinates above replace V3. Create a fresh gallery to see V4. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
+
+### Architecture V4 — larger estates
+
+Each exhibit now has extra wings and four more supply chests. The district uses 145-block center spacing so the expanded pieces do not overlap; the gallery uses solid raised pads for surface sites and a deeper ship basin. Inspect connecting paths, stair landings, side chambers and original boss/cache locations. Natural placement still uses themed biome tags with larger terrain sampling. No new playtest ZIP until CI and manual inspection.

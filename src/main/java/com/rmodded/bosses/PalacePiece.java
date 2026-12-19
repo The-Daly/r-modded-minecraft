@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class PalacePiece extends StructurePiece {
     static final int R=15, HALL=10, FOUNDATION=8;
+    static final int V4_RADIUS=60, V4_DEPTH=16, V4_HEIGHT=40;
     final long seed;
     final int architecture;
     PalacePiece(BlockPos p,long seed) {
-        super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+30,p.getZ()+21));
+        super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+FOUNDATION); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:FOUNDATION)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -84,8 +85,15 @@ final class PalacePiece extends StructurePiece {
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).ice();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).iceGrand();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).ice();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/igloo_chest"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-34,1,21))) createChest(world,clip,random,at(-34,1,21),supply,null);
+                if(clip.isInside(at(35,1,13))) createChest(world,clip,random,at(35,1,13),supply,null);
+                if(clip.isInside(at(35,12,15))) createChest(world,clip,random,at(35,12,15),supply,null);
+                if(clip.isInside(at(40,12,20))) createChest(world,clip,random,at(40,12,20),supply,null);
+            }
             if(clip.isInside(at(-15,1,-3))) createChest(world,clip,random,at(-15,1,-3),supply,null);
             if(clip.isInside(at(15,1,-3))) createChest(world,clip,random,at(15,1,-3),supply,null);
         }

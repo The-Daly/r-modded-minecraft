@@ -21,11 +21,7 @@ public final class Bunker extends Structure {
         int r=BunkerPiece.R;
         if(y<c.chunkGenerator().getSeaLevel() || y-BunkerPiece.FOUNDATION<c.heightAccessor().getMinBuildHeight() || y+20>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         for(int dx=-r;dx<=r;dx+=r) for(int dz=-r;dz<=r;dz+=r) if(Math.abs(ground(c,x+dx,z+dz)-y)>MAX_SLOPE) return Optional.empty();
-        // The new outer terrace tolerates gentle terrain variation within its foundation depth.
-        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
-            int outer=ground(c,x+dx,z+dz);
-            if(Math.abs(outer-y)>8) return Optional.empty();
-        }
+        if(!DungeonSite.land(c,x,y,z,BunkerPiece.V4_RADIUS,BunkerPiece.V4_DEPTH,BunkerPiece.V4_HEIGHT)) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new BunkerPiece(center,c.random().nextLong());
         return Optional.of(new GenerationStub(center,b->b.addPiece(piece)));

@@ -24,11 +24,7 @@ public final class Temple extends Structure {
             int h=ground(c,x+dx,z+dz);
             if(h<sea || Math.abs(h-y)>MAX_SLOPE) return Optional.empty();
         }
-        // The new outer terrace tolerates gentle terrain variation within its foundation depth.
-        for(int dx=-21;dx<=21;dx+=21) for(int dz=-21;dz<=21;dz+=21) {
-            int outer=ground(c,x+dx,z+dz);
-            if(Math.abs(outer-y)>8) return Optional.empty();
-        }
+        if(!DungeonSite.land(c,x,y,z,TemplePiece.V4_RADIUS,TemplePiece.V4_DEPTH,TemplePiece.V4_HEIGHT)) return Optional.empty();
         var center=new BlockPos(x,y,z);
         var piece=new TemplePiece(center,c.random().nextLong());
         return Optional.of(new GenerationStub(center,b->b.addPiece(piece)));

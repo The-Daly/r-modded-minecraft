@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class HoldPiece extends StructurePiece {
     static final int HALL=10, FLOOR=-18, CEILING=-10, SHAFT_Z=8;
+    static final int V4_RADIUS=52, V4_DEPTH=19, V4_HEIGHT=15;
     final long seed;
     final int architecture;
     HoldPiece(BlockPos p,long seed) {
-        super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
+        super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos surface() { return new BlockPos(boundingBox.minX()+HALL+3,boundingBox.minY()-FLOOR+1,boundingBox.minZ()+HALL+3); }
+    BlockPos surface() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:-FLOOR+1)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return surface().offset(x,y,z);
@@ -86,8 +87,15 @@ final class HoldPiece extends StructurePiece {
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).goblin();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinGrand();
         if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinV3();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).goblin();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-35,-17,0))) createChest(world,clip,random,at(-35,-17,0),supply,null);
+                if(clip.isInside(at(-35,-12,-12))) createChest(world,clip,random,at(-35,-12,-12),supply,null);
+                if(clip.isInside(at(35,-17,15))) createChest(world,clip,random,at(35,-17,15),supply,null);
+                if(clip.isInside(at(42,-17,23))) createChest(world,clip,random,at(42,-17,23),supply,null);
+            }
             if(clip.isInside(at(-8,-17,6))) createChest(world,clip,random,at(-8,-17,6),supply,null);
             if(clip.isInside(at(9,-17,8))) createChest(world,clip,random,at(9,-17,8),supply,null);
         }

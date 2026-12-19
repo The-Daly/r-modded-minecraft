@@ -54,14 +54,14 @@ public final class Gallery {
                 for(var exhibit:com.rmodded.bosses.BossGallery.exhibits(y,level.getMinBuildHeight())) {
                     var c=exhibit.center();
                     switch(exhibit.surround()) {
-                        case CUTAWAY -> queuePad(level,jobs,c,exhibit.piece().getBoundingBox());
+                        case CUTAWAY -> queuePad(level,jobs,c,exhibit.piece().getBoundingBox(),false);
                         case WATER -> queueBasin(level,jobs,c);
-                        default -> {}
+                        case NONE -> queuePad(level,jobs,c,exhibit.piece().getBoundingBox(),true);
                     }
                     queue(level,jobs,exhibit.piece());
                 }
                 jobs.add(()->{level.setBlock(marker,Blocks.LODESTONE.defaultBlockState(),3);
-                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x64,124,184 at z240,300,360; casino x270 z270; laboratory x270 z360. Fly to raised entrances; use docs/GALLERY.md."),false);});
+                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y+". Legends rows x90,235,380 at z540,685,830; casino x270 z270; laboratory x270 z360. Fly to raised entrances; use docs/GALLERY.md."),false);});
                 JOBS.put(server,jobs);
                 source.sendSuccess(()->Component.literal("Building the gallery in small batches. Stay in this world until the ready message."),false);
                 return 1;
@@ -69,20 +69,25 @@ public final class Gallery {
     }
     /** Raised cross-section: a grass surface above the real underground shell and shaft,
      * so the default 4-layer flat preset can display it without losing blocks below minY. */
-    private static void queuePad(ServerLevel level,ArrayDeque<Runnable> jobs,BlockPos c,BoundingBox b) {
+    private static void queuePad(ServerLevel level,ArrayDeque<Runnable> jobs,BlockPos c,BoundingBox b,boolean solid) {
         for(int cx=b.minX()>>4;cx<=b.maxX()>>4;cx++) for(int cz=b.minZ()>>4;cz<=b.maxZ()>>4;cz++) {
             var chunk=new ChunkPos(cx,cz);
             jobs.add(()->{
                 level.getChunk(chunk.x,chunk.z);
                 for(int x=Math.max(b.minX(),chunk.getMinBlockX());x<=Math.min(b.maxX(),chunk.getMaxBlockX());x++)
                     for(int z=Math.max(b.minZ(),chunk.getMinBlockZ());z<=Math.min(b.maxZ(),chunk.getMaxBlockZ());z++)
+                        {
+                        if(solid) for(int y=level.getMinBuildHeight()+1;y<c.getY();y++) {
+                            var at=new BlockPos(x,y,z); if(level.isEmptyBlock(at)) level.setBlock(at,Blocks.STONE.defaultBlockState(),2);
+                        }
                         level.setBlock(new BlockPos(x,c.getY(),z),Blocks.GRASS_BLOCK.defaultBlockState(),2);
+                    }
             });
         }
     }
     /** Display-only basin. Complete its perimeter and floor before filling it. */
     private static void queueBasin(ServerLevel level,ArrayDeque<Runnable> jobs,BlockPos c) {
-        int r=24;
+        int r=46;
         for(int pass=0;pass<2;pass++) {
             final boolean fill=pass==1;
             for(int cx=(c.getX()-r)>>4;cx<=(c.getX()+r)>>4;cx++)
@@ -94,9 +99,9 @@ public final class Gallery {
                             for(int z=Math.max(c.getZ()-r,chunk.getMinBlockZ());z<=Math.min(c.getZ()+r,chunk.getMaxBlockZ());z++) {
                                 boolean edge=Math.abs(x-c.getX())==r || Math.abs(z-c.getZ())==r;
                                 if(!fill) {
-                                    level.setBlock(new BlockPos(x,c.getY()-4,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
-                                    if(edge) for(int dy=-3;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
-                                } else if(!edge) for(int dy=-3;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.WATER.defaultBlockState(),2);
+                                    level.setBlock(new BlockPos(x,c.getY()-7,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                                    if(edge) for(int dy=-6;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.STONE_BRICKS.defaultBlockState(),2);
+                                } else if(!edge) for(int dy=-6;dy<=0;dy++) level.setBlock(new BlockPos(x,c.getY()+dy,z),Blocks.WATER.defaultBlockState(),2);
                             }
                     });
                 }

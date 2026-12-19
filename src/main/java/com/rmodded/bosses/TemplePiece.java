@@ -18,16 +18,17 @@ import static net.minecraft.world.level.block.Blocks.*;
  */
 final class TemplePiece extends StructurePiece {
     static final int R=Temple.RADIUS, COURT=7;
+    static final int V4_RADIUS=50, V4_DEPTH=16, V4_HEIGHT=35;
     final long seed;
     final int architecture;
     TemplePiece(BlockPos p,long seed) {
-        super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-8,p.getZ()-21,p.getX()+21,p.getY()+24,p.getZ()+21));
+        super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=3;
+        this.architecture=4;
     }
     TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
-    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+8); }
+    BlockPos center() { return boundingBox.getCenter().atY(boundingBox.minY()+(architecture>=4?V4_DEPTH:8)); }
     BlockPos at(int x,int y,int z) {
         for(int i=0;i<(seed&3);i++) { int a=x; x=-z; z=a; }
         return center().offset(x,y,z);
@@ -81,8 +82,15 @@ final class TemplePiece extends StructurePiece {
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
         if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
         if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).forestGrand();
+        if(architecture>=4) new DungeonExpansion(world,boundingBox,clip,this::at).forest();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/jungle_temple"));
+            if(architecture>=4) {
+                if(clip.isInside(at(-36,1,28))) createChest(world,clip,random,at(-36,1,28),supply,null);
+                if(clip.isInside(at(-35,11,29))) createChest(world,clip,random,at(-35,11,29),supply,null);
+                if(clip.isInside(at(36,1,9))) createChest(world,clip,random,at(36,1,9),supply,null);
+                if(clip.isInside(at(40,1,14))) createChest(world,clip,random,at(40,1,14),supply,null);
+            }
             if(clip.isInside(at(-12,1,-11))) createChest(world,clip,random,at(-12,1,-11),supply,null);
             if(clip.isInside(at(12,1,14))) createChest(world,clip,random,at(12,1,14),supply,null);
         }
