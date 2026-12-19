@@ -77,7 +77,8 @@ public final class CasinoClient {
                 float y=i*0.5F;
                 float waistWeight=Math.max(0,1-Mth.abs(y-8)/4);
                 float hipWeight=Mth.clamp((y-7)/5,0,1);
-                float width=bodyWidth(y)+waistDelta*waistWeight+hipDelta*hipWeight;
+                float width=bodyWidth(y)+waistDelta*waistWeight+(hipDelta+0.75F)*hipWeight
+                    -Math.max(0,y-10)*0.68F;
                 float depth=bodyDepth(y)+hipDelta*hipWeight*0.45F;
                 torsoShape.texOffs(16,16+(int)y).addBox(-width/2,y,-depth/2,width,0.49F,depth);
             }
@@ -88,6 +89,8 @@ public final class CasinoClient {
         if(performer) {
             torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-2));
             torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-2));
+            torso.addOrReplaceChild("rear_left",CubeListBuilder.create(),PartPose.offset(-1.7F,10.55F,1.35F));
+            torso.addOrReplaceChild("rear_right",CubeListBuilder.create(),PartPose.offset(1.7F,10.55F,1.35F));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
@@ -103,7 +106,7 @@ public final class CasinoClient {
                     lowerWidth,0.98F,lowerDepth);
             }
             var arm=root.addOrReplaceChild(left?"left_arm":"right_arm",upper,
-                PartPose.offset(side*(performer?4.6F:5.5F),2,performer?-1.3F:0));
+                PartPose.offset(side*(performer?4.6F:5.5F),2,0));
             lower.texOffs(u+4,v+8).addBox(-1.1F,6,-1.2F,2.2F,2,2.4F);
             arm.addOrReplaceChild("forearm",lower,PartPose.offset(0,4,0));
         }
@@ -127,9 +130,9 @@ public final class CasinoClient {
         return 3.38F+(y-8)*0.2F;
     }
     private static final class StaffModel extends HierarchicalModel<Staff> {
-        private static final int MESH_STEPS=38;
+        private static final int MESH_STEPS=32;
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
-        private final ModelPart leftChest,rightChest,hair;
+        private final ModelPart leftChest,rightChest,leftRear,rightRear,hair;
         private final float chestDepth;
         StaffModel(ModelPart root,float chestDepth) {
             this.root=root;
@@ -140,6 +143,8 @@ public final class CasinoClient {
             leftLeg=root.getChild("left_leg"); rightLeg=root.getChild("right_leg");
             leftChest=torso.hasChild("chest_left")?torso.getChild("chest_left"):null;
             rightChest=torso.hasChild("chest_right")?torso.getChild("chest_right"):null;
+            leftRear=torso.hasChild("rear_left")?torso.getChild("rear_left"):null;
+            rightRear=torso.hasChild("rear_right")?torso.getChild("rear_right"):null;
             hair=head.hasChild("hair_back")?head.getChild("hair_back"):null;
         }
         @Override public ModelPart root() { return root; }
@@ -148,6 +153,8 @@ public final class CasinoClient {
             if(leftChest!=null) {
                 renderChest(pose,vertices,light,overlay,color,leftChest,20);
                 renderChest(pose,vertices,light,overlay,color,rightChest,24);
+                renderRear(pose,vertices,light,overlay,color,leftRear,32);
+                renderRear(pose,vertices,light,overlay,color,rightRear,36);
             }
         }
         private void renderChest(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
@@ -180,13 +187,41 @@ public final class CasinoClient {
                 .setOverlay(overlay).setLight(light)
                 .setNormal(pose.last(),nx/length,ny/length,nz/length);
         }
+        private void renderRear(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
+                                ModelPart part,int atlasU) {
+            pose.pushPose();
+            torso.translateAndRotate(pose);
+            part.translateAndRotate(pose);
+            for(int y=0;y<MESH_STEPS;y++) for(int x=0;x<MESH_STEPS;x++) {
+                float u0=x/(float)MESH_STEPS,u1=(x+1)/(float)MESH_STEPS;
+                float v0=y/(float)MESH_STEPS,v1=(y+1)/(float)MESH_STEPS;
+                float dx=(u0+u1)-1,dy=(v0+v1)-1;
+                if(dx*dx+dy*dy>=1) continue;
+                rearVertex(pose,vertices,light,overlay,color,atlasU,u0,v0);
+                rearVertex(pose,vertices,light,overlay,color,atlasU,u1,v0);
+                rearVertex(pose,vertices,light,overlay,color,atlasU,u1,v1);
+                rearVertex(pose,vertices,light,overlay,color,atlasU,u0,v1);
+            }
+            pose.popPose();
+        }
+        private void rearVertex(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
+                                int atlasU,float u,float v) {
+            float dx=u*2-1,dy=v*2-1;
+            float round=Mth.sqrt(Math.max(0,1-dx*dx-dy*dy));
+            float nx=dx*0.65F,ny=dy*0.55F,nz=Math.max(0.12F,round);
+            float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
+            vertices.addVertex(pose.last(),(u*3.9F-1.95F)/16F,(v*3.3F-1.65F)/16F,1.25F*round/16F)
+                .setColor(color).setUv((atlasU+u*4)/64F,(28+v*4)/64F)
+                .setOverlay(overlay).setLight(light)
+                .setNormal(pose.last(),nx/length,ny/length,nz/length);
+        }
         @Override public void setupAnim(Staff staff,float stride,float amount,float age,float yaw,float pitch) {
             root.getAllParts().forEach(ModelPart::resetPose);
             head.yRot=yaw*Mth.DEG_TO_RAD;
             head.xRot=pitch*Mth.DEG_TO_RAD;
             float walk=Mth.cos(stride*0.6662F)*amount;
             leftLeg.xRot=walk; rightLeg.xRot=-walk;
-            leftArm.xRot=-0.18F-walk*0.65F; rightArm.xRot=-0.18F+walk*0.65F;
+            leftArm.xRot=-walk*0.65F; rightArm.xRot=walk*0.65F;
             float step=Mth.sin(stride*0.6662F)*Mth.clamp(amount,0,1);
             float pulse=Mth.abs(step);
             if(leftChest!=null) {
