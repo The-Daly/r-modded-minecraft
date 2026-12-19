@@ -47,24 +47,24 @@ final class FieldGear extends RenderLayer<Marine,HumanoidModel<Marine>> {
         getParentModel().head.translateAndRotate(pose);
         // Stable facial details also distinguish soldiers wearing the same kit at forts.
         switch(Math.floorMod(m.getUUID().hashCode(),3)) {
-            case 1 -> scarf.render(pose,vertex,light,overlay,0xff344252);
+            case 1 -> scarf.render(pose,vertex,light,overlay,0xff5d6554);
             case 2 -> patch.render(pose,vertex,light,overlay,0xff211b19);
         }
-        band.render(pose,vertex,light,overlay,trim);
-        (kit==1?brim:peak).render(pose,vertex,light,overlay,trim);
-        if(kit==3 || kit==2) crown.render(pose,vertex,light,overlay,trim);
+        band.render(pose,vertex,light,overlay,0xff676a4f);
+        (kit==1?brim:peak).render(pose,vertex,light,overlay,0xff5b604a);
+        if(kit==3 || kit==2) crown.render(pose,vertex,light,overlay,0xff737356);
         pose.popPose();
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
         belt.render(pose,vertex,light,overlay,0xff352722);
         badge.render(pose,vertex,light,overlay,trim);
-        if(kit==0 || kit==3) pouch.render(pose,vertex,light,overlay,0xff744529);
+        if(kit==0 || kit==3) pouch.render(pose,vertex,light,overlay,0xff575940);
         else {
-            pack.render(pose,vertex,light,overlay,kit==1?0xff57583f:0xff774a2c);
-            flap.render(pose,vertex,light,overlay,0xff443327);
-            buckle.render(pose,vertex,light,overlay,0xffdbaf5d);
+            pack.render(pose,vertex,light,overlay,kit==1?0xff57583f:0xff565a43);
+            flap.render(pose,vertex,light,overlay,0xff393f34);
+            buckle.render(pose,vertex,light,overlay,0xffa69a77);
             if(kit==2) roll.render(pose,vertex,light,overlay,0xff969478);
-            straps.render(pose,vertex,light,overlay,0xff614633);
+            straps.render(pose,vertex,light,overlay,0xff4c5544);
             pose.translate(5.75/16,0,0);
             straps.render(pose,vertex,light,overlay,0xff614633);
         }
