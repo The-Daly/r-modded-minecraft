@@ -3,6 +3,8 @@ package com.rmodded.guns;
 import com.rmodded.RModded;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import org.joml.Quaternionf;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
@@ -110,33 +112,34 @@ public final class GunsClient {
         float motion=previousRecoil+(recoil-previousRecoil)*event.getPartialTick();
         if(gun) { pose.translate(0,-motion*0.018F,motion*0.022F);
             pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F)); }
-        // The vanilla arm model is large in first person. Keep both arms in the
-        // weapon's coordinate frame, lower them, and scale to a compact grip.
-        if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer && !mc.player.isInvisible()) {
-            float equip=event.getEquipProgress()*0.6F;
-            drawGrip(renderer,event,mc,sign,sign*0.59F,-0.78F-equip,-0.67F,0.54F,-78F,sign*8F);
-            if(gun && mc.player.getOffhandItem().isEmpty() && !stack.is(Arsenal.GLOCK.get())
-                    && !stack.is(Arsenal.DEAGLE.get()) && !stack.is(Arsenal.SIDEARM.get()) && !stack.is(Arsenal.PISTOL.get())) {
-                drawGrip(renderer,event,mc,-sign,sign*0.35F,-0.74F-equip,-1.12F,0.52F,-84F,-sign*12F);
-            }
-        }
+        // Item and arms share the exact same root transform, including equip and recoil.
         pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
         if(!gun) pose.mulPose(Axis.XP.rotationDegrees(-35F*event.getSwingProgress()));
+        if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer
+                && !mc.player.isInvisible()) {
+            var profile=ViewmodelGrip.forItem(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+            drawAnchoredArm(renderer,event,mc,sign,sign,profile.primary(),true);
+            if(gun && mc.player.getOffhandItem().isEmpty() && profile.support()!=null) {
+                drawAnchoredArm(renderer,event,mc,-sign,sign,profile.support(),false);
+            }
+        }
         mc.getItemRenderer().renderStatic(mc.player,stack,sign>0?ItemDisplayContext.FIRST_PERSON_RIGHT_HAND:ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
             sign<0,pose,event.getMultiBufferSource(),mc.level,event.getPackedLight(),OverlayTexture.NO_OVERLAY,mc.player.getId());
         pose.popPose();
     }
 
-    private static void drawGrip(PlayerRenderer renderer,RenderHandEvent event,Minecraft mc,float side,
-            float x,float y,float z,float scale,float pitch,float yaw) {
+    private static void drawAnchoredArm(PlayerRenderer renderer,RenderHandEvent event,Minecraft mc,
+            float side,float handedness,ViewmodelGrip.Point hand,boolean primary) {
         var pose=event.getPoseStack();
+        var axis=ViewmodelGrip.axis(hand,primary,handedness);
         pose.pushPose();
-        pose.translate(x,y,z);
+        pose.translate(hand.x()*handedness,hand.y(),hand.z());
+        pose.mulPose(new Quaternionf().rotationTo(0F,1F,0F,axis.x(),axis.y(),axis.z()));
+        // The vanilla hand endpoint is 12 model pixels from the model origin.
+        // Keep the original player's arm and sleeve UVs. One skin render per arm.
+        float scale=primary?.56F:.53F;
         pose.scale(scale,scale,scale);
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        // PlayerRenderer already draws the skin and its sleeve. A second sleeve
-        // pass in RenderArmEvent previously produced intersecting oversized geometry.
+        pose.translate(side*6F/16F,-12F/16F,0F);
         if(side>0) renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
         else renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
         pose.popPose();
