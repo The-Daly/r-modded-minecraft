@@ -52,6 +52,9 @@ public class VolcanoTests {
         }
         h.assertTrue(level.getBlockState(center.offset(-14,117,-14)).is(Blocks.SHROOMLIGHT),"Missing citadel tower");
         h.assertTrue(level.getBlockState(center.offset(-9,111,-2)).isAir(),"Blocked summit entrance");
+        // Every column above the basal pool must be free of liquid sources, not just the crater center.
+        for(int x=-50;x<=50;x++) for(int z=-50;z<=50;z++) for(int y=1;y<=110;y++)
+            h.assertTrue(!level.getBlockState(center.offset(x,y,z)).is(Blocks.LAVA),"Lava escaped above the basin");
         int ore=0;
         for(int x=-44;x<=44;x++) for(int z=-44;z<=44;z++) for(int y=-2;y<=15;y++)
             if(level.getBlockState(center.offset(x,y,z)).is(VolcanoModule.ORE.get())) ore++;
