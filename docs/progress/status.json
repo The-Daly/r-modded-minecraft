@@ -1,6 +1,6 @@
 {
   "updated": "Dec 19, 2026 · Expanded Concept A and dungeon detail kit",
-  "task": "ACTIVE: #75 expanded all nine production dungeons; six land footprints now 43×43, added upper galleries/rooms, verified BOP biome tags, furnished vanilla details. Exact CI and client inspection pending. Custom Detail Kit A presented for approval, not implemented. No ZIP yet.",
+  "task": "ACTIVE: expanded Concept A #75 production compile succeeded; standard tests flagged overly strict forest terrain and covered stern marker. Correction 2e6ab98c pushed, exact CI pending. Detail Kit A approval requested; no playtest ZIP yet.",
   "groups": {
     "Peppers": [
       [
@@ -564,11 +564,11 @@
     "dungeon_architecture_approval": "all nine approved by Sam, Dec 19, 2026",
     "dungeon_architecture_pr": 75,
     "dungeon_architecture_branch": "feature/legends-dungeon-architecture",
-    "dungeon_architecture_revision": "41b6ae37141bce8e434f3bdc02528ae5937f024c",
+    "dungeon_architecture_revision": "2e6ab98c1eccb42a7b5c7cba177feebdbaf3d553",
     "dungeon_architecture_ci_result": "pending",
-    "dungeon_architecture_ci": 50460675171,
-    "dungeon_architecture_previous_ci": 50460038347,
-    "dungeon_architecture_previous_ci_result": "pending"
+    "dungeon_architecture_ci": null,
+    "dungeon_architecture_previous_ci": 50460675171,
+    "dungeon_architecture_previous_ci_result": "failure"
   },
   "updates": [
     {
