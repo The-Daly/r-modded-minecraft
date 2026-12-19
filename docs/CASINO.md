@@ -52,7 +52,7 @@ It is as rare as a stronghold (random spread, spacing 100 chunks) and stays away
 The approved visual target for all five dancers is [this original character sheet](casino_dancers_art_direction.png). It sets the standard for distinct faces, hair, fabrics and jewelry. The current 64x64 skins are provisional and do not yet achieve this detail. The character sheet is concept art, not a Minecraft skin atlas.
 
 - **Bouncers:** two big suited bouncers stand outside the entrance.
-- **Hostess:** in a red evening gown at the lobby reception desk. She greets you and tells you your balance.
+- **Hostess:** in a red evening gown at the lobby reception desk. She greets you and tells you your balance. Her client model has a distinct fuller, clothed bodice silhouette. The approved red-dress concept still needs a matching production skin.
 - **VIP lounge:** a walled lounge on the upper east side with a lounge singer, booths, and a separate private dance room. The dance room has a wide entry arch, its own lit stage, velvet ropes and five adult dancers with distinct 64x64 skins.
 - **Card hosts:** one on the main floor and one upstairs greet players near the card tables.
 - **Slot cabinets:** Redstone Slots and Dragon Luck use modeled plinths, cabinets, recessed reel surrounds and thin gold trim.
