@@ -520,7 +520,7 @@ final class DungeonExpansion {
         // Separate restoration room, with plant specimens and work tables.
         partitionX(39,0,5,16,5,11,MOSSY_STONE_BRICKS,CHISELED_STONE_BRICKS);
         table(30,1,7,4,SPRUCE_PLANKS,SPRUCE_FENCE);
-        p(30,2,7,DECORATED_POT);p(33,2,7,POTTED_AZALEA_BUSH);
+        p(30,2,7,DECORATED_POT);p(33,2,7,POTTED_FERN);
         p(43,1,7,CRAFTING_TABLE);p(43,2,7,LANTERN);
     }
     void castleInterior(){
