@@ -103,15 +103,15 @@ public final class CasinoClient {
                     lowerWidth,0.98F,lowerDepth);
             }
             var arm=root.addOrReplaceChild(left?"left_arm":"right_arm",upper,
-                PartPose.offset(side*(performer?4.6F:5.5F),2,0));
+                PartPose.offset(side*(performer?4.6F:5.5F),2,performer?-1.3F:0));
             lower.texOffs(u+4,v+8).addBox(-1.1F,6,-1.2F,2.2F,2,2.4F);
             arm.addOrReplaceChild("forearm",lower,PartPose.offset(0,4,0));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
             root.addOrReplaceChild(left?"left_leg":"right_leg",CubeListBuilder.create()
-                .texOffs(left?16:0,left?48:16).addBox(-1.9F,0,-2,3.8F,6,4)
-                .texOffs(left?20:4,left?56:24).addBox(-1.5F,6,-1.7F,3,6,3.4F),PartPose.offset(side*1.9F,12,0));
+                .texOffs(left?16:0,left?48:16).addBox(-1.6F,0,-1.75F,3.2F,6,3.5F)
+                .texOffs(left?20:4,left?56:24).addBox(-1.3F,6,-1.5F,2.6F,6,3.0F),PartPose.offset(side*1.75F,12,0));
         }
         return LayerDefinition.create(mesh,64,64);
     }
@@ -127,7 +127,7 @@ public final class CasinoClient {
         return 3.38F+(y-8)*0.2F;
     }
     private static final class StaffModel extends HierarchicalModel<Staff> {
-        private static final int MESH_STEPS=32;
+        private static final int MESH_STEPS=38;
         private final ModelPart root,head,torso,leftArm,rightArm,leftForearm,rightForearm,leftLeg,rightLeg;
         private final ModelPart leftChest,rightChest,hair;
         private final float chestDepth;
@@ -186,7 +186,7 @@ public final class CasinoClient {
             head.xRot=pitch*Mth.DEG_TO_RAD;
             float walk=Mth.cos(stride*0.6662F)*amount;
             leftLeg.xRot=walk; rightLeg.xRot=-walk;
-            leftArm.xRot=-walk*0.65F; rightArm.xRot=walk*0.65F;
+            leftArm.xRot=-0.18F-walk*0.65F; rightArm.xRot=-0.18F+walk*0.65F;
             float step=Mth.sin(stride*0.6662F)*Mth.clamp(amount,0,1);
             float pulse=Mth.abs(step);
             if(leftChest!=null) {
