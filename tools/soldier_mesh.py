@@ -10,12 +10,12 @@ art = Image.open('tools/reference/us_soldier_hd_source.jpg')
 assert art.size == (1536,1024)
 # Panel coordinates in the approved concept, relative to each character's center.
 materials = dict(
-    face=(-49,102,48,162), lid=(-52,25,54,70), fabric=(-125,202,-88,265),
-    cloth=(-72,397,-27,451), vest=(-53,204,50,336), strap=(-56,180,-43,252),
+    face=(-50,96,50,164), lid=(-129,203,-87,264), fabric=(-128,195,-89,339),
+    cloth=(-73,407,-28,566), vest=(-53,204,50,336), strap=(-56,180,-43,252),
     bag=(-33,778,31,830), belt=(-38,328,31,342), boot=(-83,581,-23,628),
     pad=(-78,467,-30,514), glove=(-134,355,-99,397), black=(-119,377,-105,393),
     pack=(-38,763,38,841), goggles=(-60,36,60,79), lens=(-49,45,-14,69),
-    scarf=(-62,171,59,204), radio=(46,207,63,231), mag=(-27,255,-2,328),
+    scarf=(-62,171,59,204), radio=(46,207,63,231), mag=(-26,285,1,340),
     medic=(-37,283,38,346), patch=(-108,318,-94,330))
 centers=[209,584,958,1330]
 backs=[211,583,958,1330]
@@ -26,8 +26,9 @@ def bake(kit):
         x,y,r,b=materials[key]
         center=backs[kit] if y>640 else centers[kit]
         return (center+x-kit*384,y,center+r-kit*384,b)
-    def quad(points,key,brightness):
+    def quad(points,key,brightness,span=(0,1)):
         u,v,r,b=panel(key)
+        v,b=v+(b-v)*span[0],v+(b-v)*span[1]
         assert 0<=u<r<=384 and 0<=v<b<=1024
         parts[bone].append((brightness,[(x,y,z,s/384,t/1024) for (x,y,z),(s,t)
             in zip(points,[(u,v),(u,b),(r,b),(r,v)])]))
@@ -40,20 +41,20 @@ def bake(kit):
             e=min(a,c)*cut*2
             rings.append([(x+i+lean*t,y+t*h,z+j) for i,j in
                 [(-a+e,-c),(a-e,-c),(a,-c+e),(a,c-e),(a-e,c),(-a+e,c),(-a,c-e),(-a,-c+e)]])
-        for A,B in zip(rings,rings[1:]):
+        for index,(A,B) in enumerate(zip(rings,rings[1:])):
             for j in range(8):
                 n=(j+1)%8
                 mat=(front if j==0 and (front!="face" or A is rings[0]) else back if j==4 else None) or key
-                quad([A[j],B[j],B[n],A[n]],mat,0 if mat=='patch' else round(215*shade))
+                quad([A[j],B[j],B[n],A[n]],mat,0 if mat=='patch' else round(224*shade), (0,1) if mat=="face" else (profile[index][0],profile[index+1][0]) if profile else (0,1))
         for ring,top in [(rings[0],True),(rings[-1],False)]:
             for a,b,c,d in [(0,1,2,7),(7,2,3,6),(6,3,4,5)]:
                 q=[ring[i] for i in (a,b,c,d)]
                 quad(q if top else q[::-1],key,round(205*shade))
     bone=0
-    shape(0,-7.1,0,7.35,6.96,6.8,'cloth',.17,'face','fabric',profile=[(0,1),(.91,1),(1,.83)])
-    shape(0,-8.65,0,8.3,4.1,7.93,'lid',.27,profile=[(0,.48),(.10,.71),(.33,.9),(.73,1),(1,1)])
+    shape(0,-4.64,0,7.63,4.57,6.94,'black',.107,'face','lid',profile=[(0,1),(.91,1),(1,.83)])
+    shape(0,-8.65,0,8.3,4.16,7.93,'lid',.27,profile=[(0,.48),(.10,.71),(.33,.9),(.73,1),(1,1)])
     shape(0,-5.32,0,8.51,.58,8.17,'strap',.26,shade=.84)
-    shape(0,-4.85,-3.96,6.5,.21,1.17,'belt')
+    shape(0,-4.89,-3.96,6.5,.21,1.17,'belt')
     for s in [-1,1]:
         shape(s*3.73,-4.92,.12,1.06,2.66,2.22,'black',.29)
         shape(s*4.06,-4.56,.12,.6,1.95,1.67,'strap',.25)
@@ -67,8 +68,8 @@ def bake(kit):
     shape(0,0,0,7.73,12,4,'fabric',.16,profile=[(0,.92),(.1,1),(.76,.93),(1,.98)])
     shape(0,.77,-1.94,6.92,8.2,1.32,'strap',.22,'vest')
     for s in [-1,1]:
-        shape(s*2.67,.06,-2.28,.83,6.96,1.05,'strap',lean=-s*.4)
-        shape(s*2.5,1.46,-2.86,.96,.63,.27,'belt')
+        shape(s*2.53,.06,-2.28,.83,6.96,1.05,'strap',lean=-s*.4)
+        shape(s*2.33,1.46,-2.86,.96,.63,.27,'belt')
         shape(s*2.55,.05,0,.9,.58,4.87,'strap')
     for y in (3.05,4.12,5.19):
         shape(0,y,-2.69,4.45,.38,.29,'belt',shade=.9)
@@ -76,10 +77,10 @@ def bake(kit):
     shape(0,9.39,-2.44,1.36,.96,.46,'black')
     shape(1.15,1.77,-2.71,1.57,.79,.27,'strap',front='patch')
     def pouch(x,y,w,h,key):
-        shape(x,y-.53,-2.52,w*.66,h,.63,'strap')
-        shape(x,y,-3.05,w,h,1.25,'bag',.19,key,profile=[(0,1),(.94,1),(1,.89)])
-        shape(x,y+.06,-3.7,w*.95,.48,.24,'strap')
-        if key!='medic': shape(x,y+.41,-3.76,.42,.7,.18,'belt')
+        shape(x,y-.53,-2.43,w*.66,h,.83,'strap')
+        shape(x,y,-2.99,w,h,1.25,'bag',.19,key,profile=[(0,1),(.94,1),(1,.89)])
+        shape(x,y+.06,-3.68,w*.95,.48,.24,'strap')
+        if key!='medic': shape(x,y+.41,-3.81,.42,.7,.18,'belt')
     for x in [[-2.18,-.72,.72,2.18],[-2.57,2.57],[-2.28,2.28],[-1.78,0,1.78]][kit]:
         pouch(x,6.26,1.29 if kit!=3 else 1.55,3.24 if kit!=2 else 2.63,'mag' if kit==0 else 'bag')
     if kit==1: pouch(0,5.95,3.47,3.45,'medic')
@@ -90,14 +91,16 @@ def bake(kit):
     shape(0,2.23,1.84+depth,5.83,1.36,.64,'strap')
     shape(0,6.13,1.91+depth,4.95,3.12,1.18,'bag',back='medic' if kit==1 else 'bag')
     for s in [-1,1]: shape(s*1.77,1.76,2.2+depth,.43,4.56,.28,'belt')
-    shape(-2.38,2.26,-2.98,1.17,2.46,.84,'black',front='radio')
+    shape(-2.15,2.26,-2.98,1.17,2.46,.84,'black',front='radio')
     for j in range(6):
-        shape(-2.38+.115*j,2.31-.34*j,-2.99,.2,.42,.21,'black',lean=-.115)
-    if kit==3: shape(2.89,-3.61,3.92,.24,6,.26,'black')
+        shape(-2.15+.115*j,2.31-.34*j,-2.99,.2,.42,.21,'black',lean=-.115)
+    if kit==3:
+        shape(3.05,1.51,4.38,1.12,3.31,1.01,'black')
+        shape(3.42,-3.61,4.38,.24,6,.26,'black')
     for s in [-1,1]:
         bone=2 if s<0 else 3
         x=s*.97
-        shape(x,-2,0,3.66,9.55,3.78,'fabric',.19,profile=[(0,.79),(.1,1),(.55,.98),(.97,.88),(1,.9)])
+        shape(x,-2,0,3.58,9.55,3.78,'fabric',.19,profile=[(0,.79),(.1,1),(.55,.98),(.97,.88),(1,.9)])
         shape(x+s*1.65,-.69,0,.64,2.95,2.83,'cloth')
         shape(x,6.35,0,3.58,1.03,3.71,'strap')
         shape(x,7.31,0,3.39,2.71,3.52,'glove',.21,profile=[(0,1),(.8,.97),(1,.82)])

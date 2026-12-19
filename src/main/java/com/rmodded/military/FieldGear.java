@@ -58,7 +58,13 @@ final class FieldGear extends HumanoidModel<Marine> {
     }
 
     @Override public void setupAnim(Marine marine, float walk, float speed, float age, float yaw, float pitch) {
+        rightArm.z = leftArm.z = 0;
         super.setupAnim(marine,walk,speed,age,yaw,pitch);
+        // Bring shoulders forward with the weapon so the forearms clear the carrier.
+        if (rightArmPose == ArmPose.CROSSBOW_HOLD) {
+            rightArm.z = -1.45F;
+            leftArm.z = -1.45F;
+        }
         kit = marine.kit();
         badge = marine.trim();
     }
