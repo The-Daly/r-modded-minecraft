@@ -41,11 +41,14 @@ final class District extends StructurePiece {
         this(p,style,variant,approaches,30);
     }
     District(BlockPos p,Style style,int variant,int[] approaches,int radius) {
+        this(p,style,variant,approaches,radius,5);
+    }
+    District(BlockPos p,Style style,int variant,int[] approaches,int radius,int version) {
         super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-radius,p.getY()-6,p.getZ()-radius,
             p.getX()+radius,p.getY()+64,p.getZ()+radius));
         this.style=style;
         this.variant=variant;
-        this.layoutVersion=4;
+        this.layoutVersion=version;
         this.approaches=approaches.clone();
     }
     District(CompoundTag tag) {
@@ -94,7 +97,7 @@ final class District extends StructurePiece {
             house(x,z,w,height,cache,0);
         }
         void house(int x,int z,int w,int height,boolean cache,int laneZ) {
-            int front=z<0?1:-1;
+            int front=z<laneZ?1:-1;
             for(int a=-w-1;a<=w+1;a++) for(int b=-4;b<=4;b++) {
                 int u=x+a,v=z+b;
                 if(Math.abs(a)<=w && Math.abs(b)<=3) {
@@ -118,7 +121,30 @@ final class District extends StructurePiece {
             put(x-2,1,z+4*front,style.post);
             put(x-2,2,z+4*front,LANTERN);
             put(x+2,1,z+4*front,(variant&8)==0?FLOWER_POT:CAULDRON);
-            put(x-w+1,1,z,style.station);
+            VillagerProfession residentJob=style.job;
+            Block workstation=style.station;
+            if(layoutVersion>=5) {
+                int household=Math.floorMod(x*31+z*17+variant,7);
+                switch(household) {
+                    case 0 -> {residentJob=VillagerProfession.NONE; workstation=BARREL;}
+                    case 1 -> {residentJob=VillagerProfession.NITWIT; workstation=CRAFTING_TABLE;}
+                    case 2 -> {residentJob=VillagerProfession.CLERIC; workstation=BREWING_STAND;}
+                    case 3 -> {residentJob=VillagerProfession.FARMER; workstation=COMPOSTER;}
+                    case 4 -> {residentJob=VillagerProfession.TOOLSMITH; workstation=SMITHING_TABLE;}
+                    default -> {}
+                }
+                // Furnished homes, with different interior colors and a small rear window.
+                put(x,1,z-front,household%2==0?BROWN_CARPET:LIGHT_GRAY_CARPET);
+                put(x-w+1,1,z-front*2,BARREL);
+                put(x,2,z-front*3,GLASS_PANE);
+                Block bed=household%2==0?BROWN_BED:GRAY_BED;
+                Direction facing=front>0?Direction.NORTH:Direction.SOUTH;
+                for(int turn=0;turn<(variant&3);turn++) facing=facing.getClockWise();
+                var foot=bed.defaultBlockState().setValue(BedBlock.FACING,facing);
+                putState(x+w-1,1,z-front,foot.setValue(BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+                putState(x+w-1,1,z-front*2,foot.setValue(BedBlock.PART,net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+            }
+            put(x-w+1,1,z,workstation);
             put(x,1,z-2*front,LANTERN);
             if(style==Style.ARCHIVE) column(x-1,z-2*front,1,3,BOOKSHELF);
             if(cache) {
@@ -129,7 +155,7 @@ final class District extends StructurePiece {
             var spawn=pos(x,1,z);
             if(clip.isInside(spawn)) {
                 var villager=EntityType.VILLAGER.create(world.getLevel());
-                villager.setVillagerData(villager.getVillagerData().setProfession(style.job));
+                villager.setVillagerData(villager.getVillagerData().setProfession(residentJob));
                 villager.setPos(spawn.getBottomCenter());
                 world.addFreshEntity(villager);
             }
@@ -162,7 +188,10 @@ final class District extends StructurePiece {
         // The new quarter uses narrow shops, a planted square and covered walks.
         // These have different massing from the residential house template.
         void shop(int x,int z,int w,boolean taller) {
-            int front=z<0?1:-1;
+            shop(x,z,w,taller,z<0?-19:19);
+        }
+        void shop(int x,int z,int w,boolean taller,int laneZ) {
+            int front=z<laneZ?1:-1;
             int h=taller?6:4;
             for(int a=-w;a<=w;a++) for(int b=-3;b<=3;b++) {
                 put(x+a,0,z+b,style.wall);
@@ -191,7 +220,18 @@ final class District extends StructurePiece {
                 for(int a=-w;a<=w;a++) put(x+a,h+2,z-front*2,style.post);
                 put(x,h+3,z-front*2,style.roof);
             }
-            for(int step=5;step<Math.abs(z)-19;step++)
+            if(layoutVersion>=5) {
+                var spawn=pos(x,1,z);
+                if(clip.isInside(spawn)) {
+                    var villager=EntityType.VILLAGER.create(world.getLevel());
+                    if(villager!=null) {
+                        villager.setVillagerData(villager.getVillagerData().setProfession(style.job));
+                        villager.setPos(spawn.getBottomCenter());
+                        world.addFreshEntity(villager);
+                    }
+                }
+            }
+            for(int step=5;step<(layoutVersion>=5?Math.abs(z-laneZ)-1:Math.abs(z)-19);step++)
                 for(int a=-1;a<=1;a++) put(x+a,0,z+front*step,style.road);
         }
 
@@ -261,6 +301,11 @@ final class District extends StructurePiece {
             if(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(TownsModule.MONEY)) {
                 booth(-1,LIME_WOOL);
                 booth(1,BLUE_WOOL);
+            }
+            if(layoutVersion>=5) {
+                organicQuarter(radius);
+                approaches(radius);
+                return;
             }
             boolean busy=(variant&8)!=0;
             boolean tall=(variant&16)!=0;
@@ -371,6 +416,29 @@ final class District extends StructurePiece {
                     put(side*28,5,corner,LANTERN);
                 }
             }
+            approaches(radius);
+            // Existing districts have no LayoutVersion tag and retain their plan.
+            if(layoutVersion<2) return;
+            int plan=(variant>>>5)&3;
+            for(int side:new int[]{-1,1}) {
+                shop((plan&1)==0?-11:11,side*23,2,side>0);
+                shop((plan&1)==0?11:-11,side*23,2,side<0);
+                for(int x=-17;x<=17;x++) {
+                    if(Math.abs(x)>14) continue;
+                    put(x,0,side*21,x%5==0?POLISHED_ANDESITE:style.road);
+                }
+                square(side*21,side*21);
+                for(int x:new int[]{-15,15}) {
+                    column(x,side*26,1,3,OAK_FENCE);
+                    put(x,4,side*26,LANTERN);
+                    for(int z=side*23;z!=side*26;z+=side)
+                        put(x,1,z,style==Style.FORGE?STONE_BRICK_WALL:OAK_LEAVES);
+                }
+            }
+            if(layoutVersion>=4 && radius>=48) largeQuarter();
+        }
+
+        void approaches(int radius) {
             if(layoutVersion>=3 && approaches.length==4) for(int direction=0;direction<4;direction++) {
                 int delta=approaches[direction];
                 int sx=direction==1?1:direction==3?-1:0;
@@ -392,25 +460,41 @@ final class District extends StructurePiece {
                     }
                 }
             }
-            // Existing districts have no LayoutVersion tag and retain their plan.
-            if(layoutVersion<2) return;
-            int plan=(variant>>>5)&3;
-            for(int side:new int[]{-1,1}) {
-                shop((plan&1)==0?-11:11,side*23,2,side>0);
-                shop((plan&1)==0?11:-11,side*23,2,side<0);
-                for(int x=-17;x<=17;x++) {
-                    if(Math.abs(x)>14) continue;
-                    put(x,0,side*21,x%5==0?POLISHED_ANDESITE:style.road);
-                }
-                square(side*21,side*21);
-                for(int x:new int[]{-15,15}) {
-                    column(x,side*26,1,3,OAK_FENCE);
-                    put(x,4,side*26,LANTERN);
-                    for(int z=side*23;z!=side*26;z+=side)
-                        put(x,1,z,style==Style.FORGE?STONE_BRICK_WALL:OAK_LEAVES);
+        }
+
+        void organicQuarter(int radius) {
+            var c=boundingBox.getCenter();
+            var plan=TownPlan.create(c.getX(),c.getZ(),variant,radius);
+            // A paved main street, central marketplace and asymmetric residential lanes.
+            for(int x=-radius+2;x<=radius-2;x++) for(int a=-2;a<=2;a++) {
+                put(x,0,a,a==-2 || a==2?SMOOTH_STONE:style.road);
+                put(a,0,x,a==-2 || a==2?SMOOTH_STONE:style.road);
+            }
+            for(var lane:plan.lanes()) {
+                int side=Integer.signum(lane.end());
+                for(int x=0;x!=lane.end()+side;x+=side) {
+                    for(int a=-2;a<=2;a++) put(x,0,lane.z()+a,Math.abs(a)==2?SMOOTH_STONE:style.road);
+                    if(Math.abs(x)%10==5) {
+                        column(x,lane.z()+2,1,3,style.post);
+                        put(x,4,lane.z()+2,LANTERN);
+                    }
                 }
             }
-            if(layoutVersion>=4 && radius>=48) largeQuarter();
+            for(var lot:plan.lots()) {
+                if(lot.shop()) shop(lot.x(),lot.z(),lot.width(),lot.height()>=5,lot.lane());
+                else house(lot.x(),lot.z(),lot.width(),lot.height(),lot.cache(),lot.lane());
+                int front=Integer.signum(lot.lane()-lot.z());
+                // Small garden border or planters around each entrance.
+                for(int a:new int[]{-2,2}) {
+                    put(lot.x()+a,0,lot.z()+front*5,COARSE_DIRT);
+                    put(lot.x()+a,1,lot.z()+front*5,lot.shop()?FLOWER_POT:DANDELION);
+                }
+            }
+            square(-6,-5);
+            square(6,5);
+            // Central market stays open between the two vendor booths.
+            for(int x=-9;x<=9;x++) for(int z=-2;z<=2;z++)
+                put(x,0,z,Math.abs(z)==2?SMOOTH_STONE:style.road);
         }
 
         void largeQuarter() {

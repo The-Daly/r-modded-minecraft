@@ -36,7 +36,7 @@ public class TownTests {
             int i=style.ordinal();
             var chunk=new ChunkPos(origin.x+4*i,origin.z-9-plan/6);
             var center=new BlockPos(chunk.getMiddleBlockX(),75,chunk.getMiddleBlockZ());
-            var start=new StructureStart(town,chunk,0,new PiecesContainer(List.of(new District(center,style,i+4+plan))));
+            var start=new StructureStart(town,chunk,0,new PiecesContainer(List.of(new District(center,style,i+4+plan,new int[4],30,4))));
             var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
             h.assertTrue(saved!=null && saved.isValid(),"Could not load "+style);
             for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
@@ -62,6 +62,44 @@ public class TownTests {
             var landmark=List.of(plan==0?Blocks.RED_WOOL:Blocks.YELLOW_WOOL,Blocks.CAMPFIRE,Blocks.ANVIL,Blocks.ENCHANTING_TABLE).get(i);
             h.assertTrue(level.getBlockState(center.above(i==0?4:1)).is(landmark),"Missing landmark "+style);
         }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void organicPlans(GameTestHelper h) {
+        var fingerprints=new java.util.HashSet<TownPlan.Plan>();
+        for(int n=0;n<64;n++) for(int radius:new int[]{30,48}) {
+            var plan=TownPlan.create(n*391,-n*257,n,radius);
+            h.assertTrue(plan.equals(TownPlan.create(n*391,-n*257,n,radius)),"Non-deterministic layout");
+            h.assertTrue(plan.lots().size()>=4,"Too few residences");
+            fingerprints.add(plan);
+            for(var a:plan.lots()) {
+                h.assertTrue(Math.abs(a.x())+a.width()+1<radius && Math.abs(a.z())+4<radius,"Lot outside district");
+                for(var b:plan.lots()) if(a!=b)
+                    h.assertTrue(Math.abs(a.x()-b.x())>a.width()+b.width()+2 ||
+                        Math.abs(a.z()-b.z())>8,"Overlapping roof footprints");
+            }
+        }
+        h.assertTrue(fingerprints.size()>100,"Layouts are repetitive");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void civilianWardrobe(GameTestHelper h) {
+        var professions=List.of(net.minecraft.world.entity.npc.VillagerProfession.FARMER,
+            net.minecraft.world.entity.npc.VillagerProfession.ARMORER,
+            net.minecraft.world.entity.npc.VillagerProfession.LIBRARIAN,
+            net.minecraft.world.entity.npc.VillagerProfession.CLERIC,
+            net.minecraft.world.entity.npc.VillagerProfession.NITWIT,
+            net.minecraft.world.entity.npc.VillagerProfession.NONE);
+        var kits=new java.util.HashSet<Integer>();
+        for(int i=0;i<professions.size();i++) for(int n=0;n<90;n++) {
+            var id=new java.util.UUID(0,n);
+            int kit=CivilianWardrobe.kit(professions.get(i),id);
+            h.assertTrue(kit/3==i && kit==CivilianWardrobe.kit(professions.get(i),id),"Unstable civilian kit");
+            kits.add(kit);
+        }
+        h.assertTrue(kits.size()==18,"Missing wardrobe variations");
         h.succeed();
     }
 
