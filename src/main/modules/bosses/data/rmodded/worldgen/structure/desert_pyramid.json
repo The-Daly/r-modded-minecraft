@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:desert_pyramid",
+  "biomes": "#rmodded:has_desert_pyramid",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,23 @@
+{
+  "name": "The Fallen Knight",
+  "category": "rmodded:legends",
+  "icon": "rmodded:fallen_sigil",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ruined castles stand in open country: a broken curtain wall, four towers and a roofless keep. The Fallen Knight holds the courtyard in front of his throne. This is an intermediate fight; bring good armor."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Shield Wall: sparks flash above him, then a shield clang. For three seconds he takes a tenth of the damage. Stop swinging and wait. Cleave: sweeping arcs warn you before he strikes everyone within 4 blocks and knocks them back."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At half health he raises fallen soldiers in iron helmets (no more than four) and guards at once. At a quarter he moves faster, guards more often and cleaves more often."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Fallen Sigil, loot and 15 to 35 Revival Money. One tower hides a sealed cache: find the mossy cobblestone on its inner face and dig through."
+    }
+  ]
+}
