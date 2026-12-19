@@ -19,7 +19,7 @@ final class Camp extends StructurePiece {
     final boolean fort;
     final long seed;
     Camp(BlockPos p,boolean fort,long seed) {
-        super(MilitaryModule.PIECE.get(),0,box(p,fort?16:8));
+        super(MilitaryModule.PIECE.get(),0,box(p,fort?16:12));
         this.fort=fort;
         this.seed=seed;
     }
@@ -117,7 +117,7 @@ final class Camp extends StructurePiece {
             sentry(0,-8,3);
         }
         void build() {
-            int r=fort?16:8;
+            int r=boundingBox.getXSpan()/2;
             for(int x=-r;x<=r;x++) for(int z=-r;z<=r;z++) {
                 if(!clip.isInside(at(x,0,z))) continue;
                 for(int y=-1;y>=-6;y--) {
@@ -140,7 +140,28 @@ final class Camp extends StructurePiece {
                 put(side*2,1,3,SPRUCE_LOG);
             }
             chest(fort?-9:-4,-3,"field_supplies");
-            if(!fort) return;
+            if(!fort) {
+                if(r<12) return;
+                tower(-8,8);
+                put(-8,10,8,canvas);
+                tent(7,6);
+                put(7,1,5,BARREL);
+                put(6,1,5,BREWING_STAND);
+                put(8,1,5,WHITE_WOOL);
+                put(8,2,5,LANTERN);
+                chest(7,6,"field_supplies");
+                for(int side:new int[]{-1,1}) {
+                    for(int i=-10;i<=10;i++)
+                        if(Math.abs(i)>2) pillar(i,11*side,1+(Math.abs(i)%4==0?1:0),SPRUCE_LOG);
+                    pillar(2*side,11,3,SPRUCE_FENCE);
+                    put(2*side,4,11,LANTERN);
+                    for(int i=4;i<=8;i++) put(side*i,1,-9,i%2==0?BARREL:SPRUCE_PLANKS);
+                    put(side*6,2,-9,canvas);
+                }
+                put(-4,1,4,SMOKER);
+                put(-5,1,4,CAULDRON);
+                return;
+            }
             for(int i=-15;i<=15;i++) {
                 int h=4+(i&1);
                 for(int side:new int[]{-1,1}) {
