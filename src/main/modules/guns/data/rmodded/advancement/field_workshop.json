@@ -35,7 +35,10 @@
       "rmodded:m16",
       "rmodded:m14",
       "rmodded:m249",
-      "rmodded:m60"
+      "rmodded:m60",
+      "rmodded:rpg",
+      "rmodded:he_rocket",
+      "rmodded:incendiary_rocket"
     ]
   }
 }
