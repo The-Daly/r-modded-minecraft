@@ -67,3 +67,6 @@ All nine production dungeon exhibits use the new building-specific exterior trim
 
 ### Architecture V9 — landmarks and approaches
 The nine existing production-piece exhibits now include themed smaller landmarks, weathered paths, terrain dressing and one additional ordinary supply chest each. Their existing reservations and identifiers are unchanged. See `DUNGEON_LANDMARKS_V9.md` for the local (piece-relative) destinations; use a fresh Creative Superflat gallery. Normal biome placement and boss IDs are unchanged.
+
+### Architecture V10 — main silhouettes
+Fresh exhibits now include asymmetrical elder foliage, distinctive roof silhouettes, taller spires, volcanic crown, pyramid cap, bunker roof utilities, mine headframe, rocky hold entrance and layered ship rigging. No change to gallery layout or boss rewards. See `DUNGEON_SILHOUETTES_V10.md`.

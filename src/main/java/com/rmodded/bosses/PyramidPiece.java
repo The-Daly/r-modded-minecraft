@@ -24,7 +24,7 @@ final class PyramidPiece extends StructurePiece {
     PyramidPiece(BlockPos p,long seed) {
         super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=9;
+        this.architecture=10;
     }
     PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -85,6 +85,7 @@ final class PyramidPiece extends StructurePiece {
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).pyramidInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).pyramidFacade();
         if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).pyramidLandscape();
+        if(architecture>=10) new DungeonExpansion(world,boundingBox,clip,this::at,true).pyramidCrown();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/desert_pyramid"));
             if(architecture>=5 && clip.isInside(at(17,1,41))) createChest(world,clip,random,at(17,1,41),supply,null);

@@ -122,11 +122,12 @@ Original models, distinct telegraphed abilities and phases, randomized layouts a
 - [x] Architecture V9 roadside landmarks, landscape dressing and nine additional supply chests in unused estate space.
 - [x] Named Creative/Spectator gallery navigation (23 destinations), with completion marker protection.
 - [x] Local simplified block-layout checks: 54 approachable outer supply chests, 36 structure/rotation chunk-placement comparisons. Not real Minecraft collision/fluid testing.
-- [ ] Exact final revision: production compile and both NeoForge GameTest stages. V8 production build passed; runtime stages pending. V9 awaits exact-revision validation.
+- [x] Architecture V10 main-building silhouette refinements and terrain-aware temple candidate adjustment; local outer chest and chunk layouts still pass.
+- [ ] Exact final revision: production compile, server GameTests and worldgen stack. V9 production compile passed; 106/107 server tests passed, forest temple candidate discovery failed on seed 824913. V10 correction and fixture assertions awaiting CI.
 - [ ] In-game screenshot review, real terrain / BoP natural generation, lighting, stairs, boss encounter pacing, two-player saves and loot balance.
 - [ ] Endgame boss concepts, quest progression, and remaining economy/reward integration.
 
-Military outpost scenery is independently tracked in [PR #76](https://github.com/The-Daly/r-modded-minecraft/pull/76), which passed its full workflow. Keep it separate from HQ development until coordinated integration. Neither PR is a released playtest. See `DUNGEON_SCENERY_V5.md`, `DUNGEON_INTERIORS_V6.md`, `DUNGEON_TERRAIN_V7.md` `DUNGEON_LANDMARKS_V9.md` and `GALLERY.md`.
+Military outpost scenery is independently tracked in [PR #76](https://github.com/The-Daly/r-modded-minecraft/pull/76), which passed its full workflow. Keep it separate from HQ development until coordinated integration. Neither PR is a released playtest. See `DUNGEON_SCENERY_V5.md`, `DUNGEON_INTERIORS_V6.md`, `DUNGEON_TERRAIN_V7.md`, `DUNGEON_LANDMARKS_V9.md`, `DUNGEON_SILHOUETTES_V10.md` and `GALLERY.md`.
 
 ## Army-scale encounters (approved direction)
 

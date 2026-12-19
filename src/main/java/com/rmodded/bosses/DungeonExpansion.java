@@ -1054,4 +1054,198 @@ final class DungeonExpansion {
             p(x,4,5,DARK_OAK_SLAB);p(x,4,6,DARK_OAK_FENCE);
         }
     }
+    // V10 landmark crowns: high silhouettes on core buildings, rather than
+    // identical roof boxes. Additions stay outside the encounter circulation.
+    void forestCrown(){
+        // The elder tree gains persistent, asymmetric foliage and exposed
+        // secondary branches. Its footprint stays within the original clearing.
+        for(int x=5;x<=19;x++)for(int z=-19;z<=-6;z++)for(int y=12;y<=22;y++)
+            if(Math.abs(x-12)+Math.abs(z+13)+Math.abs(y-17)<=12)
+                a.persistentLeaf(x,y,z,AZALEA_LEAVES);
+        box(12,14,-13,18,15,-12,DARK_OAK_LOG);
+        box(17,15,-13,18,19,-12,DARK_OAK_WOOD);
+        box(7,14,-16,12,15,-15,DARK_OAK_LOG);
+        box(7,15,-16,8,20,-15,DARK_OAK_WOOD);
+        for(int[] c:new int[][]{{18,19,-13},{7,21,-16},{12,23,-13}})
+            for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++)for(int dy=-2;dy<=2;dy++)
+                if(dx*dx+dz*dz+dy*dy*3<=16 && !(dx==0 && dz==0 && dy<=0))
+                    a.persistentLeaf(c[0]+dx,c[1]+dy,c[2]+dz,AZALEA_LEAVES);
+        // Worn layered eaves on the sanctuary; no blockage around the boss dais.
+        for(int z=-16;z<=-6;z++){
+            a.stair(-18,7,z,MOSSY_STONE_BRICK_STAIRS,1,0);
+            a.stair(-5,7,z,MOSSY_STONE_BRICK_STAIRS,-1,0);
+        }
+        for(int x=-17;x<=-6;x++){
+            a.stair(x,7,-17,MOSSY_STONE_BRICK_STAIRS,0,1);
+            a.stair(x,7,-5,MOSSY_STONE_BRICK_STAIRS,0,-1);
+        }
+        for(int x=-16;x<=-7;x+=3)p(x,8,-17,MOSSY_STONE_BRICK_WALL);
+        p(-12,12,-11,CHISELED_STONE_BRICKS);p(-12,13,-11,SHROOMLIGHT);
+    }
+    void castleCrown(){
+        // A steep pointed roof on the smaller round tower contrasts with the
+        // tall older tower's broken battlements.
+        for(int i=0;i<5;i++){
+            int r=4-i;
+            for(int x=-r;x<=r;x++)for(int z=-r;z<=r;z++){
+                if(Math.abs(x)+Math.abs(z)>2*r-1 && r>0)continue;
+                int xx=11+x,zz=-14+z,y=16+i;
+                if(x==-r&&r>0)a.stair(xx,y,zz,DARK_OAK_STAIRS,1,0);
+                else if(x==r&&r>0)a.stair(xx,y,zz,DARK_OAK_STAIRS,-1,0);
+                else if(z==-r&&r>0)a.stair(xx,y,zz,DARK_OAK_STAIRS,0,1);
+                else if(z==r&&r>0)a.stair(xx,y,zz,DARK_OAK_STAIRS,0,-1);
+                else p(xx,y,zz,DARK_OAK_PLANKS);
+            }
+        }
+        p(11,21,-14,STONE_BRICK_WALL);p(11,22,-14,LANTERN);
+        for(int dx=-5;dx<=5;dx++)for(int dz=-5;dz<=5;dz++){
+            if(Math.abs(dx)+Math.abs(dz)>9||Math.max(Math.abs(dx),Math.abs(dz))!=5)continue;
+            if(Math.floorMod(dx*7+dz*3,5)==0)continue;
+            p(-13+dx,22,-10+dz,STONE_BRICKS);
+            if(Math.floorMod(dx+dz,2)==0)p(-13+dx,23,-10+dz,STONE_BRICK_WALL);
+        }
+        for(int i=0;i<3;i++){
+            box(-17+i,21+i,-13,-15+i,21+i,-12,CRACKED_STONE_BRICKS);
+            p(-17+i,22+i,-13,STONE_BRICK_WALL);
+        }
+        // Stone gable finials and a narrow raised roof ridge above the keep.
+        box(-1,17,-12,1,17,0,STONE_BRICKS);
+        for(int z=-12;z<=0;z+=3)p(0,18,z,STONE_BRICK_WALL);
+    }
+    void iceCrown(){
+        // Distinct wing pinnacles, curved crystalline roof ribs and a slender
+        // central crown. This stays entirely above the cathedral's rooms.
+        for(int sign:new int[]{-1,1}){
+            int x=sign*14;
+            for(int i=0;i<9;i++){
+                int r=i<3?3:i<6?2:i<8?1:0;
+                for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)
+                    if(dx*dx+dz*dz<=r*r+1)p(x+dx,9+i,-3+dz,i==3?QUARTZ_PILLAR:BLUE_ICE);
+            }
+            p(x,18,-3,SEA_LANTERN);p(x,19,-3,LIGHT_BLUE_STAINED_GLASS);
+            for(int z=-16;z<=14;z+=5){
+                for(int i=0;i<5;i++){
+                    int xx=sign*(6-i);
+                    p(xx,13+i,z,PACKED_ICE);
+                    if(i==0||i==4)p(xx,14+i,z,QUARTZ_SLAB);
+                }
+            }
+        }
+        box(0,29,-6,0,35,-6,BLUE_ICE);p(0,36,-6,SEA_LANTERN);
+        for(int sign:new int[]{-1,1}){
+            p(sign,30,-6,QUARTZ_BLOCK);p(sign,31,-6,BLUE_ICE);
+            p(0,30,-6+sign,QUARTZ_BLOCK);p(0,31,-6+sign,BLUE_ICE);
+        }
+    }
+    void fortressCrown(){
+        // The tower reads as a sculpted volcanic chimney with flared corbels
+        // and a dark crown. No exposed fluid is introduced.
+        for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++){
+            if(Math.abs(dx)+Math.abs(dz)>7)continue;
+            boolean edge=Math.max(Math.abs(dx),Math.abs(dz))==4||Math.abs(dx)+Math.abs(dz)==7;
+            if(edge){
+                p(13+dx,27,-11+dz,POLISHED_BLACKSTONE_BRICKS);
+                p(13+dx,28,-11+dz,POLISHED_BASALT);
+                if((dx+dz)%2==0)p(13+dx,29,-11+dz,POLISHED_BLACKSTONE_WALL);
+            }
+        }
+        for(int i=0;i<3;i++){
+            int r=2-i;
+            for(int dx=-r;dx<=r;dx++)for(int dz=-r;dz<=r;dz++)
+                p(13+dx,28+i,-11+dz,POLISHED_BASALT);
+        }
+        p(13,31,-11,SHROOMLIGHT);
+        for(int z=-12;z<=-3;z+=3){
+            box(-1,17,z,1,17,z,POLISHED_BLACKSTONE_BRICKS);
+            p(0,18,z,IRON_BARS);p(0,19,z,SHROOMLIGHT);
+        }
+        for(int x:new int[]{-17,17})for(int z:new int[]{5,14}){
+            box(x,x<0?6:8,z,x,12,z,POLISHED_BASALT);p(x,13,z,SHROOMLIGHT);
+        }
+    }
+    void pyramidCrown(){
+        // Original terraced pyramid with distinct carved edge courses and an
+        // inset capstone. Use solid stone on the existing roof; no hollowing.
+        for(int ring:new int[]{4,7,10,12}){
+            int y=14-ring;
+            for(int i=-ring+1;i<=ring-1;i+=2){
+                if(ring!=12||Math.abs(i)>2)p(i,y,ring,CHISELED_SANDSTONE);
+                p(i,y,-ring,CHISELED_SANDSTONE);
+                p(ring,y,i,CHISELED_SANDSTONE);
+                p(-ring,y,i,CHISELED_SANDSTONE);
+            }
+        }
+        for(int s:new int[]{-1,1}){
+            for(int z=8;z<=11;z++)p(s*3,14-Math.max(3,z)+1,z,CUT_SANDSTONE_SLAB);
+            for(int y=10;y<=12;y++)p(s*5,y,18,CUT_SANDSTONE);
+            p(s*5,13,18,CHISELED_SANDSTONE);
+        }
+        box(-1,15,-1,1,15,1,CUT_SANDSTONE);
+        p(0,16,0,GOLD_BLOCK);
+    }
+    void bunkerCrown(){
+        // Low modern roofline: ventilation housings, utility conduits and
+        // service-room glazing rather than medieval battlements.
+        for(int x:new int[]{-10,-3,7}){
+            box(x,7,-5,x+2,8,-2,POLISHED_ANDESITE);
+            box(x,9,-5,x+2,9,-2,SMOOTH_STONE_SLAB);
+            for(int z=-4;z<=-3;z++){p(x,8,z,IRON_BARS);p(x+2,8,z,IRON_BARS);}
+            p(x+1,8,-5,IRON_TRAPDOOR);
+        }
+        box(-12,7,-1,11,7,-1,SMOOTH_STONE_SLAB);
+        for(int x=-12;x<=11;x+=4)p(x,8,-1,IRON_BARS);
+        for(int x=9;x<=17;x++)p(x,6,5,SMOOTH_STONE_SLAB);
+        for(int x:new int[]{9,16}){
+            box(x,6,6,x+1,7,7,POLISHED_ANDESITE);p(x,8,6,IRON_TRAPDOOR);
+        }
+    }
+    void goblinCrown(){
+        // A visible cliff-like shaft head, offset craggy cheeks and an overhead
+        // lintel. The original shaft and front approach retain free headroom.
+        ridge(-7,5,3,4,8,COBBLED_DEEPSLATE,MOSSY_COBBLESTONE);
+        ridge(7,5,3,4,6,COBBLED_DEEPSLATE,MOSS_BLOCK);
+        for(int x:new int[]{-4,4}){
+            footing(x,0,9,COBBLED_DEEPSLATE);
+            box(x,0,9,x,6,9,COBBLED_DEEPSLATE);p(x,7,9,CHISELED_DEEPSLATE);
+        }
+        box(-4,6,9,4,6,9,DARK_OAK_LOG);
+        box(-3,7,9,3,7,9,COBBLED_DEEPSLATE);
+        box(-2,8,9,1,8,9,DEEPSLATE_BRICKS);
+        p(-3,5,9,LANTERN);p(3,5,9,LANTERN);
+        p(-4,7,10,MOSS_BLOCK);p(4,7,10,MOSS_BLOCK);
+    }
+    void mineCrown(){
+        // Tall timber headframe and suspended decorative winch above the
+        // shaft. The original scaffold is unchanged below the upper portal.
+        for(int x:new int[]{-3,3})for(int z:new int[]{6,12}){
+            footing(x,0,z,STONE);box(x,0,z,x,9,z,STRIPPED_SPRUCE_LOG);
+            p(x,3,z,DARK_OAK_PLANKS);p(x,7,z,DARK_OAK_PLANKS);
+        }
+        for(int z:new int[]{6,12})box(-3,9,z,3,9,z,DARK_OAK_LOG);
+        for(int i=0;i<=3;i++)for(int sign:new int[]{-1,1})
+            for(int z=5;z<=13;z++)
+                a.stair(sign*(3-i),10+i,z,SPRUCE_STAIRS,-sign,0);
+        box(0,11,7,0,11,11,DARK_OAK_LOG);
+        for(int z=8;z<=10;z++)p(0,10,z,IRON_BARS);
+        box(0,7,9,0,9,9,CHAIN);
+        p(-3,8,12,LANTERN);p(3,8,12,LANTERN);
+    }
+    void shipCrown(){
+        // Layered ragged sails and overhead spars on the already-existing
+        // fore and aft masts. No change to hull waterline or boarding.
+        for(int mx:new int[]{-27,26}){
+            box(mx,22,-9,mx,22,9,STRIPPED_DARK_OAK_LOG);
+            box(mx,17,-7,mx,17,7,DARK_OAK_LOG);
+            for(int z=-7;z<=7;z++)for(int y=18;y<=21;y++)
+                if(Math.floorMod(z*5+y*7+mx,9)>2)
+                    p(mx+2,y,z,(z+y)%4==0?LIGHT_GRAY_WOOL:GRAY_WOOL);
+            for(int sign:new int[]{-1,1}){
+                for(int i=0;i<=5;i++)p(mx,22-i,sign*(9-i),DARK_OAK_FENCE);
+                p(mx,16,sign*3,SOUL_LANTERN);
+            }
+        }
+        box(41,4,0,44,4,0,STRIPPED_DARK_OAK_LOG);
+        p(44,5,0,DARK_OAK_FENCE);
+        p(42,5,0,DARK_OAK_FENCE);
+    }
 }

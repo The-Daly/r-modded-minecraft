@@ -24,7 +24,7 @@ final class PalacePiece extends StructurePiece {
     PalacePiece(BlockPos p,long seed) {
         super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=9;
+        this.architecture=10;
     }
     PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -90,6 +90,7 @@ final class PalacePiece extends StructurePiece {
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).iceInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).iceFacade();
         if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).iceLandscape();
+        if(architecture>=10) new DungeonExpansion(world,boundingBox,clip,this::at,true).iceCrown();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/igloo_chest"));
             if(architecture>=5 && clip.isInside(at(18,1,32))) createChest(world,clip,random,at(18,1,32),supply,null);

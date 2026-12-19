@@ -138,6 +138,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.MOSSY_STONE_BRICKS),"V9 landscape supply floor missing");
+        var crown=piece.at(-12,13,-11);
+        if(!level.getBlockState(crown).is(Blocks.SHROOMLIGHT)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.SHROOMLIGHT),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -360,6 +368,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.COARSE_DIRT),"V9 landscape supply floor missing");
+        var crown=piece.at(-2,8,9);
+        if(!level.getBlockState(crown).is(Blocks.DEEPSLATE_BRICKS)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.DEEPSLATE_BRICKS),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
@@ -497,6 +513,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.SMOOTH_SANDSTONE),"V9 landscape supply floor missing");
+        var crown=piece.at(0,16,0);
+        if(!level.getBlockState(crown).is(Blocks.GOLD_BLOCK)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.GOLD_BLOCK),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
@@ -627,6 +651,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.COBBLESTONE),"V9 landscape supply floor missing");
+        var crown=piece.at(11,22,-14);
+        if(!level.getBlockState(crown).is(Blocks.LANTERN)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.LANTERN),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
@@ -767,6 +799,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.QUARTZ_BLOCK),"V9 landscape supply floor missing");
+        var crown=piece.at(0,36,-6);
+        if(!level.getBlockState(crown).is(Blocks.SEA_LANTERN)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.SEA_LANTERN),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
@@ -908,6 +948,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.GRAVEL),"V9 landscape supply floor missing");
+        var crown=piece.at(-3,10,6);
+        if(!level.getBlockState(crown).is(Blocks.SPRUCE_STAIRS)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.SPRUCE_STAIRS),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
@@ -1070,6 +1118,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.POLISHED_BLACKSTONE),"V9 landscape supply floor missing");
+        var crown=piece.at(13,31,-11);
+        if(!level.getBlockState(crown).is(Blocks.SHROOMLIGHT)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.SHROOMLIGHT),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
@@ -1200,6 +1256,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.DARK_OAK_PLANKS),"V9 landscape supply floor missing");
+        var crown=piece.at(26,22,9);
+        if(!level.getBlockState(crown).is(Blocks.DARK_OAK_FENCE)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.DARK_OAK_FENCE),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
@@ -1357,6 +1421,14 @@ public class BossTests {
         h.assertTrue(level.getBlockEntity(landscape) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity v9Supply && v9Supply.getLootTable()!=null,"V9 landscape supply missing");
         h.assertTrue(level.isEmptyBlock(landscape.above()),"V9 landscape supply lid obstructed");
         h.assertTrue(level.getBlockState(landscape.below()).is(Blocks.GRAY_CONCRETE),"V9 landscape supply floor missing");
+        var crown=piece.at(-10,9,-5);
+        if(!level.getBlockState(crown).is(Blocks.SMOOTH_STONE_SLAB)) {
+            var pos=new ChunkPos(crown);
+            level.getChunk(pos.x,pos.z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        h.assertTrue(level.getBlockState(crown).is(Blocks.SMOOTH_STONE_SLAB),"V10 core silhouette signature missing after serialization");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");

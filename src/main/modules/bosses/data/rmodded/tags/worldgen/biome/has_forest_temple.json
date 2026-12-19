@@ -7,6 +7,10 @@
     "minecraft:flower_forest",
     "minecraft:taiga",
     "minecraft:old_growth_spruce_taiga",
+    "minecraft:old_growth_pine_taiga",
+    "minecraft:jungle",
+    "minecraft:sparse_jungle",
+    "minecraft:bamboo_jungle",
     {
       "id": "#c:is_forest",
       "required": false
