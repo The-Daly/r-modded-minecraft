@@ -14,6 +14,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 public final class GuideModule {
     private GuideModule() {}
+    /** Actual lab placement piece for the opt-in Superflat inspection gallery. */
+    public static net.minecraft.world.level.levelgen.structure.StructurePiece previewLaboratory(net.minecraft.core.BlockPos center,long seed) {
+        return new LabSite(center,seed);
+    }
 
     private static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> SITES =
         net.neoforged.neoforge.registries.DeferredRegister.create(net.minecraft.core.registries.Registries.STRUCTURE_TYPE, RModded.MODID);

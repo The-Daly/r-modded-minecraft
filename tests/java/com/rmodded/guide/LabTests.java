@@ -63,7 +63,12 @@ public class LabTests {
         try {
             var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("laboratory"));
             h.assertTrue(site!=null,"Laboratory not registered");
-            var center=new BlockPos(chunk.getMiddleBlockX(),70,chunk.getMiddleBlockZ());
+            // Match the production site's surface placement rather than burying the
+            // greenhouse at fixed Y=70 in a tall terrain-stack test world.
+            int surface=70;
+            for(int x=-LabSite.R;x<=LabSite.R;x++) for(int z=-LabSite.R;z<=LabSite.R;z++)
+                surface=Math.max(surface,level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,chunk.getMiddleBlockX()+x,chunk.getMiddleBlockZ()+z));
+            var center=new BlockPos(chunk.getMiddleBlockX(),surface,chunk.getMiddleBlockZ());
             var piece=new LabSite(center,0x1ab0L<<2);
             var ctx=StructurePieceSerializationContext.fromLevel(level);
             var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));

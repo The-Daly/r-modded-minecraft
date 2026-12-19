@@ -146,11 +146,13 @@ final class LabSite extends StructurePiece {
                 // Keep all six crops within the center chunk for every quarter-turn.
                 // This avoids crop neighbor updates across partially placed chunks.
                 for(int x=2;x<=7;x++) {
-                    put(x,0,z,FARMLAND);
+                    set(x,0,z,FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE,7));
                     if(!crops.isEmpty()) set(x,1,z,crops.get((int)Math.floorMod(seed+x*7L+z*13L,(long)crops.size())));
                 }
             }
             for(int x=2;x<=7;x++) put(x,0,0,WATER);
+            // Supplemental greenhouse lamps keep the plants viable under nearby forest canopy.
+            for(int x:new int[]{3,6}) for(int z:new int[]{-2,2}) put(x,4,z,SEA_LANTERN);
             for(int x=3;x<=8;x+=5) for(int z:new int[]{-4,4}) put(x,1,z,MOSS_CARPET);
             put(9,1,-4,COMPOSTER);
         }

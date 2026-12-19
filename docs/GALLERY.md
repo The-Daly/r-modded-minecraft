@@ -14,3 +14,6 @@ Use a **new** singleplayer Creative Superflat world, structures off, cheats on, 
 | 477 | 64 | Volcano |
 
 Use the ground Y displayed in chat, plus 8 for a Creative aerial view; the volcano starts higher than default Superflat ground. The gallery is a design tool, not a biome-spawning or multiplayer test. Do not use it in an existing world with buildings at these locations. For future iterations create a new gallery from the new build before testing normal generation.
+
+## Laboratory
+The laboratory is at x270 z360, entrance floor Y=max(flat ground, min build Y+8). Uses the actual LabSite production piece and its greenhouse, research chests, and anomalies. Enter on Normal difficulty with mob spawning enabled. This reserved location is compatible with the proposed Legends gallery grid; consolidate both gallery additions when merging the branches. No normal biome generation changes from gallery placement.
