@@ -74,13 +74,14 @@ public final class CasinoClient {
         if(performer) {
             for(boolean right:new boolean[]{false,true}) {
                 var sculpt=CubeListBuilder.create();
-                for(int iy=0;iy<5;iy++) for(int ix=0;ix<4;ix++) {
-                    float dx=(ix-1.5F)/2.2F,dy=(iy-2F)/2.7F;
+                for(int iy=0;iy<7;iy++) for(int ix=0;ix<6;ix++) {
+                    float dx=(ix-2.5F)/3.2F,dy=(iy-3F)/3.8F;
                     float round=1-dx*dx-dy*dy;
                     if(round<=0) continue;
                     float projection=chestDepth*(float)Math.sqrt(round);
-                    sculpt.texOffs((right?24:20)+ix,22+iy)
-                        .addBox(ix-2F,iy-2F,-projection,0.98F,0.98F,projection+0.15F);
+                    sculpt.texOffs((right?24:20)+(ix*4/6),22+(iy*5/7))
+                        .addBox(-2F+ix*(4F/6F),-2.5F+iy*(5F/7F),-projection,
+                            0.66F,0.70F,projection+0.15F);
                 }
                 torso.addOrReplaceChild(right?"chest_right":"chest_left",sculpt,
                     PartPose.offset(right?2F:-2F,3.8F,-2));
