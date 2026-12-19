@@ -50,6 +50,8 @@ public class VolcanoTests {
             var p=center.offset(dir*r,(r-36)*(dir<0?7:10)/17,0);
             h.assertTrue(level.getBlockState(p).is(Blocks.POLISHED_BLACKSTONE) && level.isEmptyBlock(p.above(2)),"Blocked tunnel");
         }
+        h.assertTrue(level.getBlockState(center.offset(-14,117,-14)).is(Blocks.SHROOMLIGHT),"Missing citadel tower");
+        h.assertTrue(level.getBlockState(center.offset(-9,111,-2)).isAir(),"Blocked summit entrance");
         int ore=0;
         for(int x=-44;x<=44;x++) for(int z=-44;z<=44;z++) for(int y=-2;y<=15;y++)
             if(level.getBlockState(center.offset(x,y,z)).is(VolcanoModule.ORE.get())) ore++;

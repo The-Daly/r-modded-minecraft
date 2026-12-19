@@ -49,7 +49,9 @@ public final class Sloop extends Boat implements Deck.Vessel {
     @Override protected void checkFallDamage(double y,boolean landed,BlockState block,BlockPos pos) { fallDistance=0; }
     @Override public void tick() {
         super.tick();
+        ShipsModule.floatHull(this);
         deck.tick();
         ShipsModule.sail(this,0.010);
     }
 }
+
