@@ -38,11 +38,14 @@ final class District extends StructurePiece {
     final int[] approaches;
     District(BlockPos p,Style style,int variant) { this(p,style,variant,new int[4]); }
     District(BlockPos p,Style style,int variant,int[] approaches) {
-        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-30,p.getY()-6,p.getZ()-30,
-            p.getX()+30,p.getY()+28,p.getZ()+30));
+        this(p,style,variant,approaches,30);
+    }
+    District(BlockPos p,Style style,int variant,int[] approaches,int radius) {
+        super(TownsModule.PIECE.get(),0,new BoundingBox(p.getX()-radius,p.getY()-6,p.getZ()-radius,
+            p.getX()+radius,p.getY()+64,p.getZ()+radius));
         this.style=style;
         this.variant=variant;
-        this.layoutVersion=3;
+        this.layoutVersion=4;
         this.approaches=approaches.clone();
     }
     District(CompoundTag tag) {
@@ -88,6 +91,9 @@ final class District extends StructurePiece {
             for(int y=low;y<=high;y++) put(x,y,z,b);
         }
         void house(int x,int z,int w,int height,boolean cache) {
+            house(x,z,w,height,cache,0);
+        }
+        void house(int x,int z,int w,int height,boolean cache,int laneZ) {
             int front=z<0?1:-1;
             for(int a=-w-1;a<=w+1;a++) for(int b=-4;b<=4;b++) {
                 int u=x+a,v=z+b;
@@ -107,7 +113,7 @@ final class District extends StructurePiece {
                 if(style==Style.FORGE && Math.abs(a)==w+1 && b%2==0) put(u,height+2,v,STONE_BRICKS);
             }
             // Connect every front door to the central lane.
-            for(int step=4;step<Math.abs(z)-1;step++)
+            for(int step=4;step<Math.abs(z-laneZ)-1;step++)
                 for(int a=-1;a<=1;a++) put(x+a,0,z+front*step,style.road);
             put(x-2,1,z+4*front,style.post);
             put(x-2,2,z+4*front,LANTERN);
@@ -241,8 +247,11 @@ final class District extends StructurePiece {
                 }
                 boolean road=Math.abs(z)<=2 || Math.abs(x)<=1 || Math.abs(x)<=5 && Math.abs(z)<=5;
                 put(x,0,z,road?style.road:GRASS_BLOCK);
+                var surface=pos(x,0,z);
+                int canopy=layoutVersion>=4?Math.max(27,world.getHeight(
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,surface.getX(),surface.getZ())-surface.getY()):27;
                 column(x,z,1,14,AIR);
-                if(layoutVersion>=3) for(int y=15;y<=27;y++) {
+                if(layoutVersion>=3) for(int y=15;y<=canopy;y++) {
                     var p=pos(x,y,z);
                     if(!clip.isInside(p)) continue;
                     var state=world.getBlockState(p);
@@ -370,9 +379,9 @@ final class District extends StructurePiece {
                 var outside=pos(sx,0,sz);
                 var facing=Direction.getNearest(outside.getX()-origin.getX(),0,outside.getZ()-origin.getZ());
                 if(delta<0) facing=facing.getOpposite();
-                for(int step=26;step<=30;step++) {
-                    int rise=Math.round(delta*(step-25)/5.0f);
-                    int previous=Math.round(delta*(step-26)/5.0f);
+                for(int step=radius-4;step<=radius;step++) {
+                    int rise=Math.round(delta*(step-radius+5)/5.0f);
+                    int previous=Math.round(delta*(step-radius+4)/5.0f);
                     for(int lane=-2;lane<=2;lane++) {
                         int x=sx*step+sz*lane, z=sz*step+sx*lane;
                         for(int y=-1;y<rise;y++) put(x,y,z,COBBLESTONE);
@@ -401,6 +410,55 @@ final class District extends StructurePiece {
                         put(x,1,z,style==Style.FORGE?STONE_BRICK_WALL:OAK_LEAVES);
                 }
             }
+            if(layoutVersion>=4 && radius>=48) largeQuarter();
+        }
+
+        void largeQuarter() {
+            // Broad, connected avenues and sidewalks, with small landscaped blocks between them.
+            for(int x=-45;x<=45;x++) for(int z=-45;z<=45;z++) {
+                int a=Math.abs(x),b=Math.abs(z);
+                if(a<=30 && b<=30) continue;
+                boolean avenue=a<=3 || b<=3;
+                boolean cross=Math.abs(a-24)<=2 || Math.abs(b-30)<=2;
+                boolean ring=Math.abs(a-44)<=2 || Math.abs(b-44)<=2;
+                if(avenue || cross || ring) {
+                    boolean curb=a==3 || b==3 || a==22 || a==26 || b==28 || b==32 || a==42 || a==46 || b==42 || b==46;
+                    put(x,0,z,curb?SMOOTH_STONE:avenue?BRICKS:style.road);
+                }
+            }
+            for(int side:new int[]{-1,1}) {
+                for(int x:new int[]{-35,-13,13,35}) {
+                    house(x,side*37,4,4+Math.floorMod(x+variant+side,3),false,side*30);
+                    // Front gardens with low edging and individual door lamps.
+                    for(int a=-3;a<=3;a++) if(Math.abs(a)>1) {
+                        put(x+a,0,side*33,COARSE_DIRT);
+                        put(x+a,1,side*33,(a+variant)%2==0?POPPY:DANDELION);
+                    }
+                    column(x+5,side*33,1,3,OAK_FENCE);
+                    put(x+5,4,side*33,LANTERN);
+                }
+                for(int z:new int[]{-15,15}) {
+                    // Outer homes and shops front onto their own local lanes, not the central plaza.
+                    house(side*35,z,4,5,false,0);
+                    for(int x=side*31;Math.abs(x)<=39;x+=side) put(x,0,z/3,BRICKS);
+                }
+                for(int z:new int[]{-23,23}) {
+                    int x=side*36;
+                    for(int a=-4;a<=4;a++) for(int b=-3;b<=3;b++) {
+                        put(x+a,0,z+b,a==0?WATER:FARMLAND);
+                        if(a!=0) put(x+a,1,z+b,(variant&8)==0?WHEAT:CARROTS);
+                    }
+                    for(int a=-4;a<=4;a++) {
+                        put(x+a,1,z-4,OAK_FENCE);
+                        put(x+a,1,z+4,OAK_FENCE);
+                    }
+                }
+                for(int z:new int[]{-44,44}) for(int x:new int[]{-20,20}) {
+                    column(x,z,1,4,style.post);
+                    put(x,5,z,LANTERN);
+                }
+            }
         }
     }
 }
+
