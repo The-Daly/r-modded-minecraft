@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Expanded Concept A and dungeon detail kit",
-  "task": "ACTIVE: expanded Concept A #75 production compile succeeded; standard tests flagged overly strict forest terrain and covered stern marker. Correction 2e6ab98c pushed, exact CI pending. Detail Kit A approval requested; no playtest ZIP yet.",
+  "updated": "Dec 19, 2026 · Architecture V3 distinct dungeon layouts",
+  "task": "ACTIVE: #75 V3 redesigned nine distinct floor plans and added two exploration supply chests per dungeon. Offline block replay reached all nine boss anchors. Exact server CI pending. Detail Kit A approved; custom art and larger multi-story builds remain. No new ZIP.",
   "groups": {
     "Peppers": [
       [
@@ -375,12 +375,12 @@
       [
         "Dungeon architecture concept review",
         4,
-        "Sam approved all nine original designs. Concept A is the visual target, actual dungeon redesign not yet implemented."
+        "All nine Concept A designs approved; V3 replaces repetitive courtyard plans."
       ],
       [
         "Dungeon architecture implementation",
         2,
-        "#75 expanded all nine in production, six land bounding footprints 43×43, rooms and tiered structures, gallery uses actual pieces; code-derived visual preview generated. Runtime and reference-level polish remain."
+        "V3 pushed to #75: distinct building geometry, 18 extra exploration chests, all nine routes pass offline replay; exact CI and client art review pending."
       ],
       [
         "Thematic Biomes O’ Plenty dungeon placement",
@@ -389,8 +389,13 @@
       ],
       [
         "Custom dungeon art and signage",
+        2,
+        "Detail Kit A approved by Sam. Vanilla geometry accents in V3; dedicated custom signage assets remain."
+      ],
+      [
+        "Larger multi-level reference fidelity",
         1,
-        "Detail Kit A presented for approval: 18 original concepts for carved tiles, standards, signs and screens. No custom assets implemented yet."
+        "Next: expand footprints, meaningful upper/lower routes, intricate reference-level silhouette and Detail Kit A signage; adjust gallery and terrain budget intentionally."
       ]
     ],
     "Project REMMY lore": [
@@ -564,13 +569,22 @@
     "dungeon_architecture_approval": "all nine approved by Sam, Dec 19, 2026",
     "dungeon_architecture_pr": 75,
     "dungeon_architecture_branch": "feature/legends-dungeon-architecture",
-    "dungeon_architecture_revision": "2e6ab98c1eccb42a7b5c7cba177feebdbaf3d553",
+    "dungeon_architecture_revision": "c733f3bad2fc01e728306d57cfeeb6864be1e6d2",
     "dungeon_architecture_ci_result": "pending",
-    "dungeon_architecture_ci": null,
+    "dungeon_architecture_ci": 50462115649,
     "dungeon_architecture_previous_ci": 50460675171,
-    "dungeon_architecture_previous_ci_result": "failure"
+    "dungeon_architecture_previous_ci_result": "failure",
+    "dungeon_detail_kit_approval": "Sam approved Detail Kit A Dec 19, 2026",
+    "dungeon_layout_v3_replay": "9/9 boss routes found; 18/18 supply chest positions replayed; actual NeoForge CI pending"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Architecture V3: unique dungeon routes",
+      "state": "In validation",
+      "detail": "Nine floor plans, two supply chests each, saved prior versions retained. Offline route replay 9/9. Exact server CI pending; no ZIP.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/75"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Legends and laboratory combined playtest",
