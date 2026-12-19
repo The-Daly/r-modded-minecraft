@@ -1,0 +1,199 @@
+"""Original textures for Legends & Dungeons bosses and trophies.  Run: python tools/boss_art.py"""
+import random
+from pathlib import Path
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1] / 'src/main/modules/bosses/assets/rmodded'
+
+
+def hollow_guardian():
+    rng = random.Random(1213)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    bark = [(74, 52, 34), (86, 62, 40), (62, 44, 29), (98, 72, 46)]
+    moss = [(70, 104, 46), (88, 126, 54), (56, 86, 38)]
+    for y in range(64):
+        for x in range(64):
+            c = bark[(x // 2 + y * 3 + rng.randint(0, 1)) % len(bark)]
+            if (y % 7 == 0 and rng.random() < 0.6):
+                c = (50, 35, 24)  # bark grain
+            if rng.random() < 0.16 or (y < 8 and rng.random() < 0.5):
+                c = moss[rng.randrange(len(moss))]
+            px[x, y] = c + (255,)
+    # Hollow face: dark cavity with glowing eyes (head front is x 8..15, y 8..15).
+    for y in range(10, 16):
+        for x in range(9, 15):
+            px[x, y] = (26, 18, 12, 255)
+    for x in (10, 13):
+        px[x, 11] = (214, 255, 120, 255)
+        px[x + 1, 11] = (170, 230, 90, 255)
+    for x in range(10, 14):
+        px[x, 14] = (40, 28, 18, 255)
+    # Hat layer (x 32..63, y 0..15): leave transparent except a mossy crown.
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):
+        px[x, 7] = moss[x % 3] + (255,)
+    # Glowing heart knot on the chest (body front x 20..27, y 20..31).
+    for (x, y) in [(23, 23), (24, 23), (23, 24), (24, 24), (22, 24), (25, 24), (23, 25), (24, 25)]:
+        px[x, y] = (196, 240, 104, 255)
+    (ROOT / 'textures/entity').mkdir(parents=True, exist_ok=True)
+    im.save(ROOT / 'textures/entity/hollow_guardian.png')
+
+
+def heartwood():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6.5:
+                ring = int(d) % 2
+                px[x, y] = ((112, 78, 46) if ring else (138, 98, 58)) + (255,)
+            if d < 2.6:
+                px[x, y] = (196, 240, 104, 255)
+            if 6.5 <= d < 7.4:
+                px[x, y] = (40, 28, 18, 255)
+    (ROOT / 'textures/item').mkdir(parents=True, exist_ok=True)
+    im.save(ROOT / 'textures/item/hollow_heartwood.png')
+
+
+def goblin_king():
+    rng = random.Random(4417)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    skin = [(92, 128, 60), (104, 140, 66), (84, 116, 54)]
+    robe = [(112, 34, 40), (128, 42, 46), (98, 28, 34)]
+    for y in range(64):
+        for x in range(64):
+            if y < 16:
+                c = skin[rng.randrange(3)]
+            elif y < 32 and 16 <= x < 40:
+                c = robe[rng.randrange(3)]
+            elif y < 32 and x < 16:
+                c = (70, 52, 38) if rng.random() < 0.8 else (56, 40, 30)  # legs
+            else:
+                c = skin[rng.randrange(3)] if x >= 40 else robe[rng.randrange(3)]
+            px[x, y] = c + (255,)
+    for x in range(20, 28):
+        px[x, 26] = (214, 170, 60, 255)  # gold belt
+    for x in (10, 13):
+        px[x, 11] = (250, 214, 60, 255)  # eyes
+    for x in range(10, 14):
+        px[x, 14] = (40, 30, 20, 255)
+    px[9, 12] = px[14, 12] = (70, 100, 44, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):  # crown band on the hat layer front
+        px[x, 8] = (230, 186, 64, 255)
+        if x % 2 == 0:
+            px[x, 7] = (250, 214, 90, 255)
+    (ROOT / 'textures/entity').mkdir(parents=True, exist_ok=True)
+    im.save(ROOT / 'textures/entity/goblin_king.png')
+
+
+def crown():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for x in range(2, 14):
+        for y in range(9, 13):
+            px[x, y] = (214, 170, 60, 255) if y != 12 else (170, 128, 40, 255)
+    for x in (2, 5, 8, 11, 13):
+        for y in range(5, 9):
+            px[x, y] = (230, 186, 64, 255)
+    px[7, 10] = (200, 40, 50, 255)
+    px[4, 10] = px[10, 10] = (60, 120, 210, 255)
+    im.save(ROOT / 'textures/item/goblin_crown.png')
+
+
+def pharaoh():
+    rng = random.Random(907)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    wrap = [(206, 192, 156), (190, 176, 140), (220, 208, 172), (176, 160, 124)]
+    for y in range(64):
+        for x in range(64):
+            c = wrap[(y + rng.randint(0, 2)) % len(wrap)]
+            if y % 3 == 0 and rng.random() < 0.5:
+                c = (150, 134, 100)  # bandage seams
+            px[x, y] = c + (255,)
+    for x in range(9, 15):  # dark face slit
+        for y in range(10, 13):
+            px[x, y] = (30, 24, 18, 255)
+    px[10, 11] = px[13, 11] = (90, 220, 230, 255)  # glowing eyes
+    for x in range(20, 28):  # gold collar
+        px[x, 20] = (214, 170, 60, 255)
+        px[x, 21] = (40, 90, 170, 255) if x % 2 else (214, 170, 60, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(40, 48):  # striped headdress band on the hat layer
+        for y in range(8, 10):
+            px[x, y] = (214, 170, 60, 255) if (x + y) % 2 else (40, 90, 170, 255)
+    im.save(ROOT / 'textures/entity/forgotten_pharaoh.png')
+
+
+def scarab():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(3, 14):
+        for x in range(4, 12):
+            if ((x - 7.5) / 4) ** 2 + ((y - 8.5) / 5.5) ** 2 <= 1:
+                px[x, y] = (214, 170, 60, 255) if x != 7 and x != 8 else (170, 128, 40, 255)
+    for (x, y) in [(3, 6), (12, 6), (3, 10), (12, 10), (6, 2), (9, 2)]:
+        px[x, y] = (140, 100, 30, 255)
+    px[6, 5] = px[9, 5] = (40, 90, 170, 255)
+    im.save(ROOT / 'textures/item/golden_scarab.png')
+
+
+def knight():
+    rng = random.Random(3307)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    steel = [(108, 112, 120), (92, 96, 104), (124, 128, 136), (80, 84, 92)]
+    for y in range(64):
+        for x in range(64):
+            c = steel[(x + y + rng.randint(0, 1)) % len(steel)]
+            if rng.random() < 0.08:
+                c = (120, 72, 50)  # rust
+            px[x, y] = c + (255,)
+    for x in range(8, 16):  # visor slit
+        px[x, 11] = (16, 16, 20, 255)
+    px[10, 11] = px[13, 11] = (150, 200, 255, 255)  # spectral eyes
+    for y in range(20, 32):  # tattered tabard
+        for x in range(21, 27):
+            px[x, y] = (70, 30, 36, 255) if rng.random() > 0.15 else (0, 0, 0, 0)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(42, 46):  # plume
+        px[x, 0] = px[x, 1] = (150, 30, 40, 255)
+    im.save(ROOT / 'textures/entity/fallen_knight.png')
+
+
+def sigil():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            if y < 9 or abs(x - 7.5) < (14 - y) * 0.9:
+                px[x, y] = (120, 124, 132, 255)
+    for y in range(4, 12):
+        px[7, y] = px[8, y] = (150, 30, 40, 255)
+    for x in range(5, 11):
+        px[x, 6] = (150, 30, 40, 255)
+    im.save(ROOT / 'textures/item/fallen_sigil.png')
+
+
+if __name__ == '__main__':
+    knight()
+    sigil()
+    pharaoh()
+    scarab()
+    hollow_guardian()
+    heartwood()
+    goblin_king()
+    crown()
+    print('wrote boss textures')
