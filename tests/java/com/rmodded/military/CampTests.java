@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.world.level.storage.loot.*;
 import net.minecraft.world.level.storage.loot.parameters.*;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.*;
@@ -335,7 +336,7 @@ public class CampTests {
                     } else h.assertTrue(!chest.isEmpty(),"Empty supplies");
                 }
             }
-            h.assertTrue(caches==(fort?5:1) && armories==(fort?2:0),"Incorrect loot distribution");
+            h.assertTrue(caches==(fort?5:3) && armories==(fort?2:1),"Incorrect loot distribution");
             h.assertTrue(level.getBlockState(center.above()).is(Blocks.CAMPFIRE),"Missing fire");
             if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
                 var guards=level.getEntitiesOfClass(Marine.class,new net.minecraft.world.phys.AABB(center).inflate(17),Marine::stationed);
@@ -373,6 +374,154 @@ public class CampTests {
             }
         }
         h.assertTrue(found,"No valid Overworld outpost candidate for seed "+seed);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void regionalFactions(GameTestHelper h) {
+        for(var faction:MarineFaction.KNOWN) {
+            h.assertTrue(MarineFaction.byIndex(MarineFaction.index(faction)).equals(faction),"Faction index round trip failed");
+            var seen=new java.util.HashSet<net.minecraft.world.item.Item>();
+            for(var role:MarineRole.values()) {
+                var item=FactionEquipment.primary(faction,role,Marine.Mood.HOSTILE,1);
+                h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("rmodded"),"Non-custom faction equipment");
+                seen.add(item);
+            }
+            h.assertTrue(seen.size()>=4,"Faction loadout lacks variety");
+            for(var mood:Marine.Mood.values()) {
+                var name=Marine.squadName(faction,mood).getContents();
+                h.assertTrue(name instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && net.minecraft.locale.Language.getInstance().has(t.getKey()),"Missing squad name for "+faction+" "+mood);
+            }
+        }
+        h.assertTrue(MarineFaction.index(ResourceLocation.parse("rmodded:future_faction"))==0,"Unknown faction must render as baseline");
+        h.assertTrue(MarineFaction.textureStem(0).equals("marine_"),"American textures changed");
+        var counts=new java.util.HashMap<String,Integer>();
+        for(int roll=0;roll<100;roll++) for(int region=0;region<3;region++) {
+            var f=MarineFaction.choose(region==1,region==2,roll);
+            h.assertTrue(MarineFaction.KNOWN.contains(f),"Unknown regional faction");
+            counts.merge(region+":"+f.getPath(),1,Integer::sum);
+        }
+        h.assertTrue(counts.getOrDefault("0:american",0)==70,"Temperate patrols should stay mostly American");
+        h.assertTrue(counts.getOrDefault("1:russian_expeditionary",0)==55,"Cold regions favour the expeditionary force");
+        h.assertTrue(counts.getOrDefault("2:free_company",0)==50,"Dry regions favour the free company");
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded")
+    public static void factionDeploymentSync(GameTestHelper h) {
+        for(var faction:MarineFaction.KNOWN) for(var role:MarineRole.values()) {
+            var marine=MilitaryModule.MARINE.get().create(h.getLevel());
+            marine.deployClass(java.util.UUID.randomUUID(),faction,Marine.Mood.TOLL,null,0,role,2);
+            h.assertTrue(marine.factionIndex()==MarineFaction.index(faction),"Uniform index not synced");
+            h.assertTrue(marine.getMainHandItem().is(FactionEquipment.primary(faction,role,Marine.Mood.TOLL,2)),"Wrong faction equipment");
+            var copy=MilitaryModule.MARINE.get().create(h.getLevel());
+            copy.load(marine.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            h.assertTrue(copy.faction().equals(faction) && copy.factionIndex()==marine.factionIndex(),"Faction lost after reload");
+            h.assertTrue(copy.getMainHandItem().is(marine.getMainHandItem().getItem()),"Equipment lost after reload");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void headquartersCompound(GameTestHelper h) {
+        var level=h.getLevel();
+        var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        boolean previous=rule.get();
+        rule.set(true,level.getServer());
+        try {
+            var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("headquarters"));
+            h.assertTrue(site!=null,"Headquarters structure not registered");
+            var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+            var chunk=new ChunkPos(origin.x+12,origin.z+12);
+            var center=new BlockPos(chunk.getMiddleBlockX(),80,chunk.getMiddleBlockZ());
+            var piece=new Compound(center,0x5eedL<<4);
+            var ctx=StructurePieceSerializationContext.fromLevel(level);
+            var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+            var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+            h.assertTrue(saved!=null && saved.isValid(),"Headquarters did not survive save");
+            // Fully load every chunk first so guards spawned into it are tracked like in real generation.
+            for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) level.getChunk(chunk.x+x,chunk.z+z);
+            for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) {
+                var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+                var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
+                saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
+            }
+            var gate=piece.gate();
+            int sealed=0;
+            for(var p:BlockPos.betweenClosed(gate.minX(),gate.minY(),gate.minZ(),gate.maxX(),gate.maxY(),gate.maxZ()))
+                if(level.getBlockState(p).is(Compound.GATE)) sealed++;
+            h.assertTrue(sealed==9,"Vault gate not sealed: "+sealed);
+            int vaults=0;
+            for(var p:BlockPos.betweenClosed(center.offset(-Compound.R,0,-Compound.R),center.offset(Compound.R,8,Compound.R)))
+                if(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
+                    && chest.getLootTable()!=null && chest.getLootTable().location().equals(RModded.id("chests/hq_vault"))) {
+                    vaults++;
+                    chest.unpackLootTable(null);
+                    boolean gun=false;
+                    for(int i=0;i<27;i++) gun|=chest.getItem(i).getItem() instanceof com.rmodded.guns.Arsenal.Gun;
+                    h.assertTrue(gun,"Vault missing a modern weapon");
+                }
+            h.assertTrue(vaults==2,"Expected two vault chests, found "+vaults);
+            h.assertTrue(piece.getBoundingBox().getXSpan()==65,"HQ footprint not expanded");
+            h.assertTrue(level.getBlockState(piece.at(32,5,0)).is(Blocks.IRON_BARS),"Missing perimeter fence");
+            int supply=0;
+            for(var p:BlockPos.betweenClosed(center.offset(-32,1,-32),center.offset(32,8,32)))
+                if(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity) supply++;
+            h.assertTrue(supply>=14,"Missing distributed HQ loot: "+supply);
+            if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+                var area=new net.minecraft.world.phys.AABB(center).inflate(Compound.R+2);
+                var guards=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                    .filter(e->e instanceof Marine m && m.stationed() && area.contains(e.position())).map(e->(Marine)e).toList();
+                h.assertTrue(guards.size()==Compound.GARRISON,"Wrong garrison size "+guards.size()+" "+guards.stream().map(m->m.role()+"@"+m.blockPosition().subtract(center).toShortString()).toList());
+                var faction=piece.faction(level);
+                h.assertTrue(guards.stream().allMatch(m->m.faction().equals(faction)),"Mixed garrison factions");
+                var commanders=guards.stream().filter(m->m.vault()!=null).toList();
+                h.assertTrue(commanders.size()==1 && commanders.getFirst().role()==MarineRole.OFFICER,"Need exactly one commander");
+                var commander=commanders.getFirst();
+                h.assertTrue(commander.getMaxHealth()>=80,"Commander not hardened");
+                var copy=MilitaryModule.MARINE.get().create(level);
+                copy.load(commander.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+                h.assertTrue(gate.equals(copy.vault()) && copy.getMaxHealth()==commander.getMaxHealth(),"Commander lost vault or bonus on reload");
+                commander.kill();
+                for(var p:BlockPos.betweenClosed(gate.minX(),gate.minY(),gate.minZ(),gate.maxX(),gate.maxY(),gate.maxZ()))
+                    h.assertTrue(level.getBlockState(p).isAir(),"Vault gate still closed at "+p);
+                h.assertTrue(level.getBlockState(piece.at(-4,2,Compound.GATE_Z)).is(Compound.GATE),"Commander death removed vault wall");
+                h.assertTrue(Marine.openVault(level,gate)==0,"Opening twice should do nothing");
+                guards.forEach(Marine::discard);
+            }
+        } finally {
+            rule.set(previous,level.getServer());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void headquartersOverworldSite(GameTestHelper h) {
+        var level=h.getLevel();
+        var registry=level.registryAccess();
+        var hq=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id("headquarters"));
+        var set=registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id("headquarters"));
+        var spread=(RandomSpreadStructurePlacement)set.placement();
+        h.assertTrue(spread.spacing()>=48,"Headquarters must stay rarer than outposts");
+        var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
+                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var generator=new NoiseBasedChunkGenerator(biomes,settings);
+        for(long seed:new long[]{170126L,824913L,419207L}) {
+            boolean found=false;
+            var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
+            for(int x=-6;x<=6 && !found;x++) for(int z=-6;z<=6 && !found;z++) {
+                var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
+                var start=hq.generate(registry,generator,biomes,random,level.getStructureManager(),
+                        seed,chunk,0,level,hq.biomes()::contains);
+                if(start.isValid()) {
+                    System.out.println("Headquarters natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
+                    found=true;
+                }
+            }
+            h.assertTrue(found,"No valid Overworld headquarters candidate for seed "+seed);
         }
         h.succeed();
     }

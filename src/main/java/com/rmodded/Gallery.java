@@ -41,14 +41,15 @@ public final class Gallery {
                 }
                 var jobs=new ArrayDeque<Runnable>();
                 for(int i=0;i<4;i++) {
-                    int x=80+i*144;
+                    int x=64+i*102;
                     queue(level,jobs,com.rmodded.towns.TownsModule.preview(new BlockPos(x,y,64),i,i*32));
-                    queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(x,y,208),false,((long)i<<8)+16));
+                    queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(64+i*38,y,134),false,((long)i<<8)+16));
                 }
-                queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(656,y,208),true,16));
-                queue(level,jobs,com.rmodded.volcano.VolcanoModule.preview(new BlockPos(800,Math.max(y,level.getMinBuildHeight()+12),64)));
+                queue(level,jobs,com.rmodded.military.MilitaryModule.preview(new BlockPos(216,y,134),true,16));
+                queue(level,jobs,com.rmodded.volcano.VolcanoModule.preview(new BlockPos(477,Math.max(y,level.getMinBuildHeight()+12),64)));
+                queue(level,jobs,com.rmodded.military.MilitaryModule.previewHeadquarters(new BlockPos(270,y,150),16));
                 jobs.add(()->{level.setBlock(marker,Blocks.LODESTONE.defaultBlockState(),3);
-                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x80,224,368,512 z64. Camps: same x at z208. Fort: 656,208. Volcano: 800,64. Ground Y: "+y),false);});
+                    source.sendSuccess(()->Component.literal("Gallery ready! Towns: x64,166,268,370 z64. Camps: x64,102,140,178 z134. Fort: 216,134. HQ: 270,150. Volcano: 477,64. Ground Y: "+y),false);});
                 JOBS.put(server,jobs);
                 source.sendSuccess(()->Component.literal("Building the gallery in small batches. Stay in this world until the ready message."),false);
                 return 1;
