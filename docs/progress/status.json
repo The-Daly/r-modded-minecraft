@@ -115,18 +115,18 @@
       ],
       [
         "Traveling peddler",
-        0,
-        "Create routes and stock"
+        2,
+        "Pepper Peddler visits (one at a time, configurable), sells ammo, rare seeds, Cinderite and charts to the nearest HQ and battleship. In-game check pending"
       ],
       [
         "Quests",
-        0,
-        "Save per-player objectives"
+        2,
+        "Daily delivery request per stall vendor (sneak-use), fixed per vendor and day, pays Money. In-game check pending"
       ],
       [
         "Friendship",
-        0,
-        "Unlock helpers through reputation"
+        2,
+        "Per-player friendship on each vendor: Friend at 10, Ally at 25; adds vanilla reputation for discounts and daily Ally gifts. In-game check pending"
       ]
     ],
     "Military": [

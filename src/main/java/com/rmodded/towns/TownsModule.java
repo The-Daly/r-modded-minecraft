@@ -28,14 +28,31 @@ public final class TownsModule {
     static final DeferredHolder<StructureType<?>, StructureType<Town>> TYPE = TYPES.register("town", () -> () -> Town.CODEC);
     static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("district", () -> (context,tag) -> new District(tag));
 
+    private static final net.neoforged.neoforge.common.ModConfigSpec.Builder CONFIG = new net.neoforged.neoforge.common.ModConfigSpec.Builder();
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue PEDDLER_ENABLED = CONFIG.define("peddlerEnabled", true);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue PEDDLER_INTERVAL = CONFIG.defineInRange("peddlerCheckTicks", 6000, 1200, 72000);
+    static final net.neoforged.neoforge.common.ModConfigSpec.DoubleValue PEDDLER_CHANCE = CONFIG.defineInRange("peddlerChancePerCheck", 0.2, 0, 1);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue PEDDLER_STAY = CONFIG.defineInRange("peddlerStayTicks", 36000, 2400, 120000);
+
     public static void init(IEventBus modBus, ModContainer container) {
         TYPES.register(modBus);
         PIECES.register(modBus);
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, CONFIG.build(), "rmodded-towns-server.toml");
+        NeoForge.EVENT_BUS.addListener(Peddler::tick);
         NeoForge.EVENT_BUS.addListener(TownsModule::interact);
     }
 
     private static void interact(PlayerInteractEvent.EntityInteract event) {
-        if (event.getLevel().isClientSide() || event.getEntity().isSecondaryUseActive()) return;
+        if (event.getLevel().isClientSide()) return;
+        if (event.getEntity().isSecondaryUseActive()) {
+            // Sneak-use a stall vendor for town requests and friendship.
+            if (event.getTarget() instanceof Villager vendor
+                    && Requests.handle(vendor, event.getEntity(), event.getLevel().getDayTime())) {
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                event.setCanceled(true);
+            }
+            return;
+        }
         if (event.getTarget() instanceof Villager vendor && Market.refresh(vendor, event.getLevel().getDayTime())) return;
         if (event.getTarget() instanceof Villager v && !v.isBaby()
                 && v.getVillagerData().getProfession() == VillagerProfession.FARMER) {
