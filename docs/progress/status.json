@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 18, 2026",
-  "task": "Test build #261 together on a fresh world. Check journals, trades, cargo and patrols after reconnecting.",
+  "updated": "Dec 18, 2026 · Modern HQ build 87639229",
+  "task": "NEXT: civilian population art + organic village layouts; review Sean's separately validated branches. Latest playtest CI 60/60 + 60/60. Scores track milestone progress, not a promise of release readiness.",
   "groups": {
     "Peppers": [
       [
@@ -17,23 +17,33 @@
         "Wild seeds",
         3,
         "Check grass and mob drops in survival"
+      ],
+      [
+        "3D pepper assets and organized creative tab",
+        3,
+        "Candidate #67; check icons, crop harvesting and trade in survival."
       ]
     ],
     "Volcanoes": [
       [
-        "Crater and tunnels",
+        "Crater, tunnels and spiral",
         3,
-        "Find both entrances in a fresh survival world"
+        "#67: lava limited to the bottom basin; climb after lava updates in a fresh world."
       ],
       [
-        "Spiral and lava lake",
+        "Tiered encounters and loot",
         3,
-        "Climb the ledge together without placing blocks"
+        "#67: mobs and chests along the ascent; check pacing and loot in survival."
+      ],
+      [
+        "Summit citadel and Ash Marshal",
+        3,
+        "#67: original fire boss skin and summit room; verify fight and visuals."
       ],
       [
         "Cinderite",
         3,
-        "Mine and craft together on the server"
+        "Mine and craft together; check appearance and balance."
       ]
     ],
     "Creatures": [
@@ -71,18 +81,33 @@
         "Gargoyle",
         3,
         "Watch a daylight and dusk transition"
+      ],
+      [
+        "Mutated wildlife",
+        3,
+        "Separate branch feature/mutated-wildlife (CI 50424726709 passed); merge safely and test natural spawning."
       ]
     ],
     "Ships": [
       [
-        "Sloop",
+        "Sloop and galleon models",
         3,
-        "Cargo and fitting regression build passed; verify both deck chests, furnace menus and riders together"
+        "#67: enlarged hulls, seats and waterline; retest in deep water."
       ],
       [
-        "Galleon",
+        "Cargo and equipment",
         3,
-        "Cargo and fitting regression build passed; verify 162 slots, loaded handling and cannon aim together"
+        "Deck chests, fittings and galleon hold; check reload and two riders."
+      ],
+      [
+        "Buoyancy and recovery",
+        3,
+        "#67: sinking correction passed server tests; live boat behavior not confirmed."
+      ],
+      [
+        "Ship upgrade and combat polish",
+        2,
+        "Existing fittings; tune controls, storage and equipment after playtest."
       ]
     ],
     "Weather": [
@@ -99,179 +124,147 @@
     ],
     "Towns": [
       [
-        "Pepper sales",
+        "Pepper markets and daily stock",
         3,
-        "Trade Revival Money between players"
+        "#67: shared currency and vendors; test trade between both players."
       ],
       [
-        "Merchant booth",
+        "Four town styles and large quarters",
         3,
-        "Trade pepper earnings at both stalls and verify shared daily stock together"
+        "#67: larger market streets, plazas and forest clearing."
       ],
       [
-        "Town generation",
+        "Terrain-aware entrances and stairs",
         3,
-        "Explore four town styles together and check paths, loot and terrain"
+        "#67: slope and vegetation checks; inspect BOP fresh chunks."
       ],
       [
-        "Traveling peddler",
+        "Organic randomized house placement",
         0,
-        "Create routes and stock"
+        "NEXT: seeded offsets, varied facing, non-grid streets, safe setbacks, terrain-following lots and unique interiors."
       ],
       [
-        "Quests",
-        0,
-        "Save per-player objectives"
+        "Traveling peddlers",
+        3,
+        "Branch feature/towns-quests; CI passed separately, not in #67."
       ],
       [
-        "Friendship",
-        0,
-        "Unlock helpers through reputation"
+        "Daily requests and friendship",
+        3,
+        "Branch feature/towns-quests; CI passed separately, not in #67."
       ]
     ],
     "Military": [
       [
-        "Marines",
+        "Squads, factions and dispositions",
         3,
-        "Verify shared passage, street navigation and helmet colors together"
+        "#67: faction logic and personal passage indicators; test recognition and trade."
       ],
       [
-        "Camps and forts",
+        "4–6 troop camps and forts",
         3,
-        "Check uniforms, guard paths and both armory chests together"
+        "#67: multiple layouts, muted camo, barracks, armed sentries; inspect all variants."
       ],
       [
-        "Battleship",
-        0,
-        "Generate boardable ships with loot"
+        "Modern 65×65 headquarters",
+        3,
+        "#67: 16 troops including commander, vault and loot; fresh-world site tests passed."
       ],
       [
-        "Extensible factions",
-        1,
-        "Faction persistence, role profiles and opt-in deployment tests passed in run 50384481286; original art and natural deployment pending"
-      ],
-      [
-        "Army compositions",
-        1,
-        "Opt-in natural roster integration and placement tests passed run 50387727362; terrain playtesting pending"
+        "Original woodland soldier models",
+        3,
+        "#67: high-detail skins, helmet and attached gear with bands; check animations and clipping."
       ],
       [
         "Officer reinforcements",
         3,
-        "Live arrival and reload tests passed. Test opt-in waves with both players."
+        "Automated arrival and persistence tests; opt-in multiplayer test still needed."
       ],
       [
-        "Headquarters",
-        0,
-        "Rare landmark compound, vault and endgame encounter"
+        "Boardable battleships",
+        3,
+        "Branch feature/military-battleships; CI passed separately, not in #67."
       ],
       [
-        "Original uniforms",
-        0,
-        "American woodland gear and rank insignia"
+        "Additional faction visuals",
+        1,
+        "Separate faction identities exist; additional faction models and textures still need refinement."
       ]
     ],
     "Guide": [
       [
-        "First login",
+        "First-login guide and existing chapters",
         3,
-        "Check delivery after reconnect"
+        "Check guide delivery, recipes, page fit and sharing."
       ],
       [
-        "Pepper and trade pages",
+        "Arsenal and creative catalog",
         3,
-        "Open all recipes on both clients"
+        "#67: categorized creative items; verify guide matches final controls."
       ],
       [
-        "Volcano chapter",
-        3,
-        "Open the three Cinderite recipes in Patchouli"
-      ],
-      [
-        "Remaining chapters",
-        0,
-        "Guns and camps documented. Cover quests, friendship and battleships as they ship."
+        "New mechanics documentation",
+        2,
+        "Update chapters as uncombined systems land; manual verification pending."
       ]
     ],
     "Guns": [
       [
-        "Flintlock",
+        "Shared arsenal and ammo",
         3,
-        "Check one-shot controls"
+        "#67: modern and legacy items, recipes, shared ammo and repair."
       ],
       [
-        "Musket",
+        "V6 weapon, grenade and knife models",
         3,
-        "Check range and cooldown"
+        "#67: original game assets; user visual refinements ongoing."
       ],
       [
-        "Blunderbuss",
+        "ADS, scope and recoil",
         3,
-        "Check close-range spread"
+        "#67: left-click fire, right-click aim; scopes working in prior playtest, check arms and sight alignment."
       ],
       [
-        "Harrier and Sentinel",
+        "First-person arms",
         3,
-        "Compare pistol and rifle handling"
+        "#67: smaller repositioned arms; requires client screenshot acceptance."
       ],
       [
-        "Longwatch",
+        "Projectile appearance and effects",
         3,
-        "Check sniper sight lines"
+        "#67: reduced arrow-like obstruction; game projectile presentation needs client verification."
       ],
       [
-        "Bowie and brass knuckles",
-        3,
-        "Verify melee reach and damage"
+        "Range and survival damage balance",
+        2,
+        "Range changes exist; final survival balance and cross-mod boss protections remain open."
       ],
       [
-        "Grenades and smoke",
+        "Additional launchers and scope branch",
         3,
-        "Check cover and smoke on both clients"
-      ],
-      [
-        "Fleet Rounds",
-        3,
-        "Craft together and check ammo consumption"
+        "Branch feature/modern-scopes includes separate launcher/scope code; CI passed, integration not confirmed."
       ]
     ],
     "World compatibility": [
       [
-        "Biome selector audit",
-        1,
-        "Shared tags and runtime height guards audited; resolved structure biome coverage test passed"
+        "BOP/Terralith/Tectonic server integration",
+        3,
+        "#67: 60/60 required tests with terrain stack; fresh multi-seed exploration needed."
       ],
       [
-        "Structures and habitats",
-        2,
-        "Placement checks passed. Inspect fresh chunks and structure overlap."
+        "Structure spacing and terrain integration",
+        3,
+        "Candidate placement tests passed; forest edges, slope, water and overlaps need inspection."
       ],
       [
-        "Full worldgen integration",
+        "Smaller oceans",
         1,
-        "Pinned worldgen stack and candidate tests passed; full fresh world exploration pending"
-      ]
-    ],
-    "Modern weapons expansion": [
-      [
-        "Modern arsenal",
-        1,
-        "Nine items, recipes and repair eligibility validated; unique art, actual anvil menus and combat balance remain open"
+        "New-world-only trial documentation OCEANS.md; not applied to candidate."
       ],
       [
-        "Ammunition and rockets",
+        "Full modpack compatibility",
         1,
-        "Three ammo tiers and recipe outputs validated; rockets not implemented"
-      ],
-      [
-        "Assets and NPC integration",
-        1,
-        "Role and equipment tests passed. Unique art and gameplay checks remain."
-      ],
-      [
-        "Scoped sniper gameplay",
-        0,
-        "Three requested sniper models, fictional projectile physics, PvE rule and cross-mod boss protection"
+        "Pinned core playtest manifest, larger candidate manifest not runtime verified."
       ]
     ],
     "Industrial automation": [
@@ -306,67 +299,147 @@
     "Legends and Dungeons": [
       [
         "Shared dungeon framework",
-        0,
-        "Persistent encounters, placement, optional loot and boss protection"
+        3,
+        "Separate cumulative branch feature/legends-iron-commander, CI 50432403206 passed; not in #67."
       ],
       [
         "Early boss trio",
-        0,
-        "Three original bosses and tailored dungeons"
+        3,
+        "Branch only: Hollow Guardian, Goblin King, Forgotten Pharaoh."
       ],
       [
         "Intermediate boss trio",
-        0,
-        "Three original bosses and tailored dungeons"
+        3,
+        "Branch only: Fallen Knight, Frost Matriarch, Broodmother."
       ],
       [
         "Advanced boss trio",
-        0,
-        "Three original bosses and tailored dungeons"
+        3,
+        "Branch only: Cinder Titan, Drowned Admiral, Iron Commander."
       ],
       [
         "Endgame boss trio",
         0,
-        "Three original bosses and tailored dungeons"
+        "Plan three more original bosses and arenas."
       ],
       [
-        "Dungeon economy and rewards",
-        0,
-        "Revival Money, cross-mod loot, maps, trophies and guide"
+        "Reward/economy integration and two-player testing",
+        1,
+        "Branch has encounter loot; integration, reward verification and final balance pending."
       ]
     ],
     "Project REMMY lore": [
       [
         "Canonical world bible",
         3,
-        "Canonical narrative documented; no gameplay change"
+        "Approved canon documented."
       ],
       [
         "Environmental storytelling",
         3,
-        "18 journals in six loot tables. Check page fit and sharing."
+        "18 journals in six loot types; check reading and sharing."
       ],
       [
-        "Faction and regional integration",
-        0,
-        "Distinct fictional factions, occupied settlements and localized anomalies"
+        "Laboratories and secret facilities",
+        3,
+        "Separate feature/remmy-laboratories branch; CI passed, not in #67."
+      ],
+      [
+        "Faction and regional story integration",
+        1,
+        "Design established; occupied settlements and localized plot discovery need further work."
       ]
     ],
     "Playtest kit": [
       [
-        "Core and terrain staging",
+        "Pinned build and dependencies",
         3,
-        "Both modes passed CI. Verify downloads and Windows launch."
+        "#67 commit 87639229, CI run 50447647598, 60+60 tests; ZIP verified."
+      ],
+      [
+        "Compact superflat gallery",
+        3,
+        "#67: five-block neighboring gaps, /remmy_gallery; test layout in client."
+      ],
+      [
+        "Two-player acceptance",
+        2,
+        "Sam and Sean have tested earlier builds, current revision has not been accepted."
+      ],
+      [
+        "Cross-branch integration",
+        2,
+        "PR #67 has the current playable features; separate Sean work is not combined yet."
+      ]
+    ],
+    "Civilian population": [
+      [
+        "Modern ragtag civilian skins",
+        0,
+        "NEXT: original everyday denim, workwear, coats, hoodies, patched utility clothing, varied ages and appearances."
+      ],
+      [
+        "Profession outfit variants",
+        0,
+        "Farmers, merchants, smiths, medics and ordinary survivors; ensure clear profession cues."
+      ],
+      [
+        "Villager compatibility",
+        0,
+        "Preserve vanilla behavior/trades, baby and zombie variants; check MCA Reborn only if installed."
+      ]
+    ],
+    "More Creeps & Weirdos": [
+      [
+        "Biome and multiplayer spawn integration",
+        3,
+        "#67: pinned companion-mod tests, fresh-world natural spawn mix remains unverified."
+      ],
+      [
+        "Scientist rarity and welcome mute",
+        3,
+        "#67: 11/12 natural spawn rejection and exact welcome sound filter; client and frequency checks pending."
+      ],
+      [
+        "Wiener dogs and overall spawn balance",
+        2,
+        "Audit natural populations and adjust only after representative normal-world counts."
+      ]
+    ],
+    "Casino": [
+      [
+        "Casino prototype",
+        3,
+        "Separate feature/casino branch CI 50446522681 passed; not in current playtest."
+      ],
+      [
+        "Integration and player-facing verification",
+        0,
+        "Review branch conflicts and verify sandbox gameplay before enabling."
       ]
     ]
   },
   "release": [
-    "Resolve dependencies and separate client-only files",
-    "Test terrain and structure spacing on fresh seeds",
-    "Verify both clients, backups and world reloads",
-    "Verify published GitHub revision and two-player playtest results",
-    "Verify full modpack compatibility and Weather2 interaction",
-    "Verify backup, migration, rollback and multiplayer inventory integrity",
-    "Check actual anvil repair, item visibility, damage immunity interactions and creative/survival behavior on both clients"
-  ]
+    "Review civilian art and natural settlement layouts in a new gallery before gameplay changes.",
+    "Merge independent branch work safely with the current candidate; keep main and develop untouched until reviewed.",
+    "Test fresh normal BOP/Terralith/Tectonic seeds; compare optional ocean settings.",
+    "Test new arms, scope, volcano, vessel buoyancy, scientist rarity, greeting and HQ in client.",
+    "Verify exact pinned versions, survival economy, save/reconnect, rollback and two-player behavior.",
+    "Validate full optional pack before final release."
+  ],
+  "stageLegend": [
+    "Planned",
+    "Design/data",
+    "Implementation",
+    "Automated validation (may be separate branch)",
+    "Two-player acceptance"
+  ],
+  "candidate": {
+    "branch": "feature/modern-hq-playtest",
+    "revision": "87639229c5f1ff8f72713fcb1ccffe3083c4fcc3",
+    "pr": 67,
+    "ci": 50447647598,
+    "tests": "60/60 standard, 60/60 terrain",
+    "zip": "REMMY-Modern-HQ-Playtest.zip"
+  }
 }
