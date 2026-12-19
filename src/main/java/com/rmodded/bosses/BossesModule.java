@@ -57,6 +57,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<Fortress>> FORTRESS_TYPE=SITES.register("volcanic_fortress",()->()->Fortress.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> FORTRESS_PIECE=PIECES.register("fortress_piece",()->(ctx,tag)->new FortressPiece(tag));
     public static final DeferredItem<Item> TITAN_CORE=ITEMS.register("titan_core",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
+    public static final DeferredHolder<EntityType<?>,EntityType<DrownedAdmiral>> DROWNED_ADMIRAL=TYPES.register("drowned_admiral",()->
+        EntityType.Builder.of(DrownedAdmiral::new,MobCategory.MONSTER).sized(0.9F,2.7F).clientTrackingRange(12).build("rmodded:drowned_admiral"));
+    static final DeferredHolder<StructureType<?>,StructureType<GhostShip>> GHOST_TYPE=SITES.register("haunted_warship",()->()->GhostShip.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> GHOST_PIECE=PIECES.register("ghost_piece",()->(ctx,tag)->new GhostPiece(tag));
+    public static final DeferredItem<Item> ADMIRAL_COMPASS=ITEMS.register("drowned_compass",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -89,5 +94,8 @@ public final class BossesModule {
         event.put(CINDER_TITAN.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,500).add(Attributes.ARMOR,14)
             .add(Attributes.ARMOR_TOUGHNESS,6).add(Attributes.ATTACK_DAMAGE,13).add(Attributes.MOVEMENT_SPEED,0.22)
             .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,1.0).add(Attributes.ATTACK_KNOCKBACK,1.5).build());
+        event.put(DROWNED_ADMIRAL.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,520).add(Attributes.ARMOR,12)
+            .add(Attributes.ARMOR_TOUGHNESS,4).add(Attributes.ATTACK_DAMAGE,12).add(Attributes.MOVEMENT_SPEED,0.27)
+            .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,0.9).build());
     }
 }

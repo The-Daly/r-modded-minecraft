@@ -13,5 +13,7 @@
   "entity.rmodded.broodmother": "Broodmother",
   "item.rmodded.brood_fang": "Brood Fang",
   "entity.rmodded.cinder_titan": "Cinder Titan",
-  "item.rmodded.titan_core": "Titan Core"
+  "item.rmodded.titan_core": "Titan Core",
+  "entity.rmodded.drowned_admiral": "Drowned Admiral",
+  "item.rmodded.drowned_compass": "Drowned Compass"
 }

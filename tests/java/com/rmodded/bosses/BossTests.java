@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"},{"volcanic_fortress","volcanic_fortresses"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"},{"volcanic_fortress","volcanic_fortresses"},{"haunted_warship","haunted_warships"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -644,6 +644,82 @@ public class BossTests {
             h.assertTrue(boss.money()[0]==35 && boss.money()[1]==70 && boss.fireImmune(),"Advanced tier money or fire immunity wrong");
         } finally {
             level.getEntitiesOfClass(com.rmodded.creatures.SkyHunter.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            boss.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void admiralShip(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("haunted_warship"));
+        h.assertTrue(site!=null,"Haunted warship not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x,origin.z+16);
+        var center=new BlockPos(chunk.getMiddleBlockX(),88,chunk.getMiddleBlockZ());
+        var piece=new GhostPiece(center,0x6a05L<<2);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid() && piece.center().equals(center),"Ghost ship did not survive save");
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int side:new int[]{-1,1}) {
+            h.assertTrue(level.getBlockState(piece.at(0,GhostPiece.DECK-2,side*(GhostPiece.HALF_WIDTH+2))).isSolid(),"Missing boarding step");
+            h.assertTrue(level.isEmptyBlock(piece.at(0,GhostPiece.DECK+1,side*GhostPiece.HALF_WIDTH)),"Rail gap blocked");
+        }
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
+        for(var d:net.minecraft.core.Direction.values())
+            h.assertTrue(level.getBlockState(cache.relative(d)).isSolidRender(level,cache.relative(d)),"Cache exposed on side "+d);
+        h.assertTrue(level.getBlockState(piece.marker()).is(Blocks.MOSSY_COBBLESTONE),"Missing deck marker");
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof DrownedAdmiral a && a.distanceToSqr(center.getCenter())<35*35).map(e->(DrownedAdmiral)e).toList();
+            h.assertTrue(found.size()==1 && piece.quarterdeck().equals(found.getFirst().home()),"Expected one admiral on the quarterdeck");
+            found.forEach(DrownedAdmiral::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void admiralAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(-24,1,-24));
+        level.getChunk(home);
+        var boss=BossesModule.DROWNED_ADMIRAL.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            var kiter=player(h,home.offset(15,0,0));
+            h.assertTrue(boss.hookable(kiter),"Distant player should be hookable");
+            boss.readyAnchor(level,kiter);
+            h.assertTrue(boss.throwAnchor(kiter) && kiter.distanceToSqr(boss)<5*5 && kiter.getHealth()<kiter.getMaxHealth(),"Anchor did not drag the kiter in");
+            var close=player(h,home.offset(2,0,0));
+            h.assertTrue(!boss.hookable(close),"Players inside 6 blocks should not be hooked");
+            var hiding=player(h,home.offset(0,0,12));
+            boss.readyAnchor(level,hiding);
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,5),Blocks.STONE.defaultBlockState(),3);
+            h.assertTrue(!boss.throwAnchor(hiding) && hiding.distanceToSqr(home.getCenter())>100,"Anchor reached through cover");
+            for(int y=0;y<=3;y++) for(int x=-1;x<=1;x++) level.setBlock(home.offset(x,y,5),Blocks.AIR.defaultBlockState(),3);
+            var near=player(h,home.offset(-8,0,0));
+            var far=player(h,home.offset(-20,0,0));
+            h.assertTrue(boss.cursedFog(level,List.of(near,far))==1 && near.hasEffect(MobEffects.DARKNESS) && !far.hasEffect(MobEffects.DARKNESS),"Fog radius wrong");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==3,"Phase one should call 3 drowned");
+            h.assertTrue(boss.callCrew(level,10)==2 && boss.liveAdds()==DrownedAdmiral.MAX_ADDS,"Crew not bounded");
+            boss.setAirSupply(0);
+            boss.aiStep();
+            h.assertTrue(boss.getAirSupply()==boss.getMaxAirSupply() && boss.money()[0]==35,"Admiral should never drown and pay advanced tier");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.Drowned.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
         }
         h.succeed();

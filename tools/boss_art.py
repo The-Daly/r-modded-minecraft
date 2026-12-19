@@ -287,7 +287,53 @@ def core():
     im.save(ROOT / 'textures/item/titan_core.png')
 
 
+def admiral():
+    rng = random.Random(8812)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    coat = [(30, 44, 70), (36, 52, 80), (24, 36, 60)]
+    flesh = [(70, 120, 110), (60, 104, 96), (82, 136, 120)]
+    for y in range(64):
+        for x in range(64):
+            if y < 16 or x >= 40:
+                c = flesh[rng.randrange(3)]
+            else:
+                c = coat[rng.randrange(3)]
+            if rng.random() < 0.07:
+                c = (52, 90, 50)  # kelp and barnacles
+            px[x, y] = c + (255,)
+    for x in range(20, 28):
+        px[x, 21] = (214, 170, 60, 255)  # gold braid
+    px[21, 24] = px[26, 24] = (214, 170, 60, 255)
+    px[10, 11] = px[13, 11] = (120, 255, 230, 255)
+    for x in range(10, 14):
+        px[x, 14] = (30, 60, 50, 255)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(38, 50):  # bicorne hat
+        for y in range(6, 9):
+            px[x, y] = (20, 24, 36, 255)
+        px[x, 8] = (214, 170, 60, 255)
+    im.save(ROOT / 'textures/entity/drowned_admiral.png')
+
+
+def compass():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6.5:
+                px[x, y] = (60, 104, 96, 255) if d > 5.3 else (200, 214, 200, 255)
+    for i in range(-4, 5):
+        px[7 + (i > 0), 7 + i] = (40, 200, 180, 255)
+    im.save(ROOT / 'textures/item/drowned_compass.png')
+
+
 if __name__ == '__main__':
+    admiral()
+    compass()
     titan()
     core()
     broodmother()
