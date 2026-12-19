@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
  * Staff stay at their post, never despawn and cannot be hurt, so the house always has its people.
  */
 public final class Staff extends PathfinderMob {
-    public enum Role { BOUNCER, HOSTESS, SINGER;
+    public enum Role { BOUNCER, HOSTESS, SINGER, DANCER, CARD_HOST;
         static Role of(int i) { return values()[Math.floorMod(i,values().length)]; } }
     private Role role=Role.BOUNCER;
 
@@ -45,7 +45,7 @@ public final class Staff extends PathfinderMob {
     @Override public void tick() {
         super.tick();
         setDeltaMovement(0,getDeltaMovement().y,0);   // stays at the post
-        if(role==Role.SINGER && level() instanceof ServerLevel level && tickCount%12==0) {
+        if((role==Role.SINGER || role==Role.DANCER) && level() instanceof ServerLevel level && tickCount%12==0) {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE,getX(),getY()+2.3,getZ(),1,0.4,0.1,0.4,1);
             if(tickCount%40==0) swing(InteractionHand.MAIN_HAND);
         }
@@ -58,6 +58,8 @@ public final class Staff extends PathfinderMob {
                 case BOUNCER -> sp.sendSystemMessage(Component.translatable("staff.rmodded.bouncer.line"));
                 case HOSTESS -> sp.sendSystemMessage(Component.translatable("staff.rmodded.hostess.line",bank.balance(sp.getUUID())));
                 case SINGER -> sp.sendSystemMessage(Component.translatable("staff.rmodded.singer.line"));
+                case DANCER -> sp.sendSystemMessage(Component.translatable("staff.rmodded.dancer.line"));
+                case CARD_HOST -> sp.sendSystemMessage(Component.translatable("staff.rmodded.card_host.line"));
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

@@ -51,8 +51,12 @@ It is as rare as a stronghold (random spread, spacing 100 chunks) and stays away
 ## Staff and the VIP lounge
 - **Bouncers:** two big suited bouncers stand outside the entrance.
 - **Hostess:** in a red evening gown at the lobby reception desk. She greets you and tells you your balance.
-- **VIP lounge:** a walled lounge on the upper east side with a raised, lit stage, velvet ropes, booths and a **lounge singer** performing.
+- **VIP lounge:** a walled lounge on the upper east side with a lounge singer, booths, and a separate private dance room. The dance room has a wide entry arch, its own lit stage, velvet ropes and a dancer.
+- **Card hosts:** one on the main floor and one upstairs greet players near the card tables.
+- **Slot cabinets:** Redstone Slots and Dragon Luck use modeled plinths, cabinets, recessed reel surrounds and thin gold trim.
 - Staff stay at their posts, can't be hurt and never despawn.
+
+The hostess, dancer and card hosts are adult casino characters. Their dialogue remains available as text. Distinct character skins and voice clips are still needed. Any voice files added to the distributed mod must have rights that cover redistribution; the current build has no recorded speech.
 
 ## Not in this version (follow-ups)
 Chips and tokens, dealer NPCs at the tables, a graphical table screen (the chat menu is used for now), and casino music.

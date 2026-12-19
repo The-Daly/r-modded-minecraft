@@ -77,6 +77,18 @@ final class CasinoPiece extends StructurePiece {
             for(int yy=y;yy<TOP;yy++) put(7,yy,z,arch?(yy>=y+3?CHISELED_QUARTZ_BLOCK:AIR):(yy==y?YELLOW_CONCRETE:SMOOTH_QUARTZ));
         }
         for(int x=8;x<=HALF-1;x++) for(int z=-5;z<=HALF-1;z++) put(x,UPPER,z,(x+z)%2==0?PURPLE_TERRACOTTA:BLACK_TERRACOTTA);
+        // A separate dance room beyond the lounge. The wide arch keeps the stage visible
+        // from the lounge while the side walls and velvet entry give it privacy.
+        for(int x=8;x<=HALF-1;x++) for(int yy=y;yy<TOP;yy++) {
+            boolean entry=x>=12 && x<=14 && yy<y+3;
+            put(x,yy,7,entry?AIR:yy==y?RED_TERRACOTTA:SMOOTH_QUARTZ);
+        }
+        for(int x=12;x<=14;x++) put(x,y,7,RED_CARPET);
+        for(int x=9;x<=18;x+=3) {
+            put(x,y+4,8,SEA_LANTERN);
+            put(x,y+4,18,SEA_LANTERN);
+        }
+        for(int z=10;z<=16;z+=3) put(18,y+4,z,END_ROD);
         for(int x=15;x<=HALF-1;x++) for(int z=9;z<=17;z++) { put(x,y,z,SMOOTH_QUARTZ); put(x,y+1,z,RED_CARPET); }
         for(int z=9;z<=17;z+=2) put(14,y,z,IRON_BARS);
         for(int z=10;z<=16;z+=2) put(14,y,z,RED_CARPET);
@@ -101,8 +113,11 @@ final class CasinoPiece extends StructurePiece {
         // Bouncers flank the entrance outside the doors.
         spawnStaff(-3,1,HALF+1,Staff.Role.BOUNCER);
         spawnStaff(3,1,HALF+1,Staff.Role.BOUNCER);
-        // Lounge singer on the VIP stage.
-        spawnStaff(17,UPPER+2,13,Staff.Role.SINGER);
+        // The public lounge has live music; the separate room has a dancer.
+        spawnStaff(10,UPPER+1,3,Staff.Role.SINGER);
+        spawnStaff(17,UPPER+2,13,Staff.Role.DANCER);
+        spawnStaff(14,1,-11,Staff.Role.CARD_HOST);
+        spawnStaff(-12,UPPER+1,-10,Staff.Role.CARD_HOST);
     }
     void spawnStaff(int x,int y,int z,Staff.Role role) {
         var p=at(x,y,z);

@@ -41,7 +41,15 @@
   "staff.rmodded.bouncer": "Bouncer",
   "staff.rmodded.hostess": "Hostess",
   "staff.rmodded.singer": "Lounge Singer",
+  "staff.rmodded.dancer": "VIP Dancer",
+  "staff.rmodded.card_host": "Card Host",
   "staff.rmodded.bouncer.line": "Welcome to Remy's. Keep it friendly inside, and the house keeps it friendly back.",
   "staff.rmodded.hostess.line": "Welcome to Remy's Big Slot House! Your casino balance is %s. The cashier windows are just behind me, and the high-limit room and VIP lounge are upstairs.",
-  "staff.rmodded.singer.line": "This one's for the high rollers. Good luck out there, darling."
+  "staff.rmodded.singer.line": "This one's for the high rollers. Good luck out there, darling.",
+  "staff.rmodded.dancer.line": "Welcome to the private lounge. Enjoy the show, darling.",
+  "staff.rmodded.card_host.line": "Place your bet when you're ready. The cards are waiting.",
+  "casino.rmodded.host.hit": "Hit? One more card for you, darling.",
+  "casino.rmodded.host.stand": "Staying? Let's see what the dealer has.",
+  "casino.rmodded.host.double": "Doubling down? I like your confidence.",
+  "casino.rmodded.host.bust": "Aww, you busted, darling. Better luck next hand."
 }

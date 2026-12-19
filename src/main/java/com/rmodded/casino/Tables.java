@@ -269,12 +269,15 @@ public final class Tables {
     }
     static void hit(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
         if(s.game!=Game.BLACKJACK || !s.inRound()) return;
+        say(p,Component.translatable("casino.rmodded.host.hit").withStyle(ChatFormatting.LIGHT_PURPLE));
         var hand=s.hands.get(s.current);
         hand.add(Games.draw(rng));
+        if(Games.bjTotal(hand)>21) say(p,Component.translatable("casino.rmodded.host.bust").withStyle(ChatFormatting.LIGHT_PURPLE));
         if(Games.bjTotal(hand)>=21) advance(p,s,bank,rng); else showBlackjack(p,s,false);
     }
     static void stand(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
         if(s.game!=Game.BLACKJACK || !s.inRound()) return;
+        say(p,Component.translatable("casino.rmodded.host.stand").withStyle(ChatFormatting.LIGHT_PURPLE));
         advance(p,s,bank,rng);
     }
     static void doubleDown(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
@@ -283,6 +286,7 @@ public final class Tables {
         if(hand.size()!=2) { say(p,Component.translatable("casino.rmodded.cannot_double").withStyle(ChatFormatting.GRAY)); return; }
         long extra=s.stakes.get(s.current);
         if(!bank.stake(p.getUUID(),extra)) { insufficient(p); return; }
+        say(p,Component.translatable("casino.rmodded.host.double").withStyle(ChatFormatting.LIGHT_PURPLE));
         s.stakes.set(s.current,extra*2);
         hand.add(Games.draw(rng));
         advance(p,s,bank,rng);

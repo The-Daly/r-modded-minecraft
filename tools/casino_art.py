@@ -116,6 +116,20 @@ def main():
         if kind == 'table':
             wood_side(20 + i, (255, 214, 60) if 'high_limit' in bid else (200, 170, 70)).save(TEX / f'{bid}_side.png')
             model = {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": f"rmodded:block/{bid}", "side": f"rmodded:block/{bid}_side", "bottom": "minecraft:block/stripped_dark_oak_log"}}
+        elif kind == 'slot':
+            # Narrow plinth, recessed reel cabinet, raised display and thin metallic trim.
+            # All four sides carry the artwork so machines remain readable in either row.
+            faces = {side: {"texture": "#front"} for side in ('north', 'south', 'east', 'west')}
+            def box(frm, to, texture):
+                return {"from": frm, "to": to, "faces": {side: {"texture": texture} for side in ('north', 'south', 'east', 'west', 'up', 'down')}}
+            model = {"textures": {"front": f"rmodded:block/{bid}", "trim": "minecraft:block/gold_block", "dark": "minecraft:block/black_concrete"},
+                     "elements": [box([4, 0, 4], [12, 3, 12], "#dark"),
+                                  box([3, 3, 3], [13, 5, 13], "#trim"),
+                                  box([2, 5, 2], [14, 13, 14], "#front"),
+                                  box([3, 13, 3], [13, 15, 13], "#trim"),
+                                  box([4, 15, 4], [12, 16, 12], "#front"),
+                                  box([4, 8, 1], [12, 11, 2], "#dark"),
+                                  box([4, 8, 14], [12, 11, 15], "#dark")]}
         else:
             model = {"parent": "minecraft:block/cube_all", "textures": {"all": f"rmodded:block/{bid}"}}
         (ROOT / f'models/block/{bid}.json').write_text(json.dumps(model, indent=2) + '\n')
