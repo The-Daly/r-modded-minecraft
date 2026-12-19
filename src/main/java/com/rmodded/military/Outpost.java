@@ -21,8 +21,9 @@ public final class Outpost extends Structure {
         int y=ground(c,x,z);
         if(y-8<c.heightAccessor().getMinBuildHeight() || y+16>=c.heightAccessor().getMaxBuildHeight()) return Optional.empty();
         boolean fort=c.random().nextInt(8)==0;
-        int r=fort?16:8;
-        for(int dx=-r;dx<=r;dx+=8) for(int dz=-r;dz<=r;dz+=8) {
+        int r=fort?16:12;
+        int stride=fort?8:6;
+        for(int dx=-r;dx<=r;dx+=stride) for(int dz=-r;dz<=r;dz+=stride) {
             int h=ground(c,x+dx,z+dz);
             if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>4) return Optional.empty();
         }
