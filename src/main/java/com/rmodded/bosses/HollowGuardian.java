@@ -39,7 +39,7 @@ public final class HollowGuardian extends LegendBoss {
     }
     @Override protected int leash() { return 20; }
     @Override protected ResourceKey<LootTable> rewardTable() { return table("bosses/hollow_guardian"); }
-    @Override protected int[] money() { return new int[]{5,15}; }
+    @Override public int[] money() { return new int[]{5,15}; }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));

@@ -53,7 +53,7 @@ public abstract class LegendBoss extends Monster {
     /** Loot table rolled once per rewarded participant. */
     protected abstract ResourceKey<net.minecraft.world.level.storage.loot.LootTable> rewardTable();
     /** Revival Money range per participant, by tier (DEVELOPMENT.md: early 5-15). */
-    protected abstract int[] money();
+    public abstract int[] money();
     /** Called once when health first falls to or below the phase threshold. */
     protected void enterPhase(int phase) {}
     /** Health fractions at which phases begin, highest first. */

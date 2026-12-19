@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -323,6 +323,79 @@ public class BossTests {
         } finally {
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.Husk.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void knightCastle(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("ruined_castle"));
+        h.assertTrue(site!=null,"Ruined castle not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x+14,origin.z+14);
+        var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
+        var piece=new CastlePiece(center,0x4c57L<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Castle did not survive save");
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int z=CastlePiece.WALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
+        for(var d:net.minecraft.core.Direction.values())
+            h.assertTrue(level.getBlockState(cache.relative(d)).isSolidRender(level,cache.relative(d)),"Cache exposed on side "+d);
+        h.assertTrue(level.getBlockState(piece.marker()).is(Blocks.MOSSY_COBBLESTONE),"Missing tower marker");
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof FallenKnight k && k.distanceToSqr(center.getCenter())<30*30).map(e->(FallenKnight)e).toList();
+            h.assertTrue(found.size()==1 && piece.throne().equals(found.getFirst().home()),"Expected one knight at the throne");
+            found.forEach(FallenKnight::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void knightAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(2,1,2));
+        var knight=BossesModule.FALLEN_KNIGHT.get().create(level);
+        knight.moveTo(home.getBottomCenter());
+        knight.bind(home);
+        level.addFreshEntity(knight);
+        try {
+            var attacker=player(h,home.offset(2,0,0));
+            float before=knight.getHealth();
+            knight.hurt(level.damageSources().playerAttack(attacker),20);
+            float open=before-knight.getHealth();
+            knight.raiseGuard();
+            h.assertTrue(knight.guarding(),"Guard not raised");
+            knight.invulnerableTime=0;
+            before=knight.getHealth();
+            knight.hurt(level.damageSources().playerAttack(attacker),20);
+            float guarded=before-knight.getHealth();
+            h.assertTrue(guarded<open*0.25F,"Shield Wall did not cut damage: open "+open+" guarded "+guarded);
+            for(int i=0;i<FallenKnight.GUARD_TICKS;i++) knight.aiStep();
+            h.assertTrue(!knight.guarding(),"Guard never dropped");
+            var near=player(h,home.offset(3,0,0));
+            var far=player(h,home.offset(8,0,0));
+            h.assertTrue(knight.cleave(level,List.of(near,far))==1 && near.getHealth()<near.getMaxHealth()
+                && far.getHealth()==far.getMaxHealth(),"Cleave radius wrong");
+            knight.setHealth(knight.getMaxHealth()*0.45F);
+            knight.aiStep();
+            h.assertTrue(knight.phase()==1 && knight.liveAdds()==3 && knight.guarding(),"Phase one should raise 3 soldiers and guard");
+            h.assertTrue(knight.raiseFallen(level,10)==1 && knight.liveAdds()==FallenKnight.MAX_ADDS,"Soldiers not bounded");
+            h.assertTrue(knight.money()[0]==15 && knight.money()[1]==35,"Intermediate tier money range");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.Skeleton.class,knight.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            knight.discard();
         }
         h.succeed();
     }

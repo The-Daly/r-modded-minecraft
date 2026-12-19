@@ -37,6 +37,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<Pyramid>> PYRAMID_TYPE=SITES.register("desert_pyramid",()->()->Pyramid.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> PYRAMID_PIECE=PIECES.register("pyramid_piece",()->(ctx,tag)->new PyramidPiece(tag));
     public static final DeferredItem<Item> PHARAOH_SCARAB=ITEMS.register("golden_scarab",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+    public static final DeferredHolder<EntityType<?>,EntityType<FallenKnight>> FALLEN_KNIGHT=TYPES.register("fallen_knight",()->
+        EntityType.Builder.of(FallenKnight::new,MobCategory.MONSTER).sized(0.9F,2.6F).clientTrackingRange(10).build("rmodded:fallen_knight"));
+    static final DeferredHolder<StructureType<?>,StructureType<Castle>> CASTLE_TYPE=SITES.register("ruined_castle",()->()->Castle.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> CASTLE_PIECE=PIECES.register("castle_piece",()->(ctx,tag)->new CastlePiece(tag));
+    public static final DeferredItem<Item> KNIGHT_SIGIL=ITEMS.register("fallen_sigil",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -57,5 +62,8 @@ public final class BossesModule {
         event.put(FORGOTTEN_PHARAOH.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,260).add(Attributes.ARMOR,5)
             .add(Attributes.ATTACK_DAMAGE,7).add(Attributes.MOVEMENT_SPEED,0.25).add(Attributes.FOLLOW_RANGE,28)
             .add(Attributes.KNOCKBACK_RESISTANCE,0.7).build());
+        event.put(FALLEN_KNIGHT.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,360).add(Attributes.ARMOR,12)
+            .add(Attributes.ARMOR_TOUGHNESS,4).add(Attributes.ATTACK_DAMAGE,10).add(Attributes.MOVEMENT_SPEED,0.27)
+            .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,0.9).build());
     }
 }

@@ -41,7 +41,7 @@ public final class GoblinKing extends LegendBoss {
     }
     @Override protected int leash() { return 14; }
     @Override protected ResourceKey<LootTable> rewardTable() { return table("bosses/goblin_king"); }
-    @Override protected int[] money() { return new int[]{5,15}; }
+    @Override public int[] money() { return new int[]{5,15}; }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0,new FloatGoal(this));

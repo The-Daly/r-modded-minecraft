@@ -148,7 +148,48 @@ def scarab():
     im.save(ROOT / 'textures/item/golden_scarab.png')
 
 
+def knight():
+    rng = random.Random(3307)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    steel = [(108, 112, 120), (92, 96, 104), (124, 128, 136), (80, 84, 92)]
+    for y in range(64):
+        for x in range(64):
+            c = steel[(x + y + rng.randint(0, 1)) % len(steel)]
+            if rng.random() < 0.08:
+                c = (120, 72, 50)  # rust
+            px[x, y] = c + (255,)
+    for x in range(8, 16):  # visor slit
+        px[x, 11] = (16, 16, 20, 255)
+    px[10, 11] = px[13, 11] = (150, 200, 255, 255)  # spectral eyes
+    for y in range(20, 32):  # tattered tabard
+        for x in range(21, 27):
+            px[x, y] = (70, 30, 36, 255) if rng.random() > 0.15 else (0, 0, 0, 0)
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    for x in range(42, 46):  # plume
+        px[x, 0] = px[x, 1] = (150, 30, 40, 255)
+    im.save(ROOT / 'textures/entity/fallen_knight.png')
+
+
+def sigil():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(2, 14):
+        for x in range(3, 13):
+            if y < 9 or abs(x - 7.5) < (14 - y) * 0.9:
+                px[x, y] = (120, 124, 132, 255)
+    for y in range(4, 12):
+        px[7, y] = px[8, y] = (150, 30, 40, 255)
+    for x in range(5, 11):
+        px[x, 6] = (150, 30, 40, 255)
+    im.save(ROOT / 'textures/item/fallen_sigil.png')
+
+
 if __name__ == '__main__':
+    knight()
+    sigil()
     pharaoh()
     scarab()
     hollow_guardian()
