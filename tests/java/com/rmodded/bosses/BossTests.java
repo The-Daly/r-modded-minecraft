@@ -185,6 +185,14 @@ public class BossTests {
         h.assertTrue(site!=null,"Goblin stronghold not registered");
         var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
         var chunk=new ChunkPos(origin.x+12,origin.z-12);
+        // Remote chunks must be tracked as entities, not only loaded as block data.
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        try {
         var surface=new BlockPos(chunk.getMiddleBlockX(),90,chunk.getMiddleBlockZ());
         var piece=new HoldPiece(surface,0x6017L<<3);
         var ctx=StructurePieceSerializationContext.fromLevel(level);
@@ -215,6 +223,9 @@ public class BossTests {
             h.assertTrue(kings.size()==1,"Expected one king, found "+kings.size());
             h.assertTrue(piece.throne().equals(kings.getFirst().home()),"King not bound to the throne");
             kings.forEach(GoblinKing::discard);
+        }
+        } finally {
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
         }
         h.succeed();
     }
@@ -531,8 +542,19 @@ public class BossTests {
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
     public static void broodAbilities(GameTestHelper h) {
         var level=h.getLevel();
-        var home=h.absolutePos(new BlockPos(-24,1,24));
-        level.getChunk(home);
+        var home=h.absolutePos(new BlockPos(-24,1,24)).atY(110);
+        var chunk=new ChunkPos(home);
+        var forced=new java.util.ArrayList<ChunkPos>();
+        for(int x=-1;x<=2;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
+            level.getChunk(pos.x,pos.z);
+        }
+        // Isolate the arena from generated terrain and neighboring GameTests.
+        for(var pos:BlockPos.betweenClosed(home.offset(-5,-1,-5),home.offset(15,4,5))) {
+            if(pos.getY()==home.getY()-1) level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
+            else level.setBlock(pos,Blocks.AIR.defaultBlockState(),3);
+        }
         var boss=BossesModule.BROODMOTHER.get().create(level);
         boss.moveTo(home.getBottomCenter());
         boss.bind(home);
@@ -565,6 +587,7 @@ public class BossTests {
         } finally {
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.CaveSpider.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
+            for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
         }
         h.succeed();
     }

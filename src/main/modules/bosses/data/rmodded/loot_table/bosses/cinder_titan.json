@@ -109,7 +109,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "rmodded:incendiary_rocket",
+          "name": "rmodded:burst_grenade",
           "weight": 1,
           "functions": [
             {

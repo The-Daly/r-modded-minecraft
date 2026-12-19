@@ -126,7 +126,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "rmodded:he_rocket",
+          "name": "rmodded:heavy_round",
           "weight": 1,
           "functions": [
             {
