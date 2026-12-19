@@ -124,14 +124,9 @@ final class Cone extends StructurePiece {
                     default -> "stronghold_corridor";
                 });
         }
-        BlockPos crown=center.above(height);
+        // Anchor the arena on the northwest rim, leaving the skylight and smoke vents open.
+        BlockPos crown=center.offset(-9,height,-9);
         platform(world,clip,crown,5);
-        double end=(height+0.5)*2*Math.PI/22;
-        for(int d=5;d<=10;d++) {
-            BlockPos bridge=crown.offset((int)Math.round(d*Math.cos(end)),0,(int)Math.round(d*Math.sin(end)));
-            for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++)
-                tile(world,clip,bridge.offset(i,0,j),Blocks.POLISHED_BLACKSTONE_BRICKS);
-        }
         guard(world,clip,crown.above(),4);
         cache(world,clip,random,crown.offset(-3,1,3),"end_city_treasure");
     }
