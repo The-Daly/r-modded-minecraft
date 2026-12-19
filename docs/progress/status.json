@@ -142,8 +142,8 @@
       ],
       [
         "Battleship",
-        0,
-        "Generate boardable ships with loot"
+        2,
+        "Anchored warships in deep ocean (spacing 40 chunks): V-hull, bridge, funnel, turrets, boarding steps, crew of 9 in regional colours, captain-sealed hold with loot. In-game look and both-player boarding check pending"
       ],
       [
         "Extensible factions",

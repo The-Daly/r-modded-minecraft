@@ -515,4 +515,100 @@ public class CampTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void battleshipBoarding(GameTestHelper h) {
+        var level=h.getLevel();
+        var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        boolean previous=rule.get();
+        rule.set(true,level.getServer());
+        try {
+            var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("battleship"));
+            h.assertTrue(site!=null,"Battleship structure not registered");
+            var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+            var chunk=new ChunkPos(origin.x-14,origin.z+14);
+            var center=new BlockPos(chunk.getMiddleBlockX(),90,chunk.getMiddleBlockZ());
+            var piece=new Warship(center,(0x0cea7L<<4)|1);
+            var ctx=StructurePieceSerializationContext.fromLevel(level);
+            var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+            var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+            h.assertTrue(saved!=null && saved.isValid(),"Battleship did not survive save");
+            for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) level.getChunk(chunk.x+x,chunk.z+z);
+            for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+                var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+                var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
+                saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
+            }
+            h.assertTrue(piece.center().equals(center),"Centre drifted from sea level");
+            h.assertTrue(level.getBlockState(piece.at(0,Warship.DECK,0)).is(Blocks.SPRUCE_PLANKS),"Missing main deck");
+            for(int side:new int[]{-1,1}) {
+                h.assertTrue(level.getBlockState(piece.at(0,0,side*(Warship.HALF_WIDTH+2))).isSolid()
+                    && level.getBlockState(piece.at(0,1,side*(Warship.HALF_WIDTH+1))).isSolid(),"Missing boarding steps");
+                h.assertTrue(level.getBlockState(piece.at(0,Warship.DECK+1,side*Warship.HALF_WIDTH)).isAir(),"Rail gap blocked");
+            }
+            var hatch=piece.hatch();
+            int sealed=0;
+            for(var p:BlockPos.betweenClosed(hatch.minX(),hatch.minY(),hatch.minZ(),hatch.maxX(),hatch.maxY(),hatch.maxZ()))
+                if(level.getBlockState(p).is(Compound.GATE)) sealed++;
+            h.assertTrue(sealed==9,"Hold hatch not sealed: "+sealed);
+            int holds=0;
+            int r=Warship.HALF_LENGTH+1;
+            for(var p:BlockPos.betweenClosed(center.offset(-r,Warship.KEEL,-r),center.offset(r,Warship.DECK+8,r)))
+                if(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
+                    && chest.getLootTable()!=null && chest.getLootTable().location().equals(RModded.id("chests/battleship_hold"))) {
+                    holds++;
+                    h.assertTrue(p.getY()<center.getY()+Warship.DECK,"Hold chest above deck");
+                    chest.unpackLootTable(null);
+                    boolean gun=false;
+                    for(int i=0;i<27;i++) gun|=chest.getItem(i).getItem() instanceof com.rmodded.guns.Arsenal.Gun;
+                    h.assertTrue(gun,"Hold missing a weapon");
+                }
+            h.assertTrue(holds==2,"Expected two hold chests, found "+holds);
+            if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+                var area=new net.minecraft.world.phys.AABB(center).inflate(r+2);
+                var crew=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                    .filter(e->e instanceof Marine m && m.stationed() && area.contains(e.position())).map(e->(Marine)e).toList();
+                h.assertTrue(crew.size()==Warship.CREW,"Wrong crew size "+crew.size()+" "+crew.stream().map(m->m.role()+"@"+m.blockPosition().subtract(center).toShortString()).toList());
+                for(var m:crew) h.assertTrue(m.getY()>=center.getY()+Warship.DECK+1,"Crew member below deck "+m.role());
+                var captain=crew.stream().filter(m->m.vault()!=null).toList();
+                h.assertTrue(captain.size()==1 && hatch.equals(captain.getFirst().vault()),"Need one captain holding the hatch");
+                captain.getFirst().kill();
+                for(var p:BlockPos.betweenClosed(hatch.minX(),hatch.minY(),hatch.minZ(),hatch.maxX(),hatch.maxY(),hatch.maxZ()))
+                    h.assertTrue(level.getBlockState(p).isAir(),"Hatch still closed at "+p);
+                crew.forEach(Marine::discard);
+            }
+        } finally {
+            rule.set(previous,level.getServer());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void battleshipOceanSite(GameTestHelper h) {
+        var level=h.getLevel();
+        var registry=level.registryAccess();
+        var ship=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id("battleship"));
+        var set=registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id("battleships"));
+        var spread=(RandomSpreadStructurePlacement)set.placement();
+        var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
+                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var generator=new NoiseBasedChunkGenerator(biomes,settings);
+        for(long seed:new long[]{170126L,824913L,419207L}) {
+            boolean found=false;
+            var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
+            for(int x=-8;x<=8 && !found;x++) for(int z=-8;z<=8 && !found;z++) {
+                var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
+                var start=ship.generate(registry,generator,biomes,random,level.getStructureManager(),
+                        seed,chunk,0,level,ship.biomes()::contains);
+                if(start.isValid()) {
+                    System.out.println("Battleship natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
+                    h.assertTrue(start.getBoundingBox().minY()>=generator.getSeaLevel()+Warship.KEEL-1,"Hull generated below the keel line");
+                    found=true;
+                }
+            }
+            h.assertTrue(found,"No valid ocean battleship candidate for seed "+seed);
+        }
+        h.succeed();
+    }
 }
