@@ -1,0 +1,15 @@
+{
+  "values": [
+    "rmodded:forgotten_pharaoh",
+    "rmodded:hollow_guardian",
+    "rmodded:goblin_king",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:elder_guardian",
+    "minecraft:warden",
+    {
+      "id": "#c:bosses",
+      "required": false
+    }
+  ]
+}
