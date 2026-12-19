@@ -1,0 +1,19 @@
+{
+  "name": "Headquarters",
+  "category": "rmodded:military",
+  "icon": "minecraft:reinforced_deepslate",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Headquarters are rare walled compounds far from towns, with four towers, a flag yard, barracks tents and a two-storey command building. The faction depends on the region: expeditionary troops in cold lands, Free Company mercenaries in dry lands, and American remnants elsewhere."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Twelve hostile guards hold the compound: heavy gunners at the gate, snipers in the towers and elite guards beside the vault. There is no bribe. The upper storey holds an armory and supplies; climb the scaffolding inside the command post."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The vault behind the command post is sealed with reinforced deepslate. Defeat the commander, a hardened officer with far more health and armor, and the vault gate opens. Inside are two chests of modern weapons, enchanted gear, Cinderite, diamonds and heavy rounds."
+    }
+  ]
+}

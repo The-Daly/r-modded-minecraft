@@ -419,4 +419,96 @@ public class CampTests {
         }
         h.succeed();
     }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void headquartersCompound(GameTestHelper h) {
+        var level=h.getLevel();
+        var rule=level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        boolean previous=rule.get();
+        rule.set(true,level.getServer());
+        try {
+            var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("headquarters"));
+            h.assertTrue(site!=null,"Headquarters structure not registered");
+            var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+            var chunk=new ChunkPos(origin.x+12,origin.z+12);
+            var center=new BlockPos(chunk.getMiddleBlockX(),80,chunk.getMiddleBlockZ());
+            var piece=new Compound(center,0x5eedL<<4);
+            var ctx=StructurePieceSerializationContext.fromLevel(level);
+            var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+            var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+            h.assertTrue(saved!=null && saved.isValid(),"Headquarters did not survive save");
+            for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+                var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+                var box=new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ());
+                saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,box,pos);
+            }
+            var gate=piece.gate();
+            int sealed=0;
+            for(var p:BlockPos.betweenClosed(gate.minX(),gate.minY(),gate.minZ(),gate.maxX(),gate.maxY(),gate.maxZ()))
+                if(level.getBlockState(p).is(Compound.GATE)) sealed++;
+            h.assertTrue(sealed==9,"Vault gate not sealed: "+sealed);
+            int vaults=0;
+            for(var p:BlockPos.betweenClosed(center.offset(-Compound.R,0,-Compound.R),center.offset(Compound.R,8,Compound.R)))
+                if(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
+                    && chest.getLootTable()!=null && chest.getLootTable().location().equals(RModded.id("chests/hq_vault"))) {
+                    vaults++;
+                    chest.unpackLootTable(null);
+                    boolean gun=false;
+                    for(int i=0;i<27;i++) gun|=chest.getItem(i).getItem() instanceof com.rmodded.guns.Arsenal.Gun;
+                    h.assertTrue(gun,"Vault missing a modern weapon");
+                }
+            h.assertTrue(vaults==2,"Expected two vault chests, found "+vaults);
+            if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+                var guards=level.getEntitiesOfClass(Marine.class,new net.minecraft.world.phys.AABB(center).inflate(Compound.R+2),Marine::stationed);
+                h.assertTrue(guards.size()==Compound.GARRISON,"Wrong garrison size "+guards.size());
+                var faction=piece.faction(level);
+                h.assertTrue(guards.stream().allMatch(m->m.faction().equals(faction)),"Mixed garrison factions");
+                var commanders=guards.stream().filter(m->m.vault()!=null).toList();
+                h.assertTrue(commanders.size()==1 && commanders.getFirst().role()==MarineRole.OFFICER,"Need exactly one commander");
+                var commander=commanders.getFirst();
+                h.assertTrue(commander.getMaxHealth()>=80,"Commander not hardened");
+                var copy=MilitaryModule.MARINE.get().create(level);
+                copy.load(commander.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+                h.assertTrue(gate.equals(copy.vault()) && copy.getMaxHealth()==commander.getMaxHealth(),"Commander lost vault or bonus on reload");
+                commander.kill();
+                for(var p:BlockPos.betweenClosed(gate.minX(),gate.minY(),gate.minZ(),gate.maxX(),gate.maxY(),gate.maxZ()))
+                    h.assertTrue(level.getBlockState(p).isAir(),"Vault gate still closed at "+p);
+                h.assertTrue(level.getBlockState(piece.at(-4,2,Compound.GATE_Z)).is(Compound.GATE),"Commander death removed vault wall");
+                h.assertTrue(Marine.openVault(level,gate)==0,"Opening twice should do nothing");
+                guards.forEach(Marine::discard);
+            }
+        } finally {
+            rule.set(previous,level.getServer());
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=600)
+    public static void headquartersOverworldSite(GameTestHelper h) {
+        var level=h.getLevel();
+        var registry=level.registryAccess();
+        var hq=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id("headquarters"));
+        var set=registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id("headquarters"));
+        var spread=(RandomSpreadStructurePlacement)set.placement();
+        h.assertTrue(spread.spacing()>=48,"Headquarters must stay rarer than outposts");
+        var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
+                Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST).getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings=registry.registryOrThrow(Registries.NOISE_SETTINGS).getHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        var generator=new NoiseBasedChunkGenerator(biomes,settings);
+        for(long seed:new long[]{170126L,824913L,419207L}) {
+            boolean found=false;
+            var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
+            for(int x=-6;x<=6 && !found;x++) for(int z=-6;z<=6 && !found;z++) {
+                var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
+                var start=hq.generate(registry,generator,biomes,random,level.getStructureManager(),
+                        seed,chunk,0,level,hq.biomes()::contains);
+                if(start.isValid()) {
+                    System.out.println("Headquarters natural candidate, seed "+seed+" at "+chunk.getMiddleBlockX()+", "+chunk.getMiddleBlockZ());
+                    found=true;
+                }
+            }
+            h.assertTrue(found,"No valid Overworld headquarters candidate for seed "+seed);
+        }
+        h.succeed();
+    }
 }

@@ -12,5 +12,6 @@
   "marine.rmodded.russian_expeditionary.toll": "Steppe Checkpoint",
   "marine.rmodded.free_company.friendly": "Free Company Escort",
   "marine.rmodded.free_company.hostile": "Dust Raiders",
-  "marine.rmodded.free_company.toll": "Free Company Toll"
+  "marine.rmodded.free_company.toll": "Free Company Toll",
+  "marine.rmodded.commander": "Commander of the %s"
 }
