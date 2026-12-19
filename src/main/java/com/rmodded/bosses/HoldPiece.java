@@ -24,7 +24,7 @@ final class HoldPiece extends StructurePiece {
     HoldPiece(BlockPos p,long seed) {
         super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=8;
+        this.architecture=9;
     }
     HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -91,6 +91,7 @@ final class HoldPiece extends StructurePiece {
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).goblinScenery();
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).goblinInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).goblinFacade();
+        if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).goblinLandscape();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft"));
             if(architecture>=5 && clip.isInside(at(15,1,25))) createChest(world,clip,random,at(15,1,25),supply,null);
@@ -102,6 +103,7 @@ final class HoldPiece extends StructurePiece {
             }
             if(clip.isInside(at(-8,-17,6))) createChest(world,clip,random,at(-8,-17,6),supply,null);
             if(clip.isInside(at(9,-17,8))) createChest(world,clip,random,at(9,-17,8),supply,null);
+            if(architecture>=9 && clip.isInside(at(-6,1,39))) createChest(world,clip,random,at(-6,1,39),supply,null);
         }
         var cache=cache();
         int cz=cacheZ();

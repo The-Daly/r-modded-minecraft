@@ -24,7 +24,7 @@ final class PalacePiece extends StructurePiece {
     PalacePiece(BlockPos p,long seed) {
         super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=8;
+        this.architecture=9;
     }
     PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -89,6 +89,7 @@ final class PalacePiece extends StructurePiece {
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).iceScenery();
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).iceInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).iceFacade();
+        if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).iceLandscape();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/igloo_chest"));
             if(architecture>=5 && clip.isInside(at(18,1,32))) createChest(world,clip,random,at(18,1,32),supply,null);
@@ -100,6 +101,7 @@ final class PalacePiece extends StructurePiece {
             }
             if(clip.isInside(at(-15,1,-3))) createChest(world,clip,random,at(-15,1,-3),supply,null);
             if(clip.isInside(at(15,1,-3))) createChest(world,clip,random,at(15,1,-3),supply,null);
+            if(architecture>=9 && clip.isInside(at(-23,1,55))) createChest(world,clip,random,at(-23,1,55),supply,null);
         }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/palace_cache")),null);

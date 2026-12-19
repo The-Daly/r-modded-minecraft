@@ -119,13 +119,14 @@ Original models, distinct telegraphed abilities and phases, randomized layouts a
 - [x] V6 furnished interiors and partitioned rooms, with a distinct motif per dungeon.
 - [x] V7 grounded custom ridges, tree roots and platform supports plus salvage-tender depth sampling.
 - [x] Architecture V8 building-specific facade, cornice, glazing, roof and exterior trim details for the nine estates. Not the weapon overhaul V8.
+- [x] Architecture V9 roadside landmarks, landscape dressing and nine additional supply chests in unused estate space.
 - [x] Named Creative/Spectator gallery navigation (23 destinations), with completion marker protection.
-- [x] Local simplified block-layout checks: 45 approachable outer supply chests, 36 structure/rotation chunk-placement comparisons. Not real Minecraft collision/fluid testing.
-- [ ] Exact final revision: production compile and both NeoForge GameTest stages. V7 with gallery navigation compiled, V8 awaits exact-revision validation.
+- [x] Local simplified block-layout checks: 54 approachable outer supply chests, 36 structure/rotation chunk-placement comparisons. Not real Minecraft collision/fluid testing.
+- [ ] Exact final revision: production compile and both NeoForge GameTest stages. V8 production build passed; runtime stages pending. V9 awaits exact-revision validation.
 - [ ] In-game screenshot review, real terrain / BoP natural generation, lighting, stairs, boss encounter pacing, two-player saves and loot balance.
 - [ ] Endgame boss concepts, quest progression, and remaining economy/reward integration.
 
-Military outpost scenery is independently tracked in [PR #76](https://github.com/The-Daly/r-modded-minecraft/pull/76), which passed its full workflow. Keep it separate from HQ development until coordinated integration. Neither PR is a released playtest. See `DUNGEON_SCENERY_V5.md`, `DUNGEON_INTERIORS_V6.md`, `DUNGEON_TERRAIN_V7.md` and `GALLERY.md`.
+Military outpost scenery is independently tracked in [PR #76](https://github.com/The-Daly/r-modded-minecraft/pull/76), which passed its full workflow. Keep it separate from HQ development until coordinated integration. Neither PR is a released playtest. See `DUNGEON_SCENERY_V5.md`, `DUNGEON_INTERIORS_V6.md`, `DUNGEON_TERRAIN_V7.md` `DUNGEON_LANDMARKS_V9.md` and `GALLERY.md`.
 
 ## Army-scale encounters (approved direction)
 

@@ -24,7 +24,7 @@ final class CastlePiece extends StructurePiece {
     CastlePiece(BlockPos p,long seed) {
         super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=8;
+        this.architecture=9;
     }
     CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -98,6 +98,7 @@ final class CastlePiece extends StructurePiece {
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).castleScenery();
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).castleInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).castleFacade();
+        if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).castleLandscape();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
             if(architecture>=5 && clip.isInside(at(22,7,52))) createChest(world,clip,random,at(22,7,52),supply,null);
@@ -109,6 +110,7 @@ final class CastlePiece extends StructurePiece {
             }
             if(clip.isInside(at(-13,1,4))) createChest(world,clip,random,at(-13,1,4),supply,null);
             if(clip.isInside(at(5,1,-11))) createChest(world,clip,random,at(5,1,-11),supply,null);
+            if(architecture>=9 && clip.isInside(at(-18,1,59))) createChest(world,clip,random,at(-18,1,59),supply,null);
         }
         var cache=cache();
         int t=tower(); int sx=(t&1)==0?-1:1, sz=(t&2)==0?-1:1;

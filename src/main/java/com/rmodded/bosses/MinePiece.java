@@ -24,7 +24,7 @@ final class MinePiece extends StructurePiece {
     MinePiece(BlockPos p,long seed) {
         super(BossesModule.MINE_PIECE.get(),0,new BoundingBox(p.getX()-V4_RADIUS,p.getY()-V4_DEPTH,p.getZ()-V4_RADIUS,p.getX()+V4_RADIUS,p.getY()+V4_HEIGHT,p.getZ()+V4_RADIUS));
         this.seed=seed;
-        this.architecture=8;
+        this.architecture=9;
     }
     MinePiece(CompoundTag tag) { super(BossesModule.MINE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -89,6 +89,7 @@ final class MinePiece extends StructurePiece {
         if(architecture>=5) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).mineScenery();
         if(architecture>=6) new DungeonExpansion(world,boundingBox,clip,this::at,architecture>=7).mineInterior();
         if(architecture>=8) new DungeonExpansion(world,boundingBox,clip,this::at,true).mineFacade();
+        if(architecture>=9) new DungeonExpansion(world,boundingBox,clip,this::at,true).mineLandscape();
         if(architecture>=3) {
             var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft"));
             if(architecture>=5 && clip.isInside(at(-21,1,26))) createChest(world,clip,random,at(-21,1,26),supply,null);
@@ -100,6 +101,7 @@ final class MinePiece extends StructurePiece {
             }
             if(clip.isInside(at(8,-21,7))) createChest(world,clip,random,at(8,-21,7),supply,null);
             if(clip.isInside(at(-8,-21,7))) createChest(world,clip,random,at(-8,-21,7),supply,null);
+            if(architecture>=9 && clip.isInside(at(11,1,39))) createChest(world,clip,random,at(11,1,39),supply,null);
         }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/mine_cache")),null);
