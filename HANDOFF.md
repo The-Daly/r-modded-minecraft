@@ -24,7 +24,8 @@ The 144 commits through `ab2b0af5` are already ancestors of develop. PR #4 is an
 1. Sam and Sean should use the same kit on a disposable save. Try the terrain set first. Check guide delivery, journal page fit and sharing, town paths, trades, patrol behavior, ship cargo after reload, missing textures and server performance. Record build, seed, coordinates, logs and reproduction steps for any failure.
 2. Test officer waves separately using the checklist at the end of [DEVELOPMENT](docs/DEVELOPMENT.md). Both switches default off. Verify shared limits, blocked ground, officer defeat and restart persistence before changing defaults.
 3. While waiting for playtest feedback, a useful independent task is original artwork for existing modern items. Check current models first. Several reuse provisional art. Coordinate with military before changing shared registration or loadouts.
-4. Still planned are additional faction identities and art, headquarters, battleships, traveling merchants, quests, reputation, launchers, precision scope mechanics, laboratories, regional mutation events, twelve boss dungeons, automation and collectible discs. The journals hint at discoveries. They do not implement those systems.
+4. Mutated wildlife (Dec 19, `feature/mutated-wildlife`): about 8% of 256-block regions are contaminated per world seed. There, 15% of natural vanilla animal and monster spawns mutate (larger, double health, harder hits, faster), 1% elsewhere and 40% at laboratories; mutants drop peppers. Config `rmodded-mutations-server.toml`. Other roadmap work is in PRs #8-#14, #16 and #17.
+5. Still planned are twelve boss dungeons, automation and collectible discs. The journals hint at discoveries. They do not implement those systems.
 
 Follow [AGENTS.md](AGENTS.md) for branch ownership and [PROJECT_REMMY.md](docs/PROJECT_REMMY.md) for canon. Preserve existing IDs, tests, saves and the unresolved seed leak. Update the tracker and this handoff as work lands.
 
