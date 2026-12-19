@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:forest_temple",
+  "biomes": "#rmodded:has_forest_temple",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}
