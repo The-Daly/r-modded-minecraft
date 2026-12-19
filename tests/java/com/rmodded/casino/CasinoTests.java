@@ -245,6 +245,18 @@ public class CasinoTests {
         h.assertTrue(stairs==14,"Staircase incomplete: "+stairs);
         h.assertTrue(level.isEmptyBlock(piece.at(0,CasinoPiece.UPPER,2)) && level.getBlockState(piece.at(0,CasinoPiece.TOP,0)).is(Blocks.GLASS),"Atrium must be open to the skylight");
         h.assertTrue(level.isEmptyBlock(piece.at(0,2,CasinoPiece.HALF)),"Entrance blocked");
+        var staff=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+            .filter(e->e instanceof Staff st && st.distanceToSqr(center.getCenter())<40*40).map(e->(Staff)e).toList();
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BOUNCER).count()==2,"Two bouncers expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.HOSTESS).count()==1,"One hostess expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.SINGER).count()==1,"One lounge singer expected");
+        for(var st:staff) {
+            h.assertTrue(!st.hurt(level.damageSources().generic(),10) && !st.removeWhenFarAway(100000),"Staff must be safe and persistent");
+            var copy=CasinoModule.STAFF.get().create(level);
+            copy.load(st.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            h.assertTrue(copy.role()==st.role(),"Staff role lost on reload");
+            st.discard();
+        }
         var sign=piece.at(-1,5,CasinoPiece.HALF+2);
         h.assertTrue(level.getBlockEntity(sign) instanceof net.minecraft.world.level.block.entity.SignBlockEntity s
             && s.getFrontText().getMessage(1,false).getString().equals("REMY'S"),"Marquee sign missing");

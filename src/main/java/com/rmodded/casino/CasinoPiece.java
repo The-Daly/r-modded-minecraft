@@ -67,6 +67,51 @@ final class CasinoPiece extends StructurePiece {
         fountain();
         stairs();
         marquee();
+        staff();
+    }
+
+    /** Upstairs VIP lounge (east side): raised stage with the lounge singer, velvet ropes, booths and lights. */
+    void vipLounge(int y) {
+        for(int z=-5;z<=HALF-1;z++) {
+            boolean arch=z>=2 && z<=4;
+            for(int yy=y;yy<TOP;yy++) put(7,yy,z,arch?(yy>=y+3?CHISELED_QUARTZ_BLOCK:AIR):(yy==y?YELLOW_CONCRETE:SMOOTH_QUARTZ));
+        }
+        for(int x=8;x<=HALF-1;x++) for(int z=-5;z<=HALF-1;z++) put(x,UPPER,z,(x+z)%2==0?PURPLE_TERRACOTTA:BLACK_TERRACOTTA);
+        for(int x=15;x<=HALF-1;x++) for(int z=9;z<=17;z++) { put(x,y,z,SMOOTH_QUARTZ); put(x,y+1,z,RED_CARPET); }
+        for(int z=9;z<=17;z+=2) put(14,y,z,IRON_BARS);
+        for(int z=10;z<=16;z+=2) put(14,y,z,RED_CARPET);
+        for(int z:new int[]{9,17}) for(int yy=y+1;yy<=y+4;yy++) put(HALF-1,yy,z,QUARTZ_PILLAR);
+        for(int z=9;z<=17;z++) put(HALF-1,y+5,z,z%2==0?SEA_LANTERN:GLOWSTONE);
+        // Booths: dark oak tables with red seats.
+        for(int[] b:new int[][]{{10,-2},{10,3},{10,12},{11,17}}) {
+            put(b[0],y,b[1],DARK_OAK_FENCE);
+            put(b[0],y+1,b[1],DARK_OAK_PRESSURE_PLATE);
+            put(b[0]-1,y,b[1],RED_WOOL);
+            put(b[0]+1,y,b[1],RED_WOOL);
+        }
+        for(int x=8;x<=HALF-1;x+=4) for(int z=-4;z<=HALF-1;z+=4) put(x,TOP,z,SEA_LANTERN);
+    }
+
+    /** Staff are placed once, when the chunk holding their post generates. */
+    void staff() {
+        // Reception desk in the lobby, hostess behind it.
+        for(int x=2;x<=4;x++) put(x,1,17,POLISHED_DIORITE);
+        put(2,2,17,FLOWER_POT);
+        spawnStaff(3,1,18,Staff.Role.HOSTESS);
+        // Bouncers flank the entrance outside the doors.
+        spawnStaff(-3,1,HALF+1,Staff.Role.BOUNCER);
+        spawnStaff(3,1,HALF+1,Staff.Role.BOUNCER);
+        // Lounge singer on the VIP stage.
+        spawnStaff(17,UPPER+2,13,Staff.Role.SINGER);
+    }
+    void spawnStaff(int x,int y,int z,Staff.Role role) {
+        var p=at(x,y,z);
+        if(!clip.isInside(p)) return;
+        var staff=CasinoModule.STAFF.get().create(world.getLevel());
+        if(staff==null) return;
+        staff.moveTo(p.getBottomCenter());
+        staff.setRole(role);
+        world.addFreshEntity(staff);
     }
 
     Block floor(int x,int z) {
@@ -158,7 +203,8 @@ final class CasinoPiece extends StructurePiece {
             if(d<=3.4) put(dx,y+dy,HALF-1,d<1?YELLOW_CONCRETE:ring[(int)Math.floorMod(Math.round(Math.atan2(dy-3,dx)*3/Math.PI)+6,6L)]);
         }
         // Lounge seating near the wheels.
-        for(int x:new int[]{-8,8}) for(int z:new int[]{9,13}) put(x,y,z,RED_WOOL);
+        for(int z:new int[]{9,13}) put(-8,y,z,RED_WOOL);
+        vipLounge(y);
     }
 
     void fountain() {

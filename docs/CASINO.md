@@ -48,5 +48,11 @@ It is as rare as a stronghold (random spread, spacing 100 chunks) and stays away
 - **Upper floor** (stairs from the atrium): the **high-limit room** (Dragon Luck slots, high-limit blackjack, roulette and baccarat) and a mezzanine for the **Villager Fortune jackpot wheel** that overlooks the fountain.
 - It is lit throughout. It doesn't count as a safe zone: night mobs can't spawn inside because the light level is high.
 
+## Staff and the VIP lounge
+- **Bouncers:** two big suited bouncers stand outside the entrance.
+- **Hostess:** in a red evening gown at the lobby reception desk. She greets you and tells you your balance.
+- **VIP lounge:** a walled lounge on the upper east side with a raised, lit stage, velvet ropes, booths and a **lounge singer** performing.
+- Staff stay at their posts, can't be hurt and never despawn.
+
 ## Not in this version (follow-ups)
-Chips and tokens, dealer NPCs, a graphical table screen (the chat menu is used for now), and casino music.
+Chips and tokens, dealer NPCs at the tables, a graphical table screen (the chat menu is used for now), and casino music.

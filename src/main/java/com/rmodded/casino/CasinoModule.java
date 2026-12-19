@@ -27,6 +27,9 @@ public final class CasinoModule {
     private static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(RModded.MODID);
     private static final DeferredRegister<StructureType<?>> SITES=DeferredRegister.create(Registries.STRUCTURE_TYPE,RModded.MODID);
     private static final DeferredRegister<StructurePieceType> PIECES=DeferredRegister.create(Registries.STRUCTURE_PIECE,RModded.MODID);
+    private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> TYPES=DeferredRegister.create(Registries.ENTITY_TYPE,RModded.MODID);
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>,net.minecraft.world.entity.EntityType<Staff>> STAFF=TYPES.register("casino_staff",()->
+        net.minecraft.world.entity.EntityType.Builder.of(Staff::new,net.minecraft.world.entity.MobCategory.MISC).sized(0.6F,1.95F).clientTrackingRange(8).build("rmodded:casino_staff"));
 
     /** Station id -> block. */
     public static final Map<String,DeferredBlock<CasinoBlock>> STATIONS=new LinkedHashMap<>();
@@ -55,6 +58,10 @@ public final class CasinoModule {
     public static void init(IEventBus modBus,ModContainer container) {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
+        TYPES.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e)->e.put(STAFF.get(),
+            net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,40)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,0.0).add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,1.0).build()));
         SITES.register(modBus);
         PIECES.register(modBus);
         NeoForge.EVENT_BUS.addListener(CasinoModule::commands);

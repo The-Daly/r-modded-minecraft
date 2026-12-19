@@ -36,5 +36,12 @@
   "casino.rmodded.wheel": "The wheel stops on %s.",
   "casino.rmodded.baccarat": "Player %s (%s) | Banker %s (%s)",
   "casino.rmodded.cannot_double": "You can only double down on your first two cards.",
-  "casino.rmodded.cannot_split": "You can split one pair of matching cards, once."
+  "casino.rmodded.cannot_split": "You can split one pair of matching cards, once.",
+  "entity.rmodded.casino_staff": "Casino Staff",
+  "staff.rmodded.bouncer": "Bouncer",
+  "staff.rmodded.hostess": "Hostess",
+  "staff.rmodded.singer": "Lounge Singer",
+  "staff.rmodded.bouncer.line": "Welcome to Remy's. Keep it friendly inside, and the house keeps it friendly back.",
+  "staff.rmodded.hostess.line": "Welcome to Remy's Big Slot House! Your casino balance is %s. The cashier windows are just behind me, and the high-limit room and VIP lounge are upstairs.",
+  "staff.rmodded.singer.line": "This one's for the high rollers. Good luck out there, darling."
 }

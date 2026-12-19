@@ -18,6 +18,10 @@
     {
       "type": "patchouli:text",
       "text": "Main floor bets run from 1 to 100; the high-limit room upstairs takes 50 to 2,000. Every 1,000 you wager earns a 10 Money player reward to claim at any table. If you leave or disconnect mid-hand, the hand is played out as a stand; nothing is lost or duplicated."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The house staff never leave their posts: two bouncers at the doors, the hostess at the reception desk in the lobby, and a lounge singer on the stage of the VIP lounge upstairs. Use $(k:use) on any of them for a word; the hostess also tells you your balance."
     }
   ]
 }
