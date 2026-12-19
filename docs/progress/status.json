@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 18, 2026 · Modern HQ build 87639229",
-  "task": "NEXT: civilian population art + organic village layouts; review Sean's separately validated branches. Latest playtest CI 60/60 + 60/60. Scores track milestone progress, not a promise of release readiness.",
+  "updated": "Dec 19, 2026 · V8 review checkpoint / civilian-town candidate",
+  "task": "NEXT: V8 exterior visual overhaul. PR #69 preserves V7/V8 as review-only art assets. PR #68 passed validation; client review pending. No new ZIP. Sean’s independently validated work still needs integration.",
   "groups": {
     "Peppers": [
       [
@@ -22,6 +22,11 @@
         "3D pepper assets and organized creative tab",
         3,
         "Candidate #67; check icons, crop harvesting and trade in survival."
+      ],
+      [
+        "Revised chili, seed and boat inventory-icon concepts",
+        1,
+        "Concepts approved in chat; implement and visually verify separately."
       ]
     ],
     "Volcanoes": [
@@ -108,6 +113,11 @@
         "Ship upgrade and combat polish",
         2,
         "Existing fittings; tune controls, storage and equipment after playtest."
+      ],
+      [
+        "New sloop/galleon visual concept",
+        1,
+        "Inventory-icon design approved; adapt to original in-world models and inspect seating/waterline."
       ]
     ],
     "Weather": [
@@ -140,8 +150,8 @@
       ],
       [
         "Organic randomized house placement",
-        0,
-        "NEXT: seeded offsets, varied facing, non-grid streets, safe setbacks, terrain-following lots and unique interiors."
+        3,
+        "#68: seeded roads and varied building lots, 61/97-block layouts, old saves preserved; workflow 50451379156 passed. Inspect forest/town generation in client."
       ],
       [
         "Traveling peddlers",
@@ -218,6 +228,11 @@
         "V6 weapon, grenade and knife models",
         3,
         "#67: original game assets; user visual refinements ongoing."
+      ],
+      [
+        "V8 weapons visual overhaul",
+        2,
+        "#69: all 16 firearm art candidates, V7/V8 archive and actual mesh renders preserved; static asset audit passed. User requested a substantially better silhouette and surface-art pass before approval. No runtime changes."
       ],
       [
         "ADS, scope and recoil",
@@ -369,24 +384,24 @@
       [
         "Cross-branch integration",
         2,
-        "PR #67 has the current playable features; separate Sean work is not combined yet."
+        "#68 stacks on #67; #69 is review-only and not runtime. Separate Sean work not combined yet."
       ]
     ],
     "Civilian population": [
       [
         "Modern ragtag civilian skins",
-        0,
-        "NEXT: original everyday denim, workwear, coats, hoodies, patched utility clothing, varied ages and appearances."
+        3,
+        "#68: approved V3 visual concept, custom animated geometry and face polish; runtime client inspection pending."
       ],
       [
         "Profession outfit variants",
-        0,
-        "Farmers, merchants, smiths, medics and ordinary survivors; ensure clear profession cues."
+        3,
+        "#68: 18 stable wardrobe variants with differentiated colors and professions."
       ],
       [
         "Villager compatibility",
-        0,
-        "Preserve vanilla behavior/trades, baby and zombie variants; check MCA Reborn only if installed."
+        3,
+        "#68: adult render only, existing behavior and vanilla babies preserved; validation passed; live multiplayer trade and rendering pending."
       ]
     ],
     "More Creeps & Weirdos": [
@@ -420,7 +435,8 @@
     ]
   },
   "release": [
-    "Review civilian art and natural settlement layouts in a new gallery before gameplay changes.",
+    "NEXT — V8 exterior sculpt and material pass, smaller visual sniper accessories, more distinct silhouettes; offline comparisons then user approval and in-game test.",
+    "Check civilian V3 models and randomized town layouts in actual gallery and fresh normal worlds.",
     "Merge independent branch work safely with the current candidate; keep main and develop untouched until reviewed.",
     "Test fresh normal BOP/Terralith/Tectonic seeds; compare optional ocean settings.",
     "Test new arms, scope, volcano, vessel buoyancy, scientist rarity, greeting and HQ in client.",
@@ -440,6 +456,14 @@
     "pr": 67,
     "ci": 50447647598,
     "tests": "60/60 standard, 60/60 terrain",
-    "zip": "REMMY-Modern-HQ-Playtest.zip"
+    "zip": "REMMY-Modern-HQ-Playtest.zip",
+    "latest_feature_branch": "feature/civilian-town-layouts",
+    "latest_feature_revision": "638c219a70c2f50db0370db04edb91da77b2b726",
+    "latest_feature_pr": 68,
+    "latest_feature_ci": 50451379156,
+    "latest_feature_ci_result": "success",
+    "art_review_branch": "feature/armory-v8-review",
+    "art_review_pr": 69,
+    "art_review_revision": "6b17a2f78e4a759bd273170968e7dd9f26a1f119"
   }
 }
