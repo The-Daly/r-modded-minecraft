@@ -43,7 +43,16 @@ public final class TownsModule {
     }
 
     private static void interact(PlayerInteractEvent.EntityInteract event) {
-        if (event.getLevel().isClientSide() || event.getEntity().isSecondaryUseActive()) return;
+        if (event.getLevel().isClientSide()) return;
+        if (event.getEntity().isSecondaryUseActive()) {
+            // Sneak-use a stall vendor for town requests and friendship.
+            if (event.getTarget() instanceof Villager vendor
+                    && Requests.handle(vendor, event.getEntity(), event.getLevel().getDayTime())) {
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+                event.setCanceled(true);
+            }
+            return;
+        }
         if (event.getTarget() instanceof Villager vendor && Market.refresh(vendor, event.getLevel().getDayTime())) return;
         if (event.getTarget() instanceof Villager v && !v.isBaby()
                 && v.getVillagerData().getProfession() == VillagerProfession.FARMER) {

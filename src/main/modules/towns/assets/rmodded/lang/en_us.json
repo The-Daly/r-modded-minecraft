@@ -15,5 +15,14 @@
   "entity.rmodded.peddler": "Pepper Peddler",
   "peddler.rmodded.arrived": "A Pepper Peddler's cart has been spotted nearby. Trade before they move on.",
   "item.rmodded.hq_chart": "Headquarters Chart",
-  "item.rmodded.battleship_chart": "Battleship Chart"
+  "item.rmodded.battleship_chart": "Battleship Chart",
+  "request.rmodded.ask": "Request: bring %1$s %2$s for %3$s Money. You carry %4$s. Standing: %5$s (%6$s).",
+  "request.rmodded.complete": "Delivered %1$s %2$s. Thank you! Standing: %3$s (%4$s).",
+  "request.rmodded.done_today": "That's all I need today. Come back tomorrow. Standing: %1$s (%2$s).",
+  "request.rmodded.gift": "For a good friend, take this. Same time tomorrow?",
+  "request.rmodded.promoted.friend": "You are now a Friend of this vendor: their prices drop for you.",
+  "request.rmodded.promoted.ally": "You are now an Ally of this vendor: expect a daily gift and better prices.",
+  "request.rmodded.rank.stranger": "Stranger",
+  "request.rmodded.rank.friend": "Friend",
+  "request.rmodded.rank.ally": "Ally"
 }
