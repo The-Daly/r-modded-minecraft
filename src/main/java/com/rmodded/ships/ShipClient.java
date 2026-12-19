@@ -45,7 +45,7 @@ public final class ShipClient {
                 pose.pushPose();
                 if(i<6) {
                     var pos=deck.seat(i);
-                    pose.translate(pos.x*2,0.4+pos.y*2,pos.z*2);
+                    pose.translate(pos.x,pos.y,pos.z);
                     pose.scale(1.15F,1.15F,1.15F);
                 } else {
                     if(i==Deck.FLAG) pose.translate(0,deck.first==1?6.8:5.4,0);
