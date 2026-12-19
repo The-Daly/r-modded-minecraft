@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:laboratory",
+  "biomes": "#rmodded:has_laboratory",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

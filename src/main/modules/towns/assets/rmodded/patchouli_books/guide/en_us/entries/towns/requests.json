@@ -1,0 +1,19 @@
+{
+  "name": "Requests and friends",
+  "category": "rmodded:towns",
+  "icon": "minecraft:writable_book",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every stall vendor has one request a day. Hold $(k:sneak) and press $(k:use) on the vendor to hear it: a delivery of crops, materials or peppers that suits their trade. Both of you see the same request."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Carry the items in your inventory and ask again to hand them in for Revival Money (or emeralds without Money). Each vendor takes one delivery per player per day."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Deliveries build friendship with that vendor. At 10 points you become a Friend and at 25 an Ally. Friendship also improves the vendor's reputation of you, so their prices drop. Allies hand you a daily gift from their trade."
+    }
+  ]
+}
