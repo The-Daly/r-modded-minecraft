@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,6 +31,7 @@ public final class GunsClient {
     private static ItemStack previous=ItemStack.EMPTY;
     private static boolean cooling;
     private static float recoil,previousRecoil;
+    private static int lastAttempt=Integer.MIN_VALUE;
 
     private static boolean aiming() {
         var mc=Minecraft.getInstance();
@@ -54,15 +56,23 @@ public final class GunsClient {
         if(event.isUseItem()) { event.setCanceled(true); event.setSwingHand(false); }
         if(event.isAttack()) {
             event.setCanceled(true); event.setSwingHand(false);
-            var item=mc.player.getMainHandItem();
-            if(!mc.player.getCooldowns().isOnCooldown(item.getItem()))
-                mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND);
+            fireOnce(mc);
         }
+    }
+
+    private static void fireOnce(Minecraft mc) {
+        if(mc.player==null || mc.gameMode==null || mc.player.isSpectator() || mc.screen!=null) return;
+        var item=mc.player.getMainHandItem();
+        if(!(item.getItem() instanceof Arsenal.Gun) || mc.player.getCooldowns().isOnCooldown(item.getItem())) return;
+        int now=mc.player.tickCount;
+        if(lastAttempt!=Integer.MIN_VALUE && now>=lastAttempt && now-lastAttempt<2) return;
+        lastAttempt=now;
+        mc.gameMode.useItem(mc.player,InteractionHand.MAIN_HAND);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance();
-        if(mc.player==null || mc.isPaused()) { previous=ItemStack.EMPTY; cooling=false; recoil=previousRecoil=0; return; }
+        if(mc.player==null || mc.isPaused()) { previous=ItemStack.EMPTY; cooling=false; recoil=previousRecoil=0; lastAttempt=Integer.MIN_VALUE; return; }
         var item=mc.player.getMainHandItem();
         boolean now=item.getItem() instanceof Arsenal.Gun && mc.player.getCooldowns().isOnCooldown(item.getItem());
         previousRecoil=recoil;
@@ -76,6 +86,7 @@ public final class GunsClient {
         }
         cooling=now;
         previous=item.copy();
+        if(mc.options.keyAttack.isDown()) fireOnce(mc);
     }
 
     @SubscribeEvent public static void fov(ComputeFovModifierEvent event) {
@@ -83,16 +94,45 @@ public final class GunsClient {
     }
 
     @SubscribeEvent public static void hand(RenderHandEvent event) {
-        if(event.getHand()!=InteractionHand.MAIN_HAND || !(event.getItemStack().getItem() instanceof Arsenal.Gun)) return;
         if(scoping()) { event.setCanceled(true); return; }
+        if(event.getHand()!=InteractionHand.MAIN_HAND) return;
+        var stack=event.getItemStack();
+        boolean gun=stack.getItem() instanceof Arsenal.Gun;
+        if(!gun && !stack.is(Arsenal.BOWIE.get()) && !stack.is(Arsenal.BRASS.get()) && !(stack.getItem() instanceof Arsenal.Bomb)) return;
         var mc=Minecraft.getInstance();
         if(mc.player==null) return;
         float sign=mc.player.getMainArm()==HumanoidArm.RIGHT?1F:-1F;
         var pose=event.getPoseStack();
-        if(aiming()) pose.translate(-sign*0.39F,0.10F,-0.19F);
+        event.setCanceled(true);
+        pose.pushPose();
+        if(gun && aiming()) pose.translate(-sign*0.39F,0.10F,-0.19F);
         float motion=previousRecoil+(recoil-previousRecoil)*event.getPartialTick();
-        pose.translate(0,-motion*0.018F,motion*0.022F);
-        pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F));
+        if(gun) { pose.translate(0,-motion*0.018F,motion*0.022F);
+            pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F)); }
+        // Explicit first person arm draw: vanilla normally hides the arm while holding an item.
+        if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer && !mc.player.isInvisible()) {
+            pose.pushPose();
+            pose.translate(sign*0.54F,-0.68F-event.getEquipProgress()*0.45F,-0.64F);
+            pose.mulPose(Axis.YP.rotationDegrees(sign*20F));
+            pose.mulPose(Axis.XP.rotationDegrees(-72F));
+            if(sign>0) renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
+            else renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
+            pose.popPose();
+            if(gun && mc.player.getOffhandItem().isEmpty() && !stack.is(Arsenal.GLOCK.get()) && !stack.is(Arsenal.DEAGLE.get()) && !stack.is(Arsenal.SIDEARM.get()) && !stack.is(Arsenal.PISTOL.get())) {
+                pose.pushPose();
+                pose.translate(-sign*0.22F,-0.63F,-0.92F);
+                pose.mulPose(Axis.YP.rotationDegrees(-sign*30F));
+                pose.mulPose(Axis.XP.rotationDegrees(-83F));
+                if(sign>0) renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
+                else renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
+                pose.popPose();
+            }
+        }
+        pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
+        if(!gun) pose.mulPose(Axis.XP.rotationDegrees(-35F*event.getSwingProgress()));
+        mc.getItemRenderer().renderStatic(mc.player,stack,sign>0?ItemDisplayContext.FIRST_PERSON_RIGHT_HAND:ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
+            sign<0,pose,event.getMultiBufferSource(),mc.level,event.getPackedLight(),OverlayTexture.NO_OVERLAY,mc.player.getId());
+        pose.popPose();
     }
 
     @SubscribeEvent public static void arm(RenderArmEvent event) {
