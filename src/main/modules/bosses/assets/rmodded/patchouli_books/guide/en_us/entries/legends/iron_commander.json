@@ -1,0 +1,23 @@
+{
+  "name": "The Iron Commander",
+  "category": "rmodded:legends",
+  "icon": "rmodded:command_star",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Concrete compounds behind wire stand in open plains, savanna and snow: watch platforms, sandbag cover in the yard and a roofed command bunker. The Iron Commander holds the yard with an M249. This is an advanced fight."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "He fires five-shot bursts every four seconds. They use the same rules as your guns, so solid blocks and the sandbags stop them. Fight from cover and move between bursts."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Artillery: red smoke and a flare land beside you. A second and a half later shells hit that spot for heavy blast damage. Move away from the smoke. At half health and again at a quarter conscripts reinforce him, and at a quarter artillery comes twice as often."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Command Star, a machine gun or rifle, ammunition and 35 to 70 Revival Money. A chiseled tuff block inside the bunker marks a sealed strongroom cache."
+    }
+  ]
+}

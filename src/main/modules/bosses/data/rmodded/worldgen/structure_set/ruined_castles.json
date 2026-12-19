@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "rmodded:ruined_castle",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 28,
+    "salt": 44120983,
+    "exclusion_zone": {
+      "other_set": "rmodded:towns",
+      "chunk_count": 6
+    }
+  }
+}
