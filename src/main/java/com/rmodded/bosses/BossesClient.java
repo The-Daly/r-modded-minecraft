@@ -19,6 +19,7 @@ public final class BossesClient {
         event.registerEntityRenderer(BossesModule.FORGOTTEN_PHARAOH.get(),Pharaoh::new);
         event.registerEntityRenderer(BossesModule.FALLEN_KNIGHT.get(),Knight::new);
         event.registerEntityRenderer(BossesModule.FROST_MATRIARCH.get(),Matriarch::new);
+        event.registerEntityRenderer(BossesModule.BROODMOTHER.get(),Brood::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -78,6 +79,19 @@ public final class BossesClient {
         }
         @Override public ResourceLocation getTextureLocation(FrostMatriarch boss) {
             return RModded.id("textures/entity/frost_matriarch.png");
+        }
+    }
+    static final class Brood extends net.minecraft.client.renderer.entity.MobRenderer<Broodmother,net.minecraft.client.model.SpiderModel<Broodmother>> {
+        static final float SCALE=2.3F;
+        Brood(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new net.minecraft.client.model.SpiderModel<>(ctx.bakeLayer(net.minecraft.client.model.geom.ModelLayers.SPIDER)),1.6F);
+        }
+        @Override protected void scale(Broodmother boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override protected float getFlipDegrees(Broodmother boss) { return 180F; }
+        @Override public ResourceLocation getTextureLocation(Broodmother boss) {
+            return RModded.id("textures/entity/broodmother.png");
         }
     }
 }

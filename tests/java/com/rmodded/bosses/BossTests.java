@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -484,6 +484,85 @@ public class BossTests {
             h.assertTrue(rangedLoss>meleeLoss*1.5F,"Ice armor should favour ranged: melee "+meleeLoss+" ranged "+rangedLoss);
         } finally {
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.Stray.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            boss.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void broodMine(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("abandoned_mine"));
+        h.assertTrue(site!=null,"Abandoned mine not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x+16,origin.z);
+        var surface=new BlockPos(chunk.getMiddleBlockX(),95,chunk.getMiddleBlockZ());
+        var piece=new MinePiece(surface,0xb200dL<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid() && piece.surface().equals(surface),"Mine did not survive save");
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-1;x<=1;x++) for(int z=-1;z<=1;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        for(int y=MinePiece.FLOOR+1;y<=0;y++)
+            h.assertTrue(level.getBlockState(piece.at(0,y,MinePiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
+        for(var d:net.minecraft.core.Direction.values()) {
+            var n=cache.relative(d);
+            if(n.equals(piece.crack())) continue;
+            h.assertTrue(level.getBlockState(n).isSolidRender(level,n),"Cache exposed on side "+d);
+        }
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof Broodmother b && b.distanceToSqr(surface.getCenter())<45*45).map(e->(Broodmother)e).toList();
+            h.assertTrue(found.size()==1 && piece.nest().equals(found.getFirst().home()),"Expected one broodmother at the nest");
+            found.forEach(Broodmother::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void broodAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(-24,1,24));
+        level.getChunk(home);
+        var boss=BossesModule.BROODMOTHER.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            var near=player(h,home.offset(4,0,0));
+            var blocked=player(h,home.offset(0,0,4));
+            var far=player(h,home.offset(14,0,0));
+            level.setBlock(blocked.blockPosition(),Blocks.GLASS.defaultBlockState(),3);
+            h.assertTrue(boss.webSnare(level,List.of(near,blocked,far))==1 && boss.activeWebs()==1,"Snare should web only the near player");
+            h.assertTrue(level.getBlockState(near.blockPosition()).is(Blocks.COBWEB),"Web not placed");
+            h.assertTrue(level.getBlockState(blocked.blockPosition()).is(Blocks.GLASS),"Snare overwrote a block");
+            h.assertTrue(boss.clearWebs(level,false)==0,"Web cleared before it expired");
+            h.assertTrue(boss.clearWebs(level,true)==1 && level.isEmptyBlock(near.blockPosition()) && boss.activeWebs()==0,"Web not removed");
+            level.setBlock(blocked.blockPosition(),Blocks.AIR.defaultBlockState(),3);
+            h.assertTrue(boss.venomSpit(near) && near.hasEffect(MobEffects.POISON),"Venom missed in sight");
+            h.assertTrue(!boss.venomSpit(player(h,home.offset(30,0,0))),"Venom reached beyond range");
+            h.assertTrue(!boss.canBeAffected(new net.minecraft.world.effect.MobEffectInstance(MobEffects.POISON,40)),"Broodmother should resist poison");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==4,"Phase one should hatch 4 spiderlings");
+            h.assertTrue(boss.hatch(level,10)==2 && boss.liveAdds()==Broodmother.MAX_ADDS,"Hatching not bounded");
+            float before=boss.getHealth();
+            for(int i=0;i<20;i++) boss.aiStep();
+            h.assertTrue(boss.getHealth()>before,"Spiderlings did not heal her");
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.CaveSpider.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            before=boss.getHealth();
+            for(int i=0;i<20;i++) boss.aiStep();
+            h.assertTrue(boss.getHealth()==before,"Healed with no spiderlings alive");
+        } finally {
+            level.getEntitiesOfClass(net.minecraft.world.entity.monster.CaveSpider.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
         }
         h.succeed();

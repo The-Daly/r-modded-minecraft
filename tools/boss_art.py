@@ -226,7 +226,35 @@ def diadem():
     im.save(ROOT / 'textures/item/frost_diadem.png')
 
 
+def broodmother():
+    # Spider model UVs on a 64x32 sheet: chitin with a crimson hourglass and many eyes.
+    rng = random.Random(6603)
+    im = Image.new('RGBA', (64, 32))
+    px = im.load()
+    chitin = [(36, 30, 36), (46, 38, 44), (28, 24, 30), (54, 44, 50)]
+    for y in range(32):
+        for x in range(64):
+            px[x, y] = chitin[(x + y * 2 + rng.randint(0, 1)) % 4] + (255,)
+    for (x, y) in [(42, 16), (43, 16), (42, 17), (43, 17), (41, 18), (44, 18), (42, 19), (43, 19)]:
+        px[x, y] = (170, 30, 40, 255)  # hourglass on the abdomen
+    for (x, y) in [(33, 9), (35, 9), (37, 9), (39, 9), (34, 11), (38, 11)]:
+        px[x, y] = (230, 60, 50, 255)  # eyes on the head front
+    im.save(ROOT / 'textures/entity/broodmother.png')
+
+
+def fang():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(2, 14):
+        w = max(1, (14 - y) // 3)
+        for x in range(7 - w, 8 + w):
+            px[x, y] = (230, 224, 210, 255) if y < 11 else (120, 200, 90, 255)
+    im.save(ROOT / 'textures/item/brood_fang.png')
+
+
 if __name__ == '__main__':
+    broodmother()
+    fang()
     matriarch()
     diadem()
     knight()

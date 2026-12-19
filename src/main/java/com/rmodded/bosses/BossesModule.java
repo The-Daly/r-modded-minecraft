@@ -47,6 +47,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<IcePalace>> PALACE_TYPE=SITES.register("ice_palace",()->()->IcePalace.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> PALACE_PIECE=PIECES.register("palace_piece",()->(ctx,tag)->new PalacePiece(tag));
     public static final DeferredItem<Item> FROST_DIADEM=ITEMS.register("frost_diadem",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+    public static final DeferredHolder<EntityType<?>,EntityType<Broodmother>> BROODMOTHER=TYPES.register("broodmother",()->
+        EntityType.Builder.of(Broodmother::new,MobCategory.MONSTER).sized(3.2F,1.8F).clientTrackingRange(10).build("rmodded:broodmother"));
+    static final DeferredHolder<StructureType<?>,StructureType<AbandonedMine>> MINE_TYPE=SITES.register("abandoned_mine",()->()->AbandonedMine.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> MINE_PIECE=PIECES.register("mine_piece",()->(ctx,tag)->new MinePiece(tag));
+    public static final DeferredItem<Item> BROOD_FANG=ITEMS.register("brood_fang",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -73,5 +78,8 @@ public final class BossesModule {
         event.put(FROST_MATRIARCH.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,380).add(Attributes.ARMOR,8)
             .add(Attributes.ATTACK_DAMAGE,9).add(Attributes.MOVEMENT_SPEED,0.24).add(Attributes.FOLLOW_RANGE,32)
             .add(Attributes.KNOCKBACK_RESISTANCE,0.8).build());
+        event.put(BROODMOTHER.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,340).add(Attributes.ARMOR,6)
+            .add(Attributes.ATTACK_DAMAGE,9).add(Attributes.MOVEMENT_SPEED,0.32).add(Attributes.FOLLOW_RANGE,32)
+            .add(Attributes.KNOCKBACK_RESISTANCE,0.75).build());
     }
 }
