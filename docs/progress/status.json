@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Concept A production architecture and themed biome pass",
-  "task": "ACTIVE: all nine Concept A production dungeons now have first architecture pass + explicit verified BOP 1.21.1 thematic tags (draft #75). Exact CI and visual/room refinement remain. #74 remote dungeon GameTest tracking corrections running; no new playtest ZIP.",
+  "updated": "Dec 19, 2026 · Expanded Concept A and dungeon detail kit",
+  "task": "ACTIVE: #75 expanded all nine production dungeons; six land footprints now 43×43, added upper galleries/rooms, verified BOP biome tags, furnished vanilla details. Exact CI and client inspection pending. Custom Detail Kit A presented for approval, not implemented. No ZIP yet.",
   "groups": {
     "Peppers": [
       [
@@ -380,12 +380,17 @@
       [
         "Dungeon architecture implementation",
         2,
-        "Draft #75 first production architecture pass on all nine; signature-block tests and save versioning added. Image-level detail, room expansion and running-client review remain."
+        "#75 expanded all nine in production, six land bounding footprints 43×43, rooms and tiered structures, gallery uses actual pieces; code-derived visual preview generated. Runtime and reference-level polish remain."
       ],
       [
         "Thematic Biomes O’ Plenty dungeon placement",
         2,
         "#75 explicit optional upstream 1.21.1 biome IDs in eight land dungeon tags; sea dungeon remains ocean-only. Registry tests added; terrain CI and fresh-world generation pending."
+      ],
+      [
+        "Custom dungeon art and signage",
+        1,
+        "Detail Kit A presented for approval: 18 original concepts for carved tiles, standards, signs and screens. No custom assets implemented yet."
       ]
     ],
     "Project REMMY lore": [
@@ -559,8 +564,11 @@
     "dungeon_architecture_approval": "all nine approved by Sam, Dec 19, 2026",
     "dungeon_architecture_pr": 75,
     "dungeon_architecture_branch": "feature/legends-dungeon-architecture",
-    "dungeon_architecture_revision": "a9e90e8e96cee0488e9ab37a2e362d71b7d02ab0",
-    "dungeon_architecture_ci_result": "pending"
+    "dungeon_architecture_revision": "41b6ae37141bce8e434f3bdc02528ae5937f024c",
+    "dungeon_architecture_ci_result": "pending",
+    "dungeon_architecture_ci": 50460675171,
+    "dungeon_architecture_previous_ci": 50460038347,
+    "dungeon_architecture_previous_ci_result": "pending"
   },
   "updates": [
     {
