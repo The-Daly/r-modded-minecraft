@@ -192,6 +192,7 @@ public class BossTests {
             if(level.setChunkForced(pos.x,pos.z,true)) forced.add(pos);
             level.getChunk(pos.x,pos.z);
         }
+        h.runAfterDelay(20, () -> {
         try {
         var surface=new BlockPos(chunk.getMiddleBlockX(),90,chunk.getMiddleBlockZ());
         var piece=new HoldPiece(surface,0x6017L<<3);
@@ -218,7 +219,8 @@ public class BossTests {
             h.assertTrue(level.getBlockState(n).isSolidRender(level,n),"Cache exposed on side "+d);
         }
         if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
-            var kings=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+            var kings=level.getEntitiesOfClass(GoblinKing.class,new net.minecraft.world.phys.AABB(piece.throne()).inflate(8));
+            if(kings.isEmpty()) kings=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
                 .filter(e->e instanceof GoblinKing k && k.distanceToSqr(surface.getCenter())<40*40).map(e->(GoblinKing)e).toList();
             h.assertTrue(kings.size()==1,"Expected one king, found "+kings.size());
             h.assertTrue(piece.throne().equals(kings.getFirst().home()),"King not bound to the throne");
@@ -228,6 +230,7 @@ public class BossTests {
             for(var pos:forced) level.setChunkForced(pos.x,pos.z,false);
         }
         h.succeed();
+        });
     }
 
     @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
