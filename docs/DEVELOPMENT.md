@@ -101,7 +101,7 @@ The sniper PvE finishing rule must exclude bosses from all installed mods, inclu
 
 User supplied visual references for AS50 (black), AWP-style .338 (olive), .308 hunting-style rifle (gray), AK47 (wood/dark metal), UMP45 (charcoal), M14 (dark wood), RPG (brown/olive), M249 (dark gray/camouflage pouch), M60 (black/gray), and modern woodland camouflage uniforms. Create original stylized Minecraft game assets, not copied photographs or functional mechanical models. Distinct silhouettes, inventory icons and held models; wearable player uniforms with helmets, eyewear, vests, pouches, boots and faction patches. First visual faction: Americans. Keep faction identity independent of existing friendly/hostile/neutral dispositions; preserve existing save IDs and behavior. Future factions may define their own palettes, equipment, flags and bases. Shared arsenal remains independent of faction. Planned art and architecture, not implemented.
 
-## Legends & Dungeons (approved future expansion)
+## Legends & Dungeons (approved design and current draft)
 
 At least 12 original bosses with dedicated naturally generated buildings and tailored arenas, grouped by proposed difficulty:
 - Early: Hollow Guardian (forest temple), Goblin King (underground stronghold), Forgotten Pharaoh (desert pyramid).
@@ -109,7 +109,22 @@ At least 12 original bosses with dedicated naturally generated buildings and tai
 - Advanced: Cinder Titan (volcanic fortress), Drowned Admiral (haunted warship), Iron Commander (military bunker).
 - Endgame: Ancient Colossus (mechanical city), Storm Sovereign (sky temple), Void Harbinger (sealed sanctuary).
 
-Original models, distinct telegraphed abilities and phases, randomized layouts and secret caches, signature rewards and trophies, merchant dungeon maps, guide unlocks, rare music discs. Optional cross-mod loot pools (Artifacts, Iron's Spells, Create and other installed mods after registry audit), shared Revival Money caches, no mandatory external dependencies or repeatable vault exploits. Proposed total currency ranges per dungeon: 5–15, 15–35, 35–70, 70–120 by tier, subject to economy testing. Suitable vanilla and modded biomes, terrain and overlap checks, solo/two-player balance, persistent encounter state, all bosses and multipart entities protected from sniper PvE finishing rule. Build reusable framework first, then batches of three; no mandatory linear progression. Planned only.
+Original models, distinct telegraphed abilities and phases, randomized layouts and secret caches, signature rewards and trophies, merchant dungeon maps, guide unlocks, rare music discs. Optional cross-mod loot pools (Artifacts, Iron's Spells, Create and other installed mods after registry audit), shared Revival Money caches, no mandatory external dependencies or repeatable vault exploits. Proposed total currency ranges per dungeon: 5–15, 15–35, 35–70, 70–120 by tier, subject to economy testing. Suitable vanilla and modded biomes, terrain and overlap checks, solo/two-player balance, persistent encounter state, all bosses and multipart entities protected from sniper PvE finishing rule. Build reusable framework first, then batches of three; no mandatory linear progression. These are design targets, not a blanket implementation claim.
+
+### Architecture progress — Dec 19, 2026
+
+- [x] Nine original production dungeon pieces and matching Superflat gallery exhibits (first nine bosses above); draft [PR #75](https://github.com/The-Daly/r-modded-minecraft/pull/75).
+- [x] V4 large estate layouts, upper/lower routes, and 36 extra ordinary supply chests.
+- [x] V5 themed exterior scenes and nine additional supply chests; 45 outer rewards total.
+- [x] V6 furnished interiors and partitioned rooms, with a distinct motif per dungeon.
+- [x] V7 grounded custom ridges, tree roots and platform supports plus salvage-tender depth sampling.
+- [x] Named Creative/Spectator gallery navigation (23 destinations), with completion marker protection.
+- [x] Local simplified block-layout checks: 45 approachable outer supply chests, 36 structure/rotation chunk-placement comparisons. Not real Minecraft collision/fluid testing.
+- [ ] Exact final revision: production compile and both NeoForge GameTest stages. The corrected terrain-only revision compiled; the latest gallery changes need exact-revision validation.
+- [ ] In-game screenshot review, real terrain / BoP natural generation, lighting, stairs, boss encounter pacing, two-player saves and loot balance.
+- [ ] Endgame boss concepts, quest progression, and remaining economy/reward integration.
+
+Military outpost scenery is independently tracked in [PR #76](https://github.com/The-Daly/r-modded-minecraft/pull/76), which passed its full workflow. Keep it separate from HQ development until coordinated integration. Neither PR is a released playtest. See `DUNGEON_SCENERY_V5.md`, `DUNGEON_INTERIORS_V6.md`, `DUNGEON_TERRAIN_V7.md` and `GALLERY.md`.
 
 ## Army-scale encounters (approved direction)
 
