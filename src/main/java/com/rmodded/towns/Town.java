@@ -24,6 +24,10 @@ public final class Town extends Structure {
             int h=ground(c,x+dx,z+dz);
             if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>4) return Optional.empty();
         }
+        for(int edge:new int[]{-22,22}) for(int a=-22;a<=22;a+=11) {
+            for(int h:new int[]{ground(c,x+edge,z+a),ground(c,x+a,z+edge)})
+                if(h<c.chunkGenerator().getSeaLevel() || Math.abs(h-y)>5) return Optional.empty();
+        }
         var center=new BlockPos(x,y,z);
         var piece=new District(center,District.choose(c.random().nextInt(100)),c.random().nextInt(32));
         return Optional.of(new GenerationStub(center,builder->builder.addPiece(piece)));
