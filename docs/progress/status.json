@@ -1,6 +1,6 @@
 {
-  "updated": "Dec 19, 2026 · Gallery coverage + Legends V2 concept",
-  "task": "ACTIVE: gallery integration (nine Legends dungeons, casino, lab); Legends V2 concept awaiting Sam's art approval. V1 boss CI passed. Lab terrain-stack regression reopened (23/24 crops); correction and gallery queued for validation.",
+  "updated": "Dec 19, 2026 · Legends boss sculpt V2 pushed",
+  "task": "ACTIVE: approved Legends V2 concept implemented in 719 attached geometry parts + nine 512px atlases; exact CI queued. Client appearance, silhouette refinement, and animated clipping review pending. Lab correction remains separate.",
   "groups": {
     "Peppers": [
       [
@@ -349,8 +349,8 @@
       ],
       [
         "Custom sculpted boss geometry and skin pass",
-        1,
-        "Existing nine bosses on Sean's branch; preserve behavior and extend client-side art."
+        2,
+        "Nine concept-matched draft sculpts: 719 attached native parts, 512px material atlases, narrower heads and layered gear. Actual client acceptance pending."
       ],
       [
         "Original boss sculpt V1",
@@ -364,8 +364,13 @@
       ],
       [
         "Boss V2 concept approval",
+        4,
+        "Sam approved the nine-boss concept sheet; permanent visual target."
+      ],
+      [
+        "Boss V2 animation and visual validation",
         1,
-        "Nine original concepts and animation direction proposed; no runtime art changes pending Sam approval."
+        "Native pivots retained; inspect walking, attacks, heads, capes, armor and eight spider legs in a running client. No custom attack motion yet."
       ]
     ],
     "Project REMMY lore": [
@@ -523,14 +528,21 @@
     "develop_sync_ci": 50456336802,
     "develop_sync_ci_result": "success",
     "legends_branch": "feature/legends-boss-sculpt",
-    "legends_revision": "ed3a6d685a57c8d94b0bbd1d94abc84b85cc294a",
+    "legends_revision": "791ddc49db953ef65a5224f0879e8347d5d1f820",
     "legends_pr": 73,
-    "legends_ci": 50456964989,
+    "legends_ci": 50458645926,
     "legends_ci_result": "pending",
     "legends_previous_ci": 50456964989,
     "legends_previous_ci_result": "success"
   },
   "updates": [
+    {
+      "date": "Dec 19, 2026",
+      "title": "Legends V2 geometry implemented",
+      "state": "In validation",
+      "detail": "Approved concept is the target. 719 articulated pieces across nine bosses, nine 512px atlases, offline front/rear geometry preview. Draft #73; client review and further sculpt fidelity pending.",
+      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/73"
+    },
     {
       "date": "Dec 19, 2026",
       "title": "Gallery coverage and V2 art direction",
