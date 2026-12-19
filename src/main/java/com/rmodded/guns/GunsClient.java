@@ -3,6 +3,8 @@ package com.rmodded.guns;
 import com.rmodded.RModded;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
+import org.joml.Quaternionf;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
@@ -39,10 +41,10 @@ public final class GunsClient {
         return aiming() && Arsenal.Gun.hasScope(mc.player.getMainHandItem());
     }
     private static float kick(ItemStack item) {
-        if(item.is(Arsenal.DEAGLE.get()) || item.is(Arsenal.SNIPER.get()) || item.is(Arsenal.M14.get())) return 2.2F;
-        if(item.is(Arsenal.M249.get()) || item.is(Arsenal.M60.get())) return 0.7F;
-        if(item.is(Arsenal.SCATTER.get()) || item.is(Arsenal.MUSKET.get())) return 2.6F;
-        return item.is(Arsenal.GLOCK.get()) || item.is(Arsenal.SIDEARM.get()) ? 1.3F : 1.0F;
+        if(item.is(Arsenal.DEAGLE.get()) || item.is(Arsenal.SNIPER.get()) || item.is(Arsenal.M14.get())) return .85F;
+        if(item.is(Arsenal.M249.get()) || item.is(Arsenal.M60.get())) return .32F;
+        if(item.is(Arsenal.SCATTER.get()) || item.is(Arsenal.MUSKET.get())) return .95F;
+        return item.is(Arsenal.GLOCK.get()) || item.is(Arsenal.SIDEARM.get()) ? .56F : .48F;
     }
 
     @SubscribeEvent public static void input(InputEvent.InteractionKeyMappingTriggered event) {
@@ -71,14 +73,17 @@ public final class GunsClient {
         if(mc.player==null || mc.isPaused()) { previous=ItemStack.EMPTY; cooling=false; recoil=previousRecoil=0; lastAttempt=Integer.MIN_VALUE; return; }
         var item=mc.player.getMainHandItem();
         boolean now=item.getItem() instanceof Arsenal.Gun && mc.player.getCooldowns().isOnCooldown(item.getItem());
-        previousRecoil=recoil;
-        recoil*=0.72F;
-        if(recoil<0.01F) recoil=0;
-        // Cooldowns come from the server after an accepted shot. Switching to a cooling gun must not kick.
-        if(now && !cooling && previous.getItem()==item.getItem() && mc.options.getCameraType().isFirstPerson()) {
-            float amount=kick(item)*(aiming()?0.72F:1F);
-            recoil=Math.min(5F,recoil+amount);
-            mc.player.setXRot(Math.max(-90F,mc.player.getXRot()-amount));
+        boolean changed=previous.getItem()!=item.getItem();
+        if(changed || !mc.options.getCameraType().isFirstPerson()) recoil=previousRecoil=0F;
+        else {
+            previousRecoil=recoil;
+            float impulse=0F;
+            // Server-accepted shot feedback. No carryover onto another item.
+            if(now && !cooling) {
+                impulse=kick(item)*(aiming()?0.65F:1F);
+                mc.player.setXRot(Math.max(-90F,mc.player.getXRot()-ViewmodelMotion.camera(impulse)));
+            }
+            recoil=ViewmodelMotion.step(recoil,impulse);
         }
         cooling=now;
         previous=item.copy();
@@ -107,36 +112,40 @@ public final class GunsClient {
         event.setCanceled(true);
         pose.pushPose();
         if(gun && aiming()) pose.translate(-sign*0.39F,0.10F,-0.19F);
-        float motion=previousRecoil+(recoil-previousRecoil)*event.getPartialTick();
-        if(gun) { pose.translate(0,-motion*0.018F,motion*0.022F);
-            pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F)); }
-        // The vanilla arm model is large in first person. Keep both arms in the
-        // weapon's coordinate frame, lower them, and scale to a compact grip.
-        if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer && !mc.player.isInvisible()) {
-            float equip=event.getEquipProgress()*0.6F;
-            drawGrip(renderer,event,mc,sign,sign*0.59F,-0.78F-equip,-0.67F,0.54F,-78F,sign*8F);
-            if(gun && mc.player.getOffhandItem().isEmpty() && !stack.is(Arsenal.GLOCK.get())
-                    && !stack.is(Arsenal.DEAGLE.get()) && !stack.is(Arsenal.SIDEARM.get()) && !stack.is(Arsenal.PISTOL.get())) {
-                drawGrip(renderer,event,mc,-sign,sign*0.35F,-0.74F-equip,-1.12F,0.52F,-84F,-sign*12F);
+        // Move the shared root into position first; rotate around the held item,
+        // not the camera. Both arm children and item use this bounded transform.
+        pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
+        float motion=ViewmodelMotion.sample(previousRecoil,recoil,event.getPartialTick());
+        if(gun) {
+            pose.translate(0,ViewmodelMotion.vertical(motion),ViewmodelMotion.rearward(motion));
+            pose.mulPose(Axis.XP.rotationDegrees(ViewmodelMotion.pitch(motion)));
+        }
+        if(!gun) pose.mulPose(Axis.XP.rotationDegrees(-35F*event.getSwingProgress()));
+        if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer
+                && !mc.player.isInvisible()) {
+            var profile=ViewmodelGrip.forItem(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+            drawAnchoredArm(renderer,event,mc,sign,sign,profile.primary(),true);
+            if(gun && mc.player.getOffhandItem().isEmpty() && profile.support()!=null) {
+                drawAnchoredArm(renderer,event,mc,-sign,sign,profile.support(),false);
             }
         }
-        pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
-        if(!gun) pose.mulPose(Axis.XP.rotationDegrees(-35F*event.getSwingProgress()));
         mc.getItemRenderer().renderStatic(mc.player,stack,sign>0?ItemDisplayContext.FIRST_PERSON_RIGHT_HAND:ItemDisplayContext.FIRST_PERSON_LEFT_HAND,
             sign<0,pose,event.getMultiBufferSource(),mc.level,event.getPackedLight(),OverlayTexture.NO_OVERLAY,mc.player.getId());
         pose.popPose();
     }
 
-    private static void drawGrip(PlayerRenderer renderer,RenderHandEvent event,Minecraft mc,float side,
-            float x,float y,float z,float scale,float pitch,float yaw) {
+    private static void drawAnchoredArm(PlayerRenderer renderer,RenderHandEvent event,Minecraft mc,
+            float side,float handedness,ViewmodelGrip.Point hand,boolean primary) {
         var pose=event.getPoseStack();
+        var axis=ViewmodelGrip.axis(hand,primary,handedness);
         pose.pushPose();
-        pose.translate(x,y,z);
+        pose.translate(hand.x()*handedness,hand.y(),hand.z());
+        pose.mulPose(new Quaternionf().rotationTo(0F,1F,0F,axis.x(),axis.y(),axis.z()));
+        // The vanilla hand endpoint is 12 model pixels from the model origin.
+        // Keep the original player's arm and sleeve UVs. One skin render per arm.
+        float scale=primary?.56F:.53F;
         pose.scale(scale,scale,scale);
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        // PlayerRenderer already draws the skin and its sleeve. A second sleeve
-        // pass in RenderArmEvent previously produced intersecting oversized geometry.
+        pose.translate(side*6F/16F,-12F/16F,0F);
         if(side>0) renderer.renderRightHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
         else renderer.renderLeftHand(pose,event.getMultiBufferSource(),event.getPackedLight(),mc.player);
         pose.popPose();
