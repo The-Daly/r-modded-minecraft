@@ -252,7 +252,44 @@ def fang():
     im.save(ROOT / 'textures/item/brood_fang.png')
 
 
+def titan():
+    rng = random.Random(7741)
+    im = Image.new('RGBA', (64, 64))
+    px = im.load()
+    rock = [(46, 40, 42), (58, 50, 50), (36, 32, 34), (70, 60, 58)]
+    for y in range(64):
+        for x in range(64):
+            c = rock[(x // 2 + y // 2 + rng.randint(0, 1)) % 4]
+            if rng.random() < 0.13:
+                c = (230, 110, 30) if rng.random() < 0.6 else (250, 190, 60)  # molten seams
+            px[x, y] = c + (255,)
+    for y in range(10, 14):
+        for x in (10, 13):
+            px[x, y] = (255, 210, 80, 255)  # burning eyes
+    for x in range(9, 15):
+        px[x, 14] = (240, 120, 30, 255)
+    for (x, y) in [(23, 22), (24, 22), (23, 23), (24, 23), (22, 23), (25, 23), (23, 24), (24, 24)]:
+        px[x, y] = (255, 160, 40, 255)  # core
+    for y in range(0, 16):
+        for x in range(32, 64):
+            px[x, y] = (0, 0, 0, 0)
+    im.save(ROOT / 'textures/entity/cinder_titan.png')
+
+
+def core():
+    im = Image.new('RGBA', (16, 16))
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            if d < 6:
+                px[x, y] = (255, 200, 70, 255) if d < 2.5 else (230, 110, 30, 255) if d < 4.2 else (60, 50, 50, 255)
+    im.save(ROOT / 'textures/item/titan_core.png')
+
+
 if __name__ == '__main__':
+    titan()
+    core()
     broodmother()
     fang()
     matriarch()

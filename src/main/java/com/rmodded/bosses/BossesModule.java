@@ -52,6 +52,11 @@ public final class BossesModule {
     static final DeferredHolder<StructureType<?>,StructureType<AbandonedMine>> MINE_TYPE=SITES.register("abandoned_mine",()->()->AbandonedMine.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> MINE_PIECE=PIECES.register("mine_piece",()->(ctx,tag)->new MinePiece(tag));
     public static final DeferredItem<Item> BROOD_FANG=ITEMS.register("brood_fang",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16)));
+    public static final DeferredHolder<EntityType<?>,EntityType<CinderTitan>> CINDER_TITAN=TYPES.register("cinder_titan",()->
+        EntityType.Builder.of(CinderTitan::new,MobCategory.MONSTER).sized(1.6F,4.0F).clientTrackingRange(12).fireImmune().build("rmodded:cinder_titan"));
+    static final DeferredHolder<StructureType<?>,StructureType<Fortress>> FORTRESS_TYPE=SITES.register("volcanic_fortress",()->()->Fortress.CODEC);
+    static final DeferredHolder<StructurePieceType,StructurePieceType> FORTRESS_PIECE=PIECES.register("fortress_piece",()->(ctx,tag)->new FortressPiece(tag));
+    public static final DeferredItem<Item> TITAN_CORE=ITEMS.register("titan_core",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
     /** Signature trophy: no function, proof of the kill. */
     public static final DeferredItem<Item> HOLLOW_HEART=ITEMS.register("hollow_heartwood",()->new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(16).fireResistant()));
 
@@ -81,5 +86,8 @@ public final class BossesModule {
         event.put(BROODMOTHER.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,340).add(Attributes.ARMOR,6)
             .add(Attributes.ATTACK_DAMAGE,9).add(Attributes.MOVEMENT_SPEED,0.32).add(Attributes.FOLLOW_RANGE,32)
             .add(Attributes.KNOCKBACK_RESISTANCE,0.75).build());
+        event.put(CINDER_TITAN.get(),Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,500).add(Attributes.ARMOR,14)
+            .add(Attributes.ARMOR_TOUGHNESS,6).add(Attributes.ATTACK_DAMAGE,13).add(Attributes.MOVEMENT_SPEED,0.22)
+            .add(Attributes.FOLLOW_RANGE,32).add(Attributes.KNOCKBACK_RESISTANCE,1.0).add(Attributes.ATTACK_KNOCKBACK,1.5).build());
     }
 }

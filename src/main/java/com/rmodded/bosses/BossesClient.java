@@ -20,6 +20,7 @@ public final class BossesClient {
         event.registerEntityRenderer(BossesModule.FALLEN_KNIGHT.get(),Knight::new);
         event.registerEntityRenderer(BossesModule.FROST_MATRIARCH.get(),Matriarch::new);
         event.registerEntityRenderer(BossesModule.BROODMOTHER.get(),Brood::new);
+        event.registerEntityRenderer(BossesModule.CINDER_TITAN.get(),Titan::new);
     }
     static final class Guardian extends HumanoidMobRenderer<HollowGuardian,HumanoidModel<HollowGuardian>> {
         static final float SCALE=1.75F;
@@ -92,6 +93,19 @@ public final class BossesClient {
         @Override protected float getFlipDegrees(Broodmother boss) { return 180F; }
         @Override public ResourceLocation getTextureLocation(Broodmother boss) {
             return RModded.id("textures/entity/broodmother.png");
+        }
+    }
+    static final class Titan extends HumanoidMobRenderer<CinderTitan,HumanoidModel<CinderTitan>> {
+        static final float SCALE=2.1F;
+        Titan(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
+            super(ctx,new HumanoidModel<>(LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot()),1.1F);
+        }
+        @Override protected void scale(CinderTitan boss,com.mojang.blaze3d.vertex.PoseStack pose,float partial) {
+            pose.scale(SCALE,SCALE,SCALE);
+        }
+        @Override protected int getBlockLightLevel(CinderTitan boss,net.minecraft.core.BlockPos pos) { return 15; }
+        @Override public ResourceLocation getTextureLocation(CinderTitan boss) {
+            return RModded.id("textures/entity/cinder_titan.png");
         }
     }
 }

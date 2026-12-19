@@ -153,7 +153,7 @@ public class BossTests {
     public static void templeOverworldSite(GameTestHelper h) {
         var level=h.getLevel();
         var registry=level.registryAccess();
-        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"}}) {
+        for(var pair:new String[][]{{"forest_temple","forest_temples"},{"goblin_stronghold","goblin_strongholds"},{"desert_pyramid","desert_pyramids"},{"ruined_castle","ruined_castles"},{"ice_palace","ice_palaces"},{"abandoned_mine","abandoned_mines"},{"volcanic_fortress","volcanic_fortresses"}}) {
         var temple=registry.registryOrThrow(Registries.STRUCTURE).get(RModded.id(pair[0]));
         var spread=(RandomSpreadStructurePlacement)registry.registryOrThrow(Registries.STRUCTURE_SET).get(RModded.id(pair[1])).placement();
         var biomes=MultiNoiseBiomeSource.createFromPreset(registry.registryOrThrow(
@@ -563,6 +563,87 @@ public class BossTests {
             h.assertTrue(boss.getHealth()==before,"Healed with no spiderlings alive");
         } finally {
             level.getEntitiesOfClass(net.minecraft.world.entity.monster.CaveSpider.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
+            boss.discard();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=400)
+    public static void titanFortress(GameTestHelper h) {
+        var level=h.getLevel();
+        var site=level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(RModded.id("volcanic_fortress"));
+        h.assertTrue(site!=null,"Volcanic fortress not registered");
+        var origin=new ChunkPos(h.absolutePos(BlockPos.ZERO));
+        var chunk=new ChunkPos(origin.x-16,origin.z);
+        var center=new BlockPos(chunk.getMiddleBlockX(),72,chunk.getMiddleBlockZ());
+        var piece=new FortressPiece(center,0xf0e7L<<3);
+        var ctx=StructurePieceSerializationContext.fromLevel(level);
+        var start=new StructureStart(site,chunk,0,new PiecesContainer(List.of(piece)));
+        var saved=StructureStart.loadStaticStart(ctx,start.createTag(ctx,chunk),level.getSeed());
+        h.assertTrue(saved!=null && saved.isValid(),"Fortress did not survive save");
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) level.getChunk(chunk.x+x,chunk.z+z);
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) {
+            var pos=new ChunkPos(chunk.x+x,chunk.z+z);
+            saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
+                new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
+        }
+        int lava=0;
+        int r=FortressPiece.R;
+        for(var p:BlockPos.betweenClosed(center.offset(-r,-FortressPiece.FOUNDATION,-r),center.offset(r,20,r))) {
+            var state=level.getBlockState(p);
+            h.assertTrue(!state.is(Blocks.FIRE),"Fire in the fortress at "+p);
+            if(state.is(Blocks.LAVA)) {
+                lava++;
+                for(var d:new net.minecraft.core.Direction[]{net.minecraft.core.Direction.DOWN,net.minecraft.core.Direction.NORTH,
+                        net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.WEST})
+                    h.assertTrue(level.getBlockState(p.relative(d)).isSolidRender(level,p.relative(d)),"Lava can spread from "+p+" "+d);
+            }
+        }
+        h.assertTrue(lava==4,"Expected four sealed vents, found "+lava);
+        for(int z=FortressPiece.WALL+2;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
+        var cache=piece.cache();
+        h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
+            && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
+        for(var d:net.minecraft.core.Direction.values())
+            h.assertTrue(level.getBlockState(cache.relative(d)).isSolidRender(level,cache.relative(d)),"Cache exposed on side "+d);
+        if(level.getDifficulty()!=net.minecraft.world.Difficulty.PEACEFUL) {
+            var found=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
+                .filter(e->e instanceof CinderTitan t && t.distanceToSqr(center.getCenter())<30*30).map(e->(CinderTitan)e).toList();
+            h.assertTrue(found.size()==1 && piece.forge().equals(found.getFirst().home()),"Expected one titan at the forge");
+            found.forEach(CinderTitan::discard);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",templateNamespace="rmodded",timeoutTicks=200)
+    public static void titanAbilities(GameTestHelper h) {
+        var level=h.getLevel();
+        var home=h.absolutePos(new BlockPos(24,1,-24));
+        level.getChunk(home);
+        var boss=BossesModule.CINDER_TITAN.get().create(level);
+        boss.moveTo(home.getBottomCenter());
+        boss.bind(home);
+        level.addFreshEntity(boss);
+        try {
+            var stays=player(h,home.offset(6,0,0));
+            var dodges=player(h,home.offset(-6,0,0));
+            var far=player(h,home.offset(20,0,0));
+            h.assertTrue(boss.markEruption(level,List.of(stays,dodges,far))==2,"Eruption should mark players within range only");
+            dodges.moveTo(home.offset(-6,0,5).getBottomCenter());
+            int hit=boss.detonate(level,List.of(stays,dodges,far));
+            h.assertTrue(hit==1 && stays.getHealth()<stays.getMaxHealth() && stays.getRemainingFireTicks()>0,"Standing player not hit");
+            h.assertTrue(dodges.getHealth()==dodges.getMaxHealth(),"Dodging player was hit");
+            h.assertTrue(boss.marks().isEmpty(),"Marks not cleared");
+            var close=player(h,home.offset(3,0,0));
+            var wide=player(h,home.offset(10,0,0));
+            h.assertTrue(boss.shockwave(level,List.of(close,wide))==1 && wide.getHealth()==wide.getMaxHealth(),"Shockwave radius wrong");
+            boss.setHealth(boss.getMaxHealth()*0.45F);
+            boss.aiStep();
+            h.assertTrue(boss.phase()==1 && boss.liveAdds()==3,"Phase one should call 3 wisps");
+            h.assertTrue(boss.callWisps(level,10)==1 && boss.liveAdds()==CinderTitan.MAX_ADDS,"Wisps not bounded");
+            h.assertTrue(boss.money()[0]==35 && boss.money()[1]==70 && boss.fireImmune(),"Advanced tier money or fire immunity wrong");
+        } finally {
+            level.getEntitiesOfClass(com.rmodded.creatures.SkyHunter.class,boss.getBoundingBox().inflate(16)).forEach(e->e.discard());
             boss.discard();
         }
         h.succeed();
