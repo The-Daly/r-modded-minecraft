@@ -41,10 +41,10 @@ public final class GunsClient {
         return aiming() && Arsenal.Gun.hasScope(mc.player.getMainHandItem());
     }
     private static float kick(ItemStack item) {
-        if(item.is(Arsenal.DEAGLE.get()) || item.is(Arsenal.SNIPER.get()) || item.is(Arsenal.M14.get())) return 2.2F;
-        if(item.is(Arsenal.M249.get()) || item.is(Arsenal.M60.get())) return 0.7F;
-        if(item.is(Arsenal.SCATTER.get()) || item.is(Arsenal.MUSKET.get())) return 2.6F;
-        return item.is(Arsenal.GLOCK.get()) || item.is(Arsenal.SIDEARM.get()) ? 1.3F : 1.0F;
+        if(item.is(Arsenal.DEAGLE.get()) || item.is(Arsenal.SNIPER.get()) || item.is(Arsenal.M14.get())) return .85F;
+        if(item.is(Arsenal.M249.get()) || item.is(Arsenal.M60.get())) return .32F;
+        if(item.is(Arsenal.SCATTER.get()) || item.is(Arsenal.MUSKET.get())) return .95F;
+        return item.is(Arsenal.GLOCK.get()) || item.is(Arsenal.SIDEARM.get()) ? .56F : .48F;
     }
 
     @SubscribeEvent public static void input(InputEvent.InteractionKeyMappingTriggered event) {
@@ -73,14 +73,17 @@ public final class GunsClient {
         if(mc.player==null || mc.isPaused()) { previous=ItemStack.EMPTY; cooling=false; recoil=previousRecoil=0; lastAttempt=Integer.MIN_VALUE; return; }
         var item=mc.player.getMainHandItem();
         boolean now=item.getItem() instanceof Arsenal.Gun && mc.player.getCooldowns().isOnCooldown(item.getItem());
-        previousRecoil=recoil;
-        recoil*=0.72F;
-        if(recoil<0.01F) recoil=0;
-        // Cooldowns come from the server after an accepted shot. Switching to a cooling gun must not kick.
-        if(now && !cooling && previous.getItem()==item.getItem() && mc.options.getCameraType().isFirstPerson()) {
-            float amount=kick(item)*(aiming()?0.72F:1F);
-            recoil=Math.min(5F,recoil+amount);
-            mc.player.setXRot(Math.max(-90F,mc.player.getXRot()-amount));
+        boolean changed=previous.getItem()!=item.getItem();
+        if(changed || !mc.options.getCameraType().isFirstPerson()) recoil=previousRecoil=0F;
+        else {
+            previousRecoil=recoil;
+            float impulse=0F;
+            // Server-accepted shot feedback. No carryover onto another item.
+            if(now && !cooling) {
+                impulse=kick(item)*(aiming()?0.65F:1F);
+                mc.player.setXRot(Math.max(-90F,mc.player.getXRot()-ViewmodelMotion.camera(impulse)));
+            }
+            recoil=ViewmodelMotion.step(recoil,impulse);
         }
         cooling=now;
         previous=item.copy();
@@ -109,11 +112,14 @@ public final class GunsClient {
         event.setCanceled(true);
         pose.pushPose();
         if(gun && aiming()) pose.translate(-sign*0.39F,0.10F,-0.19F);
-        float motion=previousRecoil+(recoil-previousRecoil)*event.getPartialTick();
-        if(gun) { pose.translate(0,-motion*0.018F,motion*0.022F);
-            pose.mulPose(Axis.XP.rotationDegrees(motion*2.4F)); }
-        // Item and arms share the exact same root transform, including equip and recoil.
+        // Move the shared root into position first; rotate around the held item,
+        // not the camera. Both arm children and item use this bounded transform.
         pose.translate(sign*0.56F,-0.52F-event.getEquipProgress()*0.6F,-0.72F);
+        float motion=ViewmodelMotion.sample(previousRecoil,recoil,event.getPartialTick());
+        if(gun) {
+            pose.translate(0,ViewmodelMotion.vertical(motion),ViewmodelMotion.rearward(motion));
+            pose.mulPose(Axis.XP.rotationDegrees(ViewmodelMotion.pitch(motion)));
+        }
         if(!gun) pose.mulPose(Axis.XP.rotationDegrees(-35F*event.getSwingProgress()));
         if(mc.getEntityRenderDispatcher().getRenderer(mc.player) instanceof PlayerRenderer renderer
                 && !mc.player.isInvisible()) {
