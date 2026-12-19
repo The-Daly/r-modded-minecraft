@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "rmodded:slot_house",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 100,
+    "separation": 50,
+    "salt": 70711223,
+    "exclusion_zone": {
+      "other_set": "rmodded:towns",
+      "chunk_count": 8
+    }
+  }
+}
