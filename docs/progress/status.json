@@ -476,7 +476,8 @@
     "integration_pr": 71,
     "integration_ci_result": "pending",
     "integration_previous_ci": 50455277851,
-    "integration_previous_ci_result": "failure"
+    "integration_previous_ci_result": "failure",
+    "integration_ci": 50455704131
   },
   "updates": [
     {
@@ -484,7 +485,7 @@
       "title": "Laboratory regression found and patch staged",
       "state": "In validation",
       "detail": "Combined CI compiled but found 20 of 24 greenhouse crops. Moved the six-crop beds inside the center chunk; rerun pending. No new ZIP.",
-      "url": "https://github.com/The-Daly/r-modded-minecraft/pull/71"
+      "url": "https://github.com/The-Daly/r-modded-minecraft/actions/runs/50455704131"
     },
     {
       "date": "Dec 19, 2026",
@@ -541,7 +542,7 @@
     {
       "title": "Combined build and test workflow",
       "state": "In progress",
-      "detail": "First integrated run failed the greenhouse crop count; fix staged, rerun pending."
+      "detail": "Greenhouse fix pushed; combined CI run 50455704131 is in progress."
     },
     {
       "title": "Verify exact JAR / V8 resource pack / dependencies",
