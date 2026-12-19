@@ -149,7 +149,7 @@ final class Camp extends StructurePiece {
                 put(6,1,5,BREWING_STAND);
                 put(8,1,5,WHITE_WOOL);
                 put(8,2,5,LANTERN);
-                chest(7,6,"field_supplies");
+                put(7,1,6,WHITE_CARPET);
                 for(int side:new int[]{-1,1}) {
                     for(int i=-10;i<=10;i++)
                         if(Math.abs(i)>2) pillar(i,11*side,1+(Math.abs(i)%4==0?1:0),SPRUCE_LOG);
