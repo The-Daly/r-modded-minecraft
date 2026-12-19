@@ -23,7 +23,7 @@ final class HoldPiece extends StructurePiece {
     HoldPiece(BlockPos p,long seed) {
         super(BossesModule.HOLD_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+6,p.getZ()+HALL+3));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     HoldPiece(CompoundTag tag) { super(BossesModule.HOLD_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -83,8 +83,14 @@ final class HoldPiece extends StructurePiece {
         for(int sx:new int[]{-1,1}) for(int y=1;y<=4;y++) put.accept(at(sx*3,y,SHAFT_Z+3),y==4?CHISELED_STONE_BRICKS:STONE_BRICKS);
         // Secret cache behind a cracked brick.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).goblin();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).goblin();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinGrand();
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).goblinV3();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft"));
+            if(clip.isInside(at(-8,-17,6))) createChest(world,clip,random,at(-8,-17,6),supply,null);
+            if(clip.isInside(at(9,-17,8))) createChest(world,clip,random,at(9,-17,8),supply,null);
+        }
         var cache=cache();
         int cz=cacheZ();
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)

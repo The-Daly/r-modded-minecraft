@@ -24,7 +24,7 @@ final class FortressPiece extends StructurePiece {
     FortressPiece(BlockPos p,long seed) {
         super(BossesModule.FORTRESS_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+28,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     FortressPiece(CompoundTag tag) { super(BossesModule.FORTRESS_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -41,6 +41,8 @@ final class FortressPiece extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
         java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressV3();
+        else {
         for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
             if(!clip.isInside(at(x,0,z))) continue;
             for(int y=-1;y>=-FOUNDATION;y--) {
@@ -73,13 +75,19 @@ final class FortressPiece extends StructurePiece {
         put.accept(at(2,1,-8),SMITHING_TABLE);
         put.accept(at(0,1,-8),BLAST_FURNACE);
         for(int sx:new int[]{-1,1}) put.accept(at(sx*4,1,-2),LANTERN);
+        }
         // Cache sealed in the back wall behind a gilded marker.
         int cx=cacheX();
         for(int dy=-1;dy<=1;dy++) for(int dx=-1;dx<=1;dx++) for(int dz=1;dz<=3;dz++)
             if(!(dx==0 && dy==0 && dz==2)) put.accept(at(cx+dx,1+dy,-WALL-dz),POLISHED_BLACKSTONE_BRICKS);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).fortress();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).fortress();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).fortressGrand();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/nether_bridge"));
+            if(clip.isInside(at(-12,1,8))) createChest(world,clip,random,at(-12,1,8),supply,null);
+            if(clip.isInside(at(12,1,10))) createChest(world,clip,random,at(12,1,10),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/fortress_cache")),null);
         put.accept(marker(),GILDED_BLACKSTONE);

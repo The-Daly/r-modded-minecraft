@@ -23,7 +23,7 @@ final class CastlePiece extends StructurePiece {
     CastlePiece(BlockPos p,long seed) {
         super(BossesModule.CASTLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+23,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     CastlePiece(CompoundTag tag) { super(BossesModule.CASTLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -46,6 +46,8 @@ final class CastlePiece extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
         java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).castleV3();
+        else {
         for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
             if(!clip.isInside(at(x,0,z))) continue;
             for(int y=-1;y>=-FOUNDATION;y--) {
@@ -88,8 +90,14 @@ final class CastlePiece extends StructurePiece {
         for(int sx:new int[]{-1,1}) { put.accept(at(sx*4,1,-6),LANTERN); put.accept(at(sx*8,1,4),LANTERN); put.accept(at(sx*8,1,-2),ANVIL); }
         // Cache sealed in the base of one tower; the tower's inner face shows a mossy marker.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).castle();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).castleGrand();
+        }
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).castle();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).castleGrand();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
+            if(clip.isInside(at(-13,1,4))) createChest(world,clip,random,at(-13,1,4),supply,null);
+            if(clip.isInside(at(5,1,-11))) createChest(world,clip,random,at(5,1,-11),supply,null);
+        }
         var cache=cache();
         int t=tower(); int sx=(t&1)==0?-1:1, sz=(t&2)==0?-1:1;
         int tx=sx*(WALL+1), tz=sz*(WALL+1);

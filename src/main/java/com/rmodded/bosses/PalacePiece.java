@@ -23,7 +23,7 @@ final class PalacePiece extends StructurePiece {
     PalacePiece(BlockPos p,long seed) {
         super(BossesModule.PALACE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+30,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     PalacePiece(CompoundTag tag) { super(BossesModule.PALACE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -40,6 +40,8 @@ final class PalacePiece extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
         java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).iceV3();
+        else {
         for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
             if(!clip.isInside(at(x,0,z))) continue;
             for(int y=-1;y>=-FOUNDATION;y--) {
@@ -73,14 +75,20 @@ final class PalacePiece extends StructurePiece {
         for(int x=-2;x<=2;x++) for(int z=-8;z<=-4;z++) put.accept(at(x,0,z),z<=-7?LIGHT_BLUE_GLAZED_TERRACOTTA:BLUE_ICE);
         put.accept(at(0,1,-8),BLUE_ICE);
         put.accept(at(0,2,-8),BLUE_ICE);
+        }
         // Cache sealed in a spire base behind a blue ice marker.
         int t=spire(); int sx=(t&1)==0?-1:1, sz=(t&2)==0?-1:1;
         int tx=sx*(HALL+2), tz=sz*(HALL+2);
         for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) for(int y=1;y<=2;y++)
             if(!(a==0 && b==0 && y==1)) put.accept(at(tx+a,y,tz+b),PACKED_ICE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ice();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).iceGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).ice();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).iceGrand();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/igloo_chest"));
+            if(clip.isInside(at(-15,1,-3))) createChest(world,clip,random,at(-15,1,-3),supply,null);
+            if(clip.isInside(at(15,1,-3))) createChest(world,clip,random,at(15,1,-3),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/palace_cache")),null);
         put.accept(marker(),BLUE_ICE);

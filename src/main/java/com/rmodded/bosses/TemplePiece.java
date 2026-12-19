@@ -23,7 +23,7 @@ final class TemplePiece extends StructurePiece {
     TemplePiece(BlockPos p,long seed) {
         super(BossesModule.TEMPLE_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-8,p.getZ()-21,p.getX()+21,p.getY()+24,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     TemplePiece(CompoundTag tag) { super(BossesModule.TEMPLE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -47,6 +47,8 @@ final class TemplePiece extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
         java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).forestV3();
+        else {
         for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
             if(!clip.isInside(at(x,0,z))) continue;
             for(int y=-1;y>=-8;y--) {
@@ -74,10 +76,16 @@ final class TemplePiece extends StructurePiece {
         // Overgrowth.
         for(int x=-COURT;x<=COURT;x++) for(int z=-COURT;z<=COURT;z++)
             if(cracked(x,1,z) && cracked(z,2,x) && Math.max(Math.abs(x),Math.abs(z))>2) put.accept(at(x,1,z),MOSS_CARPET);
+        }
         // Secret cache under a loose block.
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).forestGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).forest();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).forestGrand();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/jungle_temple"));
+            if(clip.isInside(at(-12,1,-11))) createChest(world,clip,random,at(-12,1,-11),supply,null);
+            if(clip.isInside(at(12,1,14))) createChest(world,clip,random,at(12,1,14),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) {
             put.accept(cache.above(),MOSSY_COBBLESTONE);

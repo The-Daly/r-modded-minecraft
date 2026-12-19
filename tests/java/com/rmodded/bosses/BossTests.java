@@ -70,8 +70,10 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,11,9)).is(Blocks.STONE_BRICK_WALL),"Concept A templeArena signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(0,18,-16)).is(Blocks.SHROOMLIGHT),"Expanded Concept A templeArena architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-17,6,13)).is(Blocks.SHROOMLIGHT),"V3 templeArena signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(12,15,-13)).is(Blocks.AZALEA_LEAVES),"V3 templeArena signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockEntity(piece.at(-12,1,-11)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -12,1,-11");
+        h.assertTrue(level.getBlockEntity(piece.at(12,1,14)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 12,1,14");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/temple_cache")),"Secret cache missing");
@@ -245,10 +247,12 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,5,10)).is(Blocks.DARK_OAK_LOG),"Concept A goblinHall signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(0,-10,0)).is(Blocks.DARK_OAK_PLANKS),"Expanded Concept A goblinHall architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-7,-17,2)).is(Blocks.DEEPSLATE_BRICKS),"V3 goblinHall signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(6,-15,5)).is(Blocks.AIR),"V3 goblinHall signature geometry missing after save and placement");
         for(int y=HoldPiece.FLOOR+1;y<=0;y++)
             h.assertTrue(level.getBlockState(piece.at(0,y,HoldPiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
+        h.assertTrue(level.getBlockEntity(piece.at(-8,-17,6)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -8,-17,6");
+        h.assertTrue(level.getBlockEntity(piece.at(9,-17,8)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 9,-17,8");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/hold_cache")),"Hidden cache missing");
@@ -336,11 +340,13 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,8,10)).is(Blocks.GOLD_BLOCK),"Concept A pharaohTomb signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(5,10,18)).is(Blocks.GOLD_BLOCK),"Expanded Concept A pharaohTomb architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-18,5,12)).is(Blocks.CUT_SANDSTONE),"V3 pharaohTomb signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(5,9,18)).is(Blocks.GOLD_BLOCK),"V3 pharaohTomb signature geometry missing after save and placement");
         for(int z=PyramidPiece.HALL+1;z<=PyramidPiece.R;z++)
             h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)) && level.isEmptyBlock(piece.at(0,2,z)),"Entrance corridor blocked at "+z);
         h.assertTrue(level.isEmptyBlock(piece.at(0,1,0)),"Tomb hall not hollow");
+        h.assertTrue(level.getBlockEntity(piece.at(-12,1,16)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -12,1,16");
+        h.assertTrue(level.getBlockEntity(piece.at(12,1,16)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 12,1,16");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/pyramid_cache")),"Burial cache missing");
@@ -423,9 +429,11 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,11,14)).is(Blocks.STONE_BRICK_WALL),"Concept A knightCastle signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(14,20,12)).is(Blocks.STONE_BRICK_WALL),"Expanded Concept A knightCastle architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(0,8,14)).is(Blocks.STONE_BRICKS),"V3 knightCastle signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(-18,9,-10)).is(Blocks.IRON_BARS),"V3 knightCastle signature geometry missing after save and placement");
         for(int z=CastlePiece.WALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
+        h.assertTrue(level.getBlockEntity(piece.at(-13,1,4)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -13,1,4");
+        h.assertTrue(level.getBlockEntity(piece.at(5,1,-11)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 5,1,-11");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/castle_cache")),"Tower cache missing");
@@ -510,8 +518,8 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,16,10)).is(Blocks.QUARTZ_BLOCK),"Concept A frostPalace signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(0,27,-6)).is(Blocks.SEA_LANTERN),"Expanded Concept A frostPalace architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(6,3,2)).is(Blocks.LIGHT_BLUE_STAINED_GLASS),"V3 frostPalace signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,29,-6)).is(Blocks.SEA_LANTERN),"V3 frostPalace signature geometry missing after save and placement");
         for(int z=PalacePiece.HALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Arch path blocked at "+z);
         int melt=0;
         for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
@@ -521,6 +529,8 @@ public class BossTests {
         for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
             if(level.getBlockState(p).is(Blocks.DIAMOND_BLOCK)) valuables++;
         h.assertTrue(valuables==0,"Palace exposes free diamond blocks");
+        h.assertTrue(level.getBlockEntity(piece.at(-15,1,-3)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -15,1,-3");
+        h.assertTrue(level.getBlockEntity(piece.at(15,1,-3)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 15,1,-3");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/palace_cache")),"Spire cache missing");
@@ -613,10 +623,12 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,6,7)).is(Blocks.DARK_OAK_SLAB),"Concept A broodMine signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(0,10,9)).is(Blocks.SPRUCE_PLANKS),"Expanded Concept A broodMine architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-6,-21,2)).is(Blocks.TUFF),"V3 broodMine signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,-21,5)).is(Blocks.RAIL),"V3 broodMine signature geometry missing after save and placement");
         for(int y=MinePiece.FLOOR+1;y<=0;y++)
             h.assertTrue(level.getBlockState(piece.at(0,y,MinePiece.SHAFT_Z)).is(Blocks.SCAFFOLDING),"Shaft broken at y "+y);
+        h.assertTrue(level.getBlockEntity(piece.at(8,-21,7)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 8,-21,7");
+        h.assertTrue(level.getBlockEntity(piece.at(-8,-21,7)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -8,-21,7");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/mine_cache")),"Miner's cache missing");
@@ -718,8 +730,8 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(0,14,14)).is(Blocks.SHROOMLIGHT),"Concept A titanFortress signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(14,25,14)).is(Blocks.POLISHED_BLACKSTONE_WALL),"Expanded Concept A titanFortress architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-11,10,-13)).is(Blocks.SHROOMLIGHT),"V3 titanFortress signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(13,27,-11)).is(Blocks.MAGMA_BLOCK),"V3 titanFortress signature geometry missing after save and placement");
         int lava=0;
         int r=FortressPiece.R;
         for(var p:BlockPos.betweenClosed(center.offset(-r,-FortressPiece.FOUNDATION,-r),center.offset(r,20,r))) {
@@ -734,6 +746,8 @@ public class BossTests {
         }
         h.assertTrue(lava==4,"Expected four sealed vents, found "+lava);
         for(int z=FortressPiece.WALL+2;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
+        h.assertTrue(level.getBlockEntity(piece.at(-12,1,8)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -12,1,8");
+        h.assertTrue(level.getBlockEntity(piece.at(12,1,10)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 12,1,10");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/fortress_cache")),"Forge cache missing");
@@ -813,12 +827,14 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(-19,6,-3)).is(Blocks.CYAN_STAINED_GLASS),"Concept A admiralShip signature detail missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(16,13,0)).is(Blocks.STRIPPED_DARK_OAK_LOG),"Expanded Concept A admiralShip architecture missing");
+        h.assertTrue(level.getBlockState(piece.at(-15,4,-3)).is(Blocks.CYAN_STAINED_GLASS),"V3 admiralShip signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(16,13,0)).is(Blocks.STRIPPED_DARK_OAK_LOG),"V3 admiralShip signature geometry missing after save and placement");
         for(int side:new int[]{-1,1}) {
             h.assertTrue(level.getBlockState(piece.at(0,GhostPiece.DECK-2,side*(GhostPiece.HALF_WIDTH+2))).isSolid(),"Missing boarding step");
             h.assertTrue(level.isEmptyBlock(piece.at(0,GhostPiece.DECK+1,side*GhostPiece.HALF_WIDTH)),"Rail gap blocked");
         }
+        h.assertTrue(level.getBlockEntity(piece.at(-16,4,1)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -16,4,1");
+        h.assertTrue(level.getBlockEntity(piece.at(14,4,1)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 14,4,1");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/ghost_ship_cache")),"Hold cache missing");
@@ -926,11 +942,13 @@ public class BossTests {
             saved.placeInChunk(level,level.structureManager(),level.getChunkSource().getGenerator(),level.random,
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
-        h.assertTrue(level.getBlockState(piece.at(4,18,-9)).is(Blocks.IRON_BARS),"Concept A commanderBunker signature detail missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(4,18,-9)).is(Blocks.IRON_BARS),"V3 commanderBunker signature geometry missing after save and placement");
         for(int z=BunkerPiece.WALL;z>=-1;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Gate path blocked at "+z);
         int cover=0;
         for(var p:BlockPos.betweenClosed(center.offset(-12,1,-12),center.offset(12,2,12))) if(level.getBlockState(p).is(Blocks.BROWN_WOOL)) cover++;
         h.assertTrue(cover>=24,"Yard lacks sandbag cover: "+cover);
+        h.assertTrue(level.getBlockEntity(piece.at(-10,1,-5)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -10,1,-5");
+        h.assertTrue(level.getBlockEntity(piece.at(11,1,10)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 11,1,10");
         var cache=piece.cache();
         h.assertTrue(level.getBlockEntity(cache) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity c
             && c.getLootTable()!=null && c.getLootTable().location().equals(RModded.id("chests/bunker_cache")),"Strongroom cache missing");

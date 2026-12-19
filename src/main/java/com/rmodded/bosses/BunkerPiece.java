@@ -23,7 +23,7 @@ final class BunkerPiece extends StructurePiece {
     BunkerPiece(BlockPos p,long seed) {
         super(BossesModule.BUNKER_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+20,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     BunkerPiece(CompoundTag tag) { super(BossesModule.BUNKER_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -40,6 +40,8 @@ final class BunkerPiece extends StructurePiece {
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
         java.util.function.BiConsumer<BlockPos,Block> put=(p,b)->{ if(clip.isInside(p)) world.setBlock(p,b.defaultBlockState(),2); };
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).bunkerV3();
+        else {
         for(int x=-R;x<=R;x++) for(int z=-R;z<=R;z++) {
             if(!clip.isInside(at(x,0,z))) continue;
             for(int y=-1;y>=-FOUNDATION;y--) {
@@ -76,14 +78,20 @@ final class BunkerPiece extends StructurePiece {
         put.accept(at(-4,1,-8),LECTERN);
         put.accept(at(4,1,-8),CARTOGRAPHY_TABLE);
         for(int sx:new int[]{-1,1}) put.accept(at(sx*3,4,-9),LANTERN);
+        }
         // Sealed strongroom cache behind an iron block marker in the bunker wall.
         int cx=cacheX();
         for(int dy=-1;dy<=1;dy++) for(int dx=-1;dx<=1;dx++) for(int dz=-1;dz<=1;dz++)
             if(!(dx==0 && dy==0 && dz==0)) put.accept(at(cx+dx,1+dy,-11+dz),GRAY_CONCRETE);
         put.accept(at(cx,1,-10),GRAY_CONCRETE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).bunker();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).bunkerGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).bunker();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).bunkerGrand();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/pillager_outpost"));
+            if(clip.isInside(at(-10,1,-5))) createChest(world,clip,random,at(-10,1,-5),supply,null);
+            if(clip.isInside(at(11,1,10))) createChest(world,clip,random,at(11,1,10),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/bunker_cache")),null);
         put.accept(marker(),CHISELED_TUFF);

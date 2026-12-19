@@ -23,7 +23,7 @@ final class MinePiece extends StructurePiece {
     MinePiece(BlockPos p,long seed) {
         super(BossesModule.MINE_PIECE.get(),0,new BoundingBox(p.getX()-HALL-3,p.getY()+FLOOR-1,p.getZ()-HALL-3,p.getX()+HALL+3,p.getY()+11,p.getZ()+HALL+3));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     MinePiece(CompoundTag tag) { super(BossesModule.MINE_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -81,8 +81,14 @@ final class MinePiece extends StructurePiece {
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
             if(!(dx==2 && dy==0 && dz==0)) put.accept(at(-HALL-dx,FLOOR+1+dy,cz+dz),STONE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).mine();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).mineGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).mine();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).mineGrand();
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).mineV3();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/abandoned_mineshaft"));
+            if(clip.isInside(at(8,-21,7))) createChest(world,clip,random,at(8,-21,7),supply,null);
+            if(clip.isInside(at(-8,-21,7))) createChest(world,clip,random,at(-8,-21,7),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/mine_cache")),null);
         put.accept(crack(),CRACKED_STONE_BRICKS);

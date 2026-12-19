@@ -23,7 +23,7 @@ final class PyramidPiece extends StructurePiece {
     PyramidPiece(BlockPos p,long seed) {
         super(BossesModule.PYRAMID_PIECE.get(),0,new BoundingBox(p.getX()-21,p.getY()-FOUNDATION,p.getZ()-21,p.getX()+21,p.getY()+18,p.getZ()+21));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     PyramidPiece(CompoundTag tag) { super(BossesModule.PYRAMID_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -76,8 +76,14 @@ final class PyramidPiece extends StructurePiece {
         for(int dy=-1;dy<=1;dy++) for(int dz=-1;dz<=1;dz++) for(int dx=2;dx<=3;dx++)
             if(!(dx==2 && dy==0 && dz==0)) put.accept(at(-HALL-dx,1+dy,cz+dz),SANDSTONE);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramid();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramid();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidGrand();
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).pyramidV3();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/desert_pyramid"));
+            if(clip.isInside(at(-12,1,16))) createChest(world,clip,random,at(-12,1,16),supply,null);
+            if(clip.isInside(at(12,1,16))) createChest(world,clip,random,at(12,1,16),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/pyramid_cache")),null);
         put.accept(marker(),CHISELED_RED_SANDSTONE);

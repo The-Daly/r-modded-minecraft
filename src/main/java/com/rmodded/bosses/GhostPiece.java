@@ -24,7 +24,7 @@ final class GhostPiece extends StructurePiece {
         super(BossesModule.GHOST_PIECE.get(),0,new BoundingBox(p.getX()-HALF_LENGTH-2,p.getY()+KEEL-1,p.getZ()-HALF_LENGTH-2,
             p.getX()+HALF_LENGTH+2,p.getY()+20,p.getZ()+HALF_LENGTH+2));
         this.seed=seed;
-        this.architecture=2;
+        this.architecture=3;
     }
     GhostPiece(CompoundTag tag) { super(BossesModule.GHOST_PIECE.get(),tag); seed=tag.getLong("Plan"); architecture=tag.getInt("Architecture"); }
     @Override protected void addAdditionalSaveData(StructurePieceSerializationContext ctx,CompoundTag tag) { tag.putLong("Plan",seed); tag.putInt("Architecture",architecture); }
@@ -78,8 +78,14 @@ final class GhostPiece extends StructurePiece {
             if(!(dx==0 && dz==0 && y<=KEEL+2+0 && y>=KEEL+2)) put.accept(at(4+dx,y,dz),DARK_OAK_PLANKS);
         for(int y=KEEL+3;y<DECK;y++) put.accept(at(4,y,0),DARK_OAK_PLANKS);
         // New production pieces adopt the approved Concept A; saved legacy starts retain their layout.
-        if(architecture>=1) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
-        if(architecture>=2) new DungeonArchitecture(world,boundingBox,clip,this::at).shipGrand();
+        if(architecture>=1 && architecture<3) new DungeonArchitecture(world,boundingBox,clip,this::at).ship();
+        if(architecture==2) new DungeonArchitecture(world,boundingBox,clip,this::at).shipGrand();
+        if(architecture>=3) new DungeonArchitecture(world,boundingBox,clip,this::at).shipV3();
+        if(architecture>=3) {
+            var supply=ResourceKey.create(Registries.LOOT_TABLE,net.minecraft.resources.ResourceLocation.withDefaultNamespace("chests/shipwreck_supply"));
+            if(clip.isInside(at(-16,4,1))) createChest(world,clip,random,at(-16,4,1),supply,null);
+            if(clip.isInside(at(14,4,1))) createChest(world,clip,random,at(14,4,1),supply,null);
+        }
         var cache=cache();
         if(clip.isInside(cache)) createChest(world,clip,random,cache,ResourceKey.create(Registries.LOOT_TABLE,RModded.id("chests/ghost_ship_cache")),null);
         put.accept(marker(),MOSSY_COBBLESTONE);

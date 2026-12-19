@@ -40,3 +40,7 @@ Every new building, dungeon and structure variant must join the gallery via its 
 
 ## Concept A architecture check
 New gallery worlds now instantiate the same Concept A pieces as new normal-world starts. Existing saved structure starts keep the previous serialized layout. Inspect each of the nine locations for the new silhouette and details, then walk the original entrance and check boss/loot access. Use a fresh normal Biomes O’ Plenty world to check forest, volcanic, snowy, dry, upland and ocean placement separately; gallery coordinates do not demonstrate biome compatibility.
+
+### Architecture V3 — distinct routes
+
+All nine exhibits above use the current production piece constructors (Architecture=3); their locations and bounds remain unchanged. Create a fresh gallery to see V3. Forest approach curves into a circular shrine, castle has an asymmetric keep, ice palace a crossed cathedral nave, volcanic fortress a tiered forge complex, bunker an L-shaped operations building with service basement, goblin stronghold a winding underground hall, mine a rail junction and brood chamber, pyramid an extended processional approach, and ghost ship separate raised fore/aft deckhouses. The two additional exploration supply chests per dungeon are separate from the existing secret caches. Test normal BoP generation separately; the gallery is not evidence of natural generation compatibility.
