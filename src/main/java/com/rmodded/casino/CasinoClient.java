@@ -97,11 +97,20 @@ public final class CasinoClient {
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
             int u=left?32:40, v=left?48:16;
-            var arm=root.addOrReplaceChild(left?"left_arm":"right_arm",CubeListBuilder.create()
-                .texOffs(u,v).addBox(-1.6F,-2,-1.7F,3.2F,6,3.4F),PartPose.offset(side*(performer?4.6F:5.5F),2,0));
-            arm.addOrReplaceChild("forearm",CubeListBuilder.create()
-                .texOffs(u+4,v+6).addBox(-1.25F,0,-1.35F,2.5F,6,2.7F)
-                .texOffs(u+4,v+8).addBox(-1.1F,6,-1.2F,2.2F,2,2.4F),PartPose.offset(0,4,0));
+            var upper=CubeListBuilder.create();
+            var lower=CubeListBuilder.create();
+            for(int y=0;y<6;y++) {
+                float upperWidth=3.5F-y*0.12F,upperDepth=3.4F-y*0.11F;
+                upper.texOffs(u,v+y).addBox(-upperWidth/2,-2+y,-upperDepth/2,
+                    upperWidth,0.98F,upperDepth);
+                float lowerWidth=2.5F-y*0.08F,lowerDepth=2.7F-y*0.07F;
+                lower.texOffs(u+4,v+6+y).addBox(-lowerWidth/2,y,-lowerDepth/2,
+                    lowerWidth,0.98F,lowerDepth);
+            }
+            var arm=root.addOrReplaceChild(left?"left_arm":"right_arm",upper,
+                PartPose.offset(side*(performer?4.6F:5.5F),2,0));
+            lower.texOffs(u+4,v+8).addBox(-1.1F,6,-1.2F,2.2F,2,2.4F);
+            arm.addOrReplaceChild("forearm",lower,PartPose.offset(0,4,0));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
