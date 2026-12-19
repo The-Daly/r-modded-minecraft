@@ -92,7 +92,9 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(-17,6,13)).is(Blocks.SHROOMLIGHT),"V3 templeArena signature geometry missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(12,15,-13)).is(Blocks.AZALEA_LEAVES),"V3 templeArena signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(12,15,-13)).is(Blocks.DARK_OAK_LOG),"V10 elder tree branch missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(10,17,-13)).is(Blocks.AZALEA_LEAVES),"Elder tree canopy missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(10,17,-13)).getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT),"Elder tree canopy may decay");
         h.assertTrue(level.getBlockEntity(piece.at(-12,1,-11)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at -12,1,-11");
         h.assertTrue(level.getBlockEntity(piece.at(12,1,14)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity supply && supply.getLootTable()!=null,"V3 exploration loot missing at 12,1,14");
         var outer=piece.at(-36,1,28);
@@ -252,7 +254,10 @@ public class BossTests {
         for(long seed:new long[]{170126L,824913L,419207L}) {
             boolean found=false;
             var random=RandomState.create(settings.value(),registry.lookupOrThrow(Registries.NOISE),seed);
-            for(int x=-6;x<=6 && !found;x++) for(int z=-6;z<=6 && !found;z++) {
+            // Rare desert sites require a broader search; visit near rings first and retain the same validity criteria.
+            int limit=pair[0].equals("desert_pyramid")?12:6;
+            for(int ring=0;ring<=limit&&!found;ring++) for(int x=-ring;x<=ring&&!found;x++) for(int z=-ring;z<=ring&&!found;z++) {
+                if(Math.max(Math.abs(x),Math.abs(z))!=ring) continue;
                 var chunk=spread.getPotentialStructureChunk(seed,x*spread.spacing(),z*spread.spacing());
                 var start=temple.generate(registry,generator,biomes,random,level.getStructureManager(),seed,chunk,0,level,temple.biomes()::contains);
                 if(start.isValid()) {
@@ -744,7 +749,7 @@ public class BossTests {
                 new BoundingBox(pos.getMinBlockX(),-64,pos.getMinBlockZ(),pos.getMaxBlockX(),319,pos.getMaxBlockZ()),pos);
         }
         h.assertTrue(level.getBlockState(piece.at(6,3,2)).is(Blocks.LIGHT_BLUE_STAINED_GLASS),"V3 frostPalace signature geometry missing after save and placement");
-        h.assertTrue(level.getBlockState(piece.at(0,29,-6)).is(Blocks.SEA_LANTERN),"V3 frostPalace signature geometry missing after save and placement");
+        h.assertTrue(level.getBlockState(piece.at(0,29,-6)).is(Blocks.BLUE_ICE),"V10 frostPalace spire extension missing after save and placement");
         for(int z=PalacePiece.HALL;z>=0;z--) h.assertTrue(level.isEmptyBlock(piece.at(0,1,z)),"Arch path blocked at "+z);
         int melt=0;
         for(var p:BlockPos.betweenClosed(center.offset(-PalacePiece.R,0,-PalacePiece.R),center.offset(PalacePiece.R,20,PalacePiece.R)))
