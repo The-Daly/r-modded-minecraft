@@ -12,6 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.gametest.*;
 
 @GameTestHolder("rmodded")
@@ -37,11 +40,23 @@ public class ArsenalTests {
         var level=h.getLevel();
         var start=h.absolutePos(BlockPos.ZERO).atY(102);
         var end=start.south(6);
+        // Deterministic firing lane: a solid floor and an air corridor (world-gen terrain can reach y=102),
+        // with no other living entities that the nearest-hit ray could strike instead of the villager.
+        for(var pos:BlockPos.betweenClosed(start.offset(-1,0,-1),end.offset(1,3,1)))
+            level.setBlock(pos,Blocks.AIR.defaultBlockState(),2);
+        for(var pos:BlockPos.betweenClosed(start.offset(-1,-1,-1),end.offset(1,-1,1)))
+            level.setBlock(pos,Blocks.STONE.defaultBlockState(),2);
+        var lane=new AABB(start.offset(-2,-1,-2).getCenter(),end.offset(2,4,2).getCenter());
+        level.getEntitiesOfClass(LivingEntity.class,lane,e->!(e instanceof Player)).forEach(e->e.discard());
         var shooter=EntityType.ZOMBIE.create(level);
         shooter.setPos(start.getBottomCenter());
         var vendor=EntityType.VILLAGER.create(level);
         vendor.setPos(end.getBottomCenter());
+        vendor.setNoAi(true);
+        vendor.setNoGravity(true);
+        vendor.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(vendor);
+        var vendorPos=vendor.position();
         var gun=Arsenal.MUSKET.get();
         var direction=new Vec3(0,0,1);
         var wall=start.south(3).above();
@@ -51,6 +66,7 @@ public class ArsenalTests {
         level.setBlock(wall,Blocks.AIR.defaultBlockState(),2);
         gun.fire(level,shooter,direction,h.makeMockPlayer(GameType.SURVIVAL));
         h.assertTrue(vendor.getHealth()==vendor.getMaxHealth(),"Patrol shot bystander");
+        h.assertTrue(vendor.position().equals(vendorPos),"Target moved before open shot");
         gun.fire(level,shooter,direction,null);
         h.assertTrue(vendor.getHealth()<vendor.getMaxHealth(),"Open shot missed");
         var smoke=Arsenal.CHARGE.get().create(level);
