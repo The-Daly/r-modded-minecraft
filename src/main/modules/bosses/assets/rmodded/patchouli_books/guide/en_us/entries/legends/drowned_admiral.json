@@ -1,0 +1,23 @@
+{
+  "name": "The Drowned Admiral",
+  "category": "rmodded:legends",
+  "icon": "rmodded:drowned_compass",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A dark galleon with torn grey sails and soul lanterns drifts on deep ocean. Board at the low steps amidships. The Drowned Admiral paces the raised quarterdeck at the stern. This is an advanced fight; bring Frost peppers for water breathing."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Anchor Throw: chains rattle and bubbles stream toward you, then he drags you to him. It only reaches between 6 and 22 blocks and needs a clear line, so break sight behind a mast or stay close."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "At half health drowned crew climb aboard (no more than five). At a quarter a cursed fog brings Darkness and Weakness to everyone within 14 blocks every eight seconds."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Drowned Compass, loot and 35 to 70 Revival Money. A mossy patch in the main deck marks a sealed cache in the hold below."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "type": "rmodded:haunted_warship",
+  "biomes": "#rmodded:has_haunted_warship",
+  "step": "surface_structures",
+  "spawn_overrides": {}
+}

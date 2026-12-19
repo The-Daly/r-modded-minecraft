@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest",
+    "minecraft:taiga",
+    "minecraft:dark_forest",
+    "minecraft:badlands",
+    "minecraft:wooded_badlands",
+    "minecraft:meadow",
+    {
+      "id": "#c:is_mountain",
+      "required": false
+    },
+    {
+      "id": "#c:is_forest",
+      "required": false
+    }
+  ]
+}

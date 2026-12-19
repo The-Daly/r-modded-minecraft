@@ -1,0 +1,23 @@
+{
+  "name": "The Broodmother",
+  "category": "rmodded:legends",
+  "icon": "rmodded:brood_fang",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A timbered shaft head with a chain hanging inside marks an abandoned mine. Climb the scaffolding 22 blocks down into a webbed cavern of old supports and rails. The Broodmother guards her nest at the far end."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Web Snare: a hiss and drifting silk, then cobwebs pin everyone within 10 blocks. They vanish after five seconds; carry shears or a sword. Venom Spit poisons her target from range if she can see them. She is immune to poison and walks through webs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "From half health cave spiderlings hatch (no more than six). Every living spiderling heals her each second, so kill them before you focus her. At a quarter she spits twice as often and hatches more."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Each fighter who dealt a real share earns a Brood Fang, loot and 15 to 35 Revival Money. Look for cracked stone bricks in the west wall: a sealed miner's cache sits behind them."
+    }
+  ]
+}

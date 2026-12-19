@@ -1,0 +1,7 @@
+{
+  "type": "rmodded:volcanic_fortress",
+  "biomes": "#rmodded:has_volcanic_fortress",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}
