@@ -34,9 +34,10 @@ public final class Tables {
         long wager; String bet; int number;
         String lastBet; int lastNumber; long lastWager;
         // blackjack round
-        final List<List<Integer>> hands=new ArrayList<>();
+        final List<List<Games.PlayingCard>> hands=new ArrayList<>();
         final List<Long> stakes=new ArrayList<>();
-        final List<Integer> dealer=new ArrayList<>();
+        final List<Games.PlayingCard> dealer=new ArrayList<>();
+        Games.BlackjackDeck deck;
         int current=-1;
         boolean splitDone;
         Seat(BlockPos pos,Game game,boolean high) {
@@ -47,8 +48,8 @@ public final class Tables {
         public boolean inRound() { return current>=0; }
         public long wager() { return wager; }
         public String bet() { return bet; }
-        public List<List<Integer>> hands() { return hands; }
-        public List<Integer> dealer() { return dealer; }
+        public List<List<Games.PlayingCard>> hands() { return hands; }
+        public List<Games.PlayingCard> dealer() { return dealer; }
     }
     private static final Map<UUID,Seat> SEATS=new HashMap<>();
     public static Seat seat(ServerPlayer p) { return SEATS.get(p.getUUID()); }
@@ -133,6 +134,7 @@ public final class Tables {
             case "balance" -> {}
             case "deposit" -> deposit(p,bank,arg.equals("all")?Integer.MAX_VALUE:64);
             case "withdraw" -> withdraw(p,bank,parse(arg,1));
+            case "buy" -> buyDrink(p,s,bank,arg);
             case "leave" -> { leave(p,true); return; }
             default -> {}
         }
@@ -172,9 +174,26 @@ public final class Tables {
         say(p,Component.translatable("casino.rmodded.withdrew",got,bank.balance(p.getUUID())).withStyle(ChatFormatting.GREEN));
     }
 
+    static void buyDrink(ServerPlayer p,Seat s,Bank bank,String choice) {
+        if(s.game!=Game.BAR) return;
+        int price=switch(choice) { case "beer" -> 6; case "house" -> 10; case "vip" -> 25; case "herbal" -> 20; default -> 0; };
+        if(price==0) return;
+        Item item=switch(choice) {
+            case "beer" -> CasinoModule.BEER.get();
+            case "house" -> CasinoModule.HOUSE_COCKTAIL.get();
+            case "vip" -> CasinoModule.VIP_COCKTAIL.get();
+            default -> CasinoModule.HERBAL_ROLL.get();
+        };
+        if(bank.balance(p.getUUID())<price) { insufficient(p); return; }
+        bank.withdraw(p.getUUID(),price);
+        var drink=new ItemStack(item);
+        if(!p.getInventory().add(drink)) p.drop(drink,false);
+        say(p,Component.translatable("casino.rmodded.drink_bought",drink.getHoverName(),price).withStyle(ChatFormatting.GREEN));
+    }
+
     // ------------------------------------------------------------------ rounds
     static void play(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
-        if(s.game==Game.CASHIER) return;
+        if(s.game==Game.CASHIER || s.game==Game.BAR) return;
         if(s.inRound()) { closed(p); return; }
         var id=p.getUUID();
         if(!bank.stake(id,s.wager)) { insufficient(p); return; }
@@ -250,16 +269,21 @@ public final class Tables {
     // ------------------------------------------------------------------ blackjack
     static void dealBlackjack(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
         s.hands.clear(); s.stakes.clear(); s.dealer.clear(); s.splitDone=false;
-        s.hands.add(new ArrayList<>(List.of(Games.draw(rng),Games.draw(rng))));
+        s.deck=new Games.BlackjackDeck(rng);
+        var hand=new ArrayList<Games.PlayingCard>();
+        hand.add(s.deck.draw());
+        s.dealer.add(s.deck.draw());
+        hand.add(s.deck.draw());
+        s.dealer.add(s.deck.draw());
+        s.hands.add(hand);
         s.stakes.add(s.wager);
-        s.dealer.add(Games.draw(rng)); s.dealer.add(Games.draw(rng));
         s.current=0;
-        var hand=s.hands.getFirst();
         boolean playerBJ=Games.blackjack(hand), dealerBJ=Games.blackjack(s.dealer);
         if(playerBJ || dealerBJ) {
             showBlackjack(p,s,true);
             long w=s.wager;
             s.current=-1;
+            s.deck=null;
             if(playerBJ && dealerBJ) payout(p,bank,w,w,false,1);
             else if(playerBJ) payout(p,bank,w,w+w*3/2,false,2);
             else payout(p,bank,w,0,false,0);
@@ -271,7 +295,7 @@ public final class Tables {
         if(s.game!=Game.BLACKJACK || !s.inRound()) return;
         say(p,Component.translatable("casino.rmodded.host.hit").withStyle(ChatFormatting.LIGHT_PURPLE));
         var hand=s.hands.get(s.current);
-        hand.add(Games.draw(rng));
+        hand.add(s.deck.draw());
         if(Games.bjTotal(hand)>21) say(p,Component.translatable("casino.rmodded.host.bust").withStyle(ChatFormatting.LIGHT_PURPLE));
         if(Games.bjTotal(hand)>=21) advance(p,s,bank,rng); else showBlackjack(p,s,false);
     }
@@ -288,24 +312,24 @@ public final class Tables {
         if(!bank.stake(p.getUUID(),extra)) { insufficient(p); return; }
         say(p,Component.translatable("casino.rmodded.host.double").withStyle(ChatFormatting.LIGHT_PURPLE));
         s.stakes.set(s.current,extra*2);
-        hand.add(Games.draw(rng));
+        hand.add(s.deck.draw());
         advance(p,s,bank,rng);
     }
     static void split(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
         if(s.game!=Game.BLACKJACK || !s.inRound()) return;
         var hand=s.hands.get(s.current);
-        if(s.splitDone || hand.size()!=2 || !hand.get(0).equals(hand.get(1))) {
+        if(s.splitDone || hand.size()!=2 || hand.get(0).rank()!=hand.get(1).rank()) {
             say(p,Component.translatable("casino.rmodded.cannot_split").withStyle(ChatFormatting.GRAY)); return;
         }
         long extra=s.stakes.get(s.current);
         if(!bank.stake(p.getUUID(),extra)) { insufficient(p); return; }
         s.splitDone=true;
-        int rank=hand.get(1);
+        var splitCard=hand.get(1);
         hand.remove(1);
-        hand.add(Games.draw(rng));
-        s.hands.add(new ArrayList<>(List.of(rank,Games.draw(rng))));
+        hand.add(s.deck.draw());
+        s.hands.add(new ArrayList<>(List.of(splitCard,s.deck.draw())));
         s.stakes.add(extra);
-        if(rank==1) { s.current=s.hands.size(); finishBlackjack(p,s,bank,rng); return; } // split aces: one card each
+        if(splitCard.rank()==1) { s.current=s.hands.size(); finishBlackjack(p,s,bank,rng); return; } // split aces: one card each
         if(Games.bjTotal(hand)>=21) advance(p,s,bank,rng); else showBlackjack(p,s,false);
     }
     static void advance(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
@@ -316,7 +340,7 @@ public final class Tables {
     /** Dealer plays (only if a hand is still live) and every hand settles. */
     static void finishBlackjack(ServerPlayer p,Seat s,Bank bank,RandomSource rng) {
         boolean live=s.hands.stream().anyMatch(h->Games.bjTotal(h)<=21);
-        if(live) Games.dealerPlay(s.dealer,rng);
+        if(live) Games.dealerPlay(s.dealer,s.deck);
         showBlackjack(p,s,true);
         for(int i=0;i<s.hands.size();i++) {
             long stake=s.stakes.get(i);
@@ -324,16 +348,23 @@ public final class Tables {
             payout(p,bank,stake,ret,false,ret>stake?2:0);
         }
         s.current=-1;
+        s.deck=null;
     }
     static void showBlackjack(ServerPlayer p,Seat s,boolean reveal) {
+        BlackjackView.send(p,s,reveal);
         var line=Component.literal("Dealer: ").withStyle(ChatFormatting.DARK_AQUA)
-            .append(Component.literal(reveal?cards(s.dealer)+" ("+Games.bjTotal(s.dealer)+")":Games.card(s.dealer.getFirst())+" ?").withStyle(ChatFormatting.WHITE));
+            .append(Component.literal(reveal?blackjackCards(s.dealer)+" ("+Games.bjTotal(s.dealer)+")":s.dealer.getFirst()+" [hidden]").withStyle(ChatFormatting.WHITE));
         say(p,line);
         for(int i=0;i<s.hands.size();i++) {
             var h=s.hands.get(i);
             say(p,Component.literal((i==s.current && !reveal?"> ":"  ")+"Hand "+(i+1)+": ").withStyle(ChatFormatting.DARK_AQUA)
-                .append(Component.literal(cards(h)+" ("+Games.bjTotal(h)+")  stake "+s.stakes.get(i)).withStyle(ChatFormatting.WHITE)));
+                .append(Component.literal(blackjackCards(h)+" ("+Games.bjTotal(h)+")  stake "+s.stakes.get(i)).withStyle(ChatFormatting.WHITE)));
         }
+    }
+    static String blackjackCards(List<Games.PlayingCard> hand) {
+        var b=new StringBuilder();
+        for(var c:hand) { if(b.length()>0) b.append(' '); b.append(c); }
+        return b.toString();
     }
     static String cards(List<Integer> hand) {
         var b=new StringBuilder();
@@ -370,6 +401,15 @@ public final class Tables {
                 button("Withdraw 10","withdraw 10","Take 10 Money out",ChatFormatting.YELLOW),
                 button("Withdraw 64","withdraw 64","Take a stack out",ChatFormatting.YELLOW));
             row(p,button("View balance","balance","Refresh",ChatFormatting.GRAY),button("Leave","leave","Leave the window",ChatFormatting.RED));
+            return;
+        }
+        if(s.game==Game.BAR) {
+            say(p,Component.translatable("casino.rmodded.bar_menu").withStyle(ChatFormatting.AQUA));
+            row(p,button("Beer · 6","buy beer","10 seconds of tipsy vision",ChatFormatting.GOLD),
+                button("House Cocktail · 10","buy house","15 seconds of tipsy vision",ChatFormatting.AQUA));
+            row(p,button("VIP Cocktail · 25","buy vip","25 seconds of tipsy vision and 10 seconds of slowness",ChatFormatting.LIGHT_PURPLE),
+                button("Weed Joint · 20","buy herbal","Hold to smoke; visible smoke and 15 seconds of woozy vision",ChatFormatting.GREEN));
+            row(p,button("Leave bar","leave","Leave the bar",ChatFormatting.RED));
             return;
         }
         if(s.game==Game.DRAGON_LUCK) say(p,Component.translatable("casino.rmodded.pot",bank.jackpot()).withStyle(ChatFormatting.LIGHT_PURPLE));

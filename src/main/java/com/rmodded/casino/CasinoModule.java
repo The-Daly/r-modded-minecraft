@@ -8,6 +8,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -51,6 +55,19 @@ public final class CasinoModule {
     public static final DeferredBlock<CasinoBlock> BACCARAT=station("baccarat_table",Game.BACCARAT,false);
     public static final DeferredBlock<CasinoBlock> HIGH_BACCARAT=station("high_limit_baccarat_table",Game.BACCARAT,true);
     public static final DeferredBlock<CasinoBlock> CASHIER=station("cashier_window",Game.CASHIER,false);
+    public static final DeferredBlock<CasinoBlock> BAR=station("skyline_bar",Game.BAR,false);
+    public static final DeferredItem<CasinoDrink> HOUSE_COCKTAIL=ITEMS.register("house_cocktail",()->new CasinoDrink(new Item.Properties().stacksTo(16).food(
+        new FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible()
+            .effect(()->new MobEffectInstance(MobEffects.CONFUSION,20*15),1F).build())));
+    public static final DeferredItem<CasinoDrink> VIP_COCKTAIL=ITEMS.register("vip_cocktail",()->new CasinoDrink(new Item.Properties().stacksTo(16).food(
+        new FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible()
+            .effect(()->new MobEffectInstance(MobEffects.CONFUSION,20*25),1F)
+            .effect(()->new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20*10),1F).build())));
+    public static final DeferredItem<CasinoDrink> BEER=ITEMS.register("casino_beer",()->new CasinoDrink(new Item.Properties().stacksTo(16).food(
+        new FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible()
+            .effect(()->new MobEffectInstance(MobEffects.CONFUSION,20*10),1F)
+            .effect(()->new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,20*3),1F).build())));
+    public static final DeferredItem<CasinoSmoke> HERBAL_ROLL=ITEMS.register("herbal_roll",()->new CasinoSmoke(new Item.Properties().stacksTo(16)));
 
     static final DeferredHolder<StructureType<?>,StructureType<Casino>> CASINO_TYPE=SITES.register("slot_house",()->()->Casino.CODEC);
     static final DeferredHolder<StructurePieceType,StructurePieceType> CASINO_PIECE=PIECES.register("slot_house_piece",()->(ctx,tag)->new CasinoPiece(tag));
@@ -59,9 +76,10 @@ public final class CasinoModule {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TYPES.register(modBus);
+        modBus.addListener(BlackjackView::register);
         modBus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e)->e.put(STAFF.get(),
             net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH,40)
-                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,0.0).add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,1.0).build()));
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,0.16).add(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE,1.0).build()));
         SITES.register(modBus);
         PIECES.register(modBus);
         NeoForge.EVENT_BUS.addListener(CasinoModule::commands);

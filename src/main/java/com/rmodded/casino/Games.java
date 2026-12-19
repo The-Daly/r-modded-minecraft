@@ -106,26 +106,55 @@ public final class Games {
     }
 
     // ---------------------------------------------------------------- cards
-    /** Card ranks 1..13 (ace..king), drawn from a continuous shuffler (equivalent to an infinite shoe). */
+    /** Rank-only draws are used by baccarat. Blackjack uses a shuffled 52-card deck below. */
     public static int draw(RandomSource r) { return 1+r.nextInt(13); }
     public static String card(int rank) {
         return switch(rank) { case 1 -> "A"; case 11 -> "J"; case 12 -> "Q"; case 13 -> "K"; default -> Integer.toString(rank); };
     }
 
+    public enum Suit {
+        SPADES("♠"), HEARTS("♥"), DIAMONDS("♦"), CLUBS("♣");
+        public final String symbol;
+        Suit(String symbol) { this.symbol=symbol; }
+    }
+    public record PlayingCard(int rank,Suit suit) {
+        public PlayingCard {
+            if(rank<1 || rank>13 || suit==null) throw new IllegalArgumentException("Invalid playing card");
+        }
+        @Override public String toString() { return card(rank)+suit.symbol; }
+    }
+    /** A complete deck, shuffled once before each blackjack round and drawn without replacement. */
+    public static final class BlackjackDeck {
+        private final List<PlayingCard> cards=new ArrayList<>(52);
+        private int next;
+        public BlackjackDeck(RandomSource rng) {
+            for(Suit suit:Suit.values()) for(int rank=1;rank<=13;rank++) cards.add(new PlayingCard(rank,suit));
+            for(int i=cards.size()-1;i>0;i--) {
+                int j=rng.nextInt(i+1);
+                var temp=cards.get(i); cards.set(i,cards.get(j)); cards.set(j,temp);
+            }
+        }
+        public PlayingCard draw() {
+            if(next>=cards.size()) throw new IllegalStateException("Blackjack deck exhausted");
+            return cards.get(next++);
+        }
+        public int remaining() { return cards.size()-next; }
+    }
+
     // ---------------------------------------------------------------- blackjack
     public static int bjValue(int rank) { return rank==1?11:Math.min(10,rank); }
     /** Best hand total, counting aces as 1 where needed. */
-    public static int bjTotal(List<Integer> hand) {
+    public static int bjTotal(List<PlayingCard> hand) {
         int total=0, aces=0;
-        for(int c:hand) { total+=bjValue(c); if(c==1) aces++; }
+        for(var c:hand) { total+=bjValue(c.rank()); if(c.rank()==1) aces++; }
         while(total>21 && aces-->0) total-=10;
         return total;
     }
-    public static boolean blackjack(List<Integer> hand) { return hand.size()==2 && bjTotal(hand)==21; }
+    public static boolean blackjack(List<PlayingCard> hand) { return hand.size()==2 && bjTotal(hand)==21; }
     /** Dealer draws to 17 and stands on all 17s. */
-    public static void dealerPlay(List<Integer> dealer,RandomSource r) { while(bjTotal(dealer)<17) dealer.add(draw(r)); }
+    public static void dealerPlay(List<PlayingCard> dealer,BlackjackDeck deck) { while(bjTotal(dealer)<17) dealer.add(deck.draw()); }
     /** Returned per unit for a finished player hand against a finished dealer hand (natural handled by caller). */
-    public static double bjSettle(List<Integer> player,List<Integer> dealer) {
+    public static double bjSettle(List<PlayingCard> player,List<PlayingCard> dealer) {
         int p=bjTotal(player), d=bjTotal(dealer);
         if(p>21) return 0;
         if(d>21 || p>d) return 2;

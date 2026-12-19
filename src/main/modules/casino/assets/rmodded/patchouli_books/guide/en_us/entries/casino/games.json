@@ -13,7 +13,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Ender Blackjack: get closer to 21 than the dealer without going over. Blackjack pays 3 to 2. The dealer stands on 17. Double down on your first two cards for one more card; split a matching pair once (split aces take one card each). No insurance."
+      "text": "Ender Blackjack: a fresh shuffled 52-card deck is used for each round. Suits and ranks are shown in the hand display. Get closer to 21 than the dealer without going over. Blackjack pays 3 to 2. The dealer stands on 17. Double down on your first two cards for one more card; split a matching rank once (split aces take one card each). No insurance."
     },
     {
       "type": "patchouli:text",

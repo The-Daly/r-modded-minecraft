@@ -92,20 +92,30 @@ public class CasinoTests {
 
     @GameTest(template="empty",templateNamespace="rmodded")
     public static void blackjackRules(GameTestHelper h) {
-        h.assertTrue(Games.bjTotal(List.of(1,13))==21 && Games.blackjack(List.of(1,13)),"Ace-king is blackjack");
-        h.assertTrue(Games.bjTotal(List.of(1,1,9))==21,"Aces must count low when needed");
-        h.assertTrue(Games.bjTotal(List.of(10,9,5))==24,"Bust total");
-        var soft17=new ArrayList<Integer>(List.of(1,6));
-        Games.dealerPlay(soft17,RandomSource.create(3));
+        var deck=new Games.BlackjackDeck(RandomSource.create(42));
+        var unique=new java.util.HashSet<Games.PlayingCard>();
+        for(int i=0;i<52;i++) h.assertTrue(unique.add(deck.draw()),"A deck must not repeat a card");
+        h.assertTrue(deck.remaining()==0 && unique.size()==52,"A deck contains all 52 cards");
+        h.assertTrue(Games.bjTotal(bjHand(1,13))==21 && Games.blackjack(bjHand(1,13)),"Ace-king is blackjack");
+        h.assertTrue(Games.bjTotal(bjHand(1,1,9))==21,"Aces must count low when needed");
+        h.assertTrue(Games.bjTotal(bjHand(10,9,5))==24,"Bust total");
+        var soft17=new ArrayList<>(bjHand(1,6));
+        Games.dealerPlay(soft17,new Games.BlackjackDeck(RandomSource.create(3)));
         h.assertTrue(soft17.size()==2,"Dealer must stand on soft 17");
-        var sixteen=new ArrayList<Integer>(List.of(10,6));
-        Games.dealerPlay(sixteen,RandomSource.create(3));
+        var sixteen=new ArrayList<>(bjHand(10,6));
+        Games.dealerPlay(sixteen,new Games.BlackjackDeck(RandomSource.create(3)));
         h.assertTrue(Games.bjTotal(sixteen)>=17,"Dealer must draw to 17");
-        near(h,Games.bjSettle(List.of(10,9),List.of(10,8)),2,0,"Win pays even money");
-        near(h,Games.bjSettle(List.of(10,8),List.of(10,8)),1,0,"Push returns stake");
-        near(h,Games.bjSettle(List.of(10,9,5),List.of(10,6,9)),0,0,"Player bust loses even if dealer busts");
-        near(h,Games.bjSettle(List.of(10,7),List.of(10,6,9)),2,0,"Dealer bust pays");
+        near(h,Games.bjSettle(bjHand(10,9),bjHand(10,8)),2,0,"Win pays even money");
+        near(h,Games.bjSettle(bjHand(10,8),bjHand(10,8)),1,0,"Push returns stake");
+        near(h,Games.bjSettle(bjHand(10,9,5),bjHand(10,6,9)),0,0,"Player bust loses even if dealer busts");
+        near(h,Games.bjSettle(bjHand(10,7),bjHand(10,6,9)),2,0,"Dealer bust pays");
         h.succeed();
+    }
+
+    private static List<Games.PlayingCard> bjHand(int... ranks) {
+        var cards=new ArrayList<Games.PlayingCard>();
+        for(int rank:ranks) cards.add(new Games.PlayingCard(rank,Games.Suit.SPADES));
+        return cards;
     }
 
     @GameTest(template="empty",templateNamespace="rmodded")
@@ -242,7 +252,9 @@ public class CasinoTests {
         for(var id:CasinoModule.STATIONS.keySet()) h.assertTrue(counts.getOrDefault(id,0)>0,"Missing station "+id);
         h.assertTrue(ground>20 && upper>10,"Both floors need games: ground "+ground+" upper "+upper);
         h.assertTrue(water>=9,"Fountain water missing: "+water);
-        h.assertTrue(stairs==14,"Staircase incomplete: "+stairs);
+        h.assertTrue(stairs==18,"Staircase incomplete: "+stairs);
+        h.assertTrue(counts.getOrDefault("skyline_bar",0)==2,"Both bar stations are required: "+counts);
+        h.assertTrue(level.getBlockState(piece.at(7,CasinoPiece.UPPER,CasinoPiece.HALF+2)).is(Blocks.SMOOTH_QUARTZ),"Upper portico floor missing");
         h.assertTrue(level.isEmptyBlock(piece.at(0,CasinoPiece.UPPER,2)) && level.getBlockState(piece.at(0,CasinoPiece.TOP,0)).is(Blocks.GLASS),"Atrium must be open to the skylight");
         h.assertTrue(level.isEmptyBlock(piece.at(0,2,CasinoPiece.HALF)),"Entrance blocked");
         var staff=java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false)
@@ -252,7 +264,12 @@ public class CasinoTests {
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.SINGER).count()==1,"One lounge singer expected");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).count()==5,"Five VIP dancers expected");
         h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.DANCER).map(Staff::variant).distinct().count()==5,"Dancers need distinct skins");
-        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.CARD_HOST).count()==2,"Two card hosts expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.CARD_HOST).count()==1,"Upstairs card host expected");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BLACKJACK_DEALER).count()==1,"Ruby must be at blackjack");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.ROULETTE_HOST).count()==1,"Vesper must be at roulette");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BAR_ATTENDANT).count()==2,"Both bars need attendants");
+        h.assertTrue(staff.stream().filter(st->st.role()==Staff.Role.BAR_ATTENDANT).map(Staff::variant).distinct().count()==2,"Bars need distinct attendants");
+        h.assertTrue(staff.stream().allMatch(st->st.home()!=null),"Every staff member needs a home post");
         h.assertTrue(level.getBlockState(piece.at(10,CasinoPiece.UPPER+2,7)).is(Blocks.SMOOTH_QUARTZ),"Private room partition missing");
         h.assertTrue(level.isEmptyBlock(piece.at(13,CasinoPiece.UPPER+2,7)),"Private room entrance blocked");
         for(var st:staff) {

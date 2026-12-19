@@ -19,11 +19,11 @@ import static net.minecraft.world.level.block.Blocks.*;
  * upper floor slab at UPPER, roof at TOP. The atrium void (|x|,|z| <= VOID) is open from fountain to skylight.
  */
 final class CasinoPiece extends StructurePiece {
-    static final int HALF=20, FOUNDATION=8, UPPER=7, TOP=14, VOID=4, FORECOURT=5;
+    static final int HALF=20, FOUNDATION=8, UPPER=9, TOP=19, VOID=4, FORECOURT=5;
     final long seed;
     CasinoPiece(BlockPos p,long seed) {
         super(CasinoModule.CASINO_PIECE.get(),0,new BoundingBox(p.getX()-HALF-FORECOURT,p.getY()-FOUNDATION,p.getZ()-HALF-FORECOURT,
-            p.getX()+HALF+FORECOURT,p.getY()+TOP+2,p.getZ()+HALF+FORECOURT));
+            p.getX()+HALF+FORECOURT,p.getY()+TOP+7,p.getZ()+HALF+FORECOURT));
         this.seed=seed;
     }
     CasinoPiece(CompoundTag tag) { super(CasinoModule.CASINO_PIECE.get(),tag); seed=tag.getLong("Plan"); }
@@ -42,8 +42,8 @@ final class CasinoPiece extends StructurePiece {
     void put(int x,int y,int z,Block b) { set(x,y,z,b.defaultBlockState()); }
     void station(int x,int z,int y,CasinoBlock b) { put(x,y,z,b); }
     static boolean inVoid(int x,int z) { return Math.abs(x)<=VOID && Math.abs(z)<=VOID; }
-    /** The stair run: 2 wide (z 5..6), rising toward -X from x=5 (step 1) to x=-1 (step 7). */
-    static boolean overStairs(int x,int z) { return z>=5 && z<=6 && x>=-1 && x<=5; }
+    /** The stair run: 2 wide (z 5..6), rising toward -X from x=7 (step 1) to x=-1 (step 9). */
+    static boolean overStairs(int x,int z) { return z>=5 && z<=6 && x>=-1 && x<=7; }
 
     @Override public void postProcess(WorldGenLevel world,StructureManager manager,ChunkGenerator generator,
             RandomSource random,BoundingBox clip,ChunkPos chunk,BlockPos origin) {
@@ -59,9 +59,10 @@ final class CasinoPiece extends StructurePiece {
             }
             boolean inside=Math.abs(x)<=HALF && Math.abs(z)<=HALF;
             put(x,0,z,inside?floor(x,z):(z>HALF && Math.abs(x)<=8?SMOOTH_QUARTZ:GRASS_BLOCK));
-            for(int y=1;y<=TOP+2;y++) put(x,y,z,AIR);
+            for(int y=1;y<=TOP+7;y++) put(x,y,z,AIR);
         }
         shell();
+        facade();
         groundFloor();
         upperFloor();
         fountain();
@@ -116,7 +117,10 @@ final class CasinoPiece extends StructurePiece {
         // The public lounge has live music; the separate room has a dancer.
         spawnStaff(10,UPPER+1,3,Staff.Role.SINGER);
         for(int i=0;i<5;i++) spawnStaff(17,UPPER+2,9+i*2,Staff.Role.DANCER,i);
-        spawnStaff(14,1,-11,Staff.Role.CARD_HOST);
+        spawnStaff(14,1,-11,Staff.Role.BLACKJACK_DEALER);
+        spawnStaff(14,1,2,Staff.Role.ROULETTE_HOST);
+        spawnStaff(-12,UPPER+1,17,Staff.Role.BAR_ATTENDANT,0);
+        spawnStaff(14,1,20,Staff.Role.BAR_ATTENDANT,1);
         spawnStaff(-12,UPPER+1,-10,Staff.Role.CARD_HOST);
     }
     void spawnStaff(int x,int y,int z,Staff.Role role) {
@@ -130,6 +134,7 @@ final class CasinoPiece extends StructurePiece {
         staff.moveTo(p.getBottomCenter());
         staff.setRole(role);
         staff.setVariant(variant);
+        staff.setHome(p);
         world.addFreshEntity(staff);
     }
 
@@ -161,6 +166,67 @@ final class CasinoPiece extends StructurePiece {
         for(int i=-HALF;i<=HALF;i++) for(int s:new int[]{-1,1}) { put(i,TOP,s*HALF,YELLOW_CONCRETE); put(s*HALF,TOP,i,YELLOW_CONCRETE); }
     }
 
+    /** Deep front facade: brick panels, tall framed windows, pilasters, balcony and lit parapet. */
+    void facade() {
+        // Stone plinth and textured red masonry make the exterior read as a built hotel, not a flat box.
+        for(int x=-HALF;x<=HALF;x++) for(int y=1;y<=TOP-1;y++) {
+            if(Math.abs(x)<=2 && y<=5) continue;
+            Block wall=y<=2?POLISHED_ANDESITE:(y==UPPER || y==TOP-1?CHISELED_QUARTZ_BLOCK:BRICKS);
+            if(y>=3 && y<=UPPER-2 && Math.abs(x)>=4 && Math.abs(x)<=18 && (Math.abs(x)-4)%6<=2) wall=YELLOW_STAINED_GLASS;
+            if(y>=UPPER+2 && y<=TOP-3 && Math.abs(x)>=4 && Math.abs(x)<=18 && (Math.abs(x)-4)%6<=2) wall=YELLOW_STAINED_GLASS;
+            put(x,y,HALF,wall);
+        }
+        for(int side:new int[]{-1,1}) for(int z=-HALF;z<=HALF;z++) for(int y=1;y<TOP;y++) {
+            if(z==HALF) continue;
+            boolean window=(y>=3 && y<=UPPER-2 || y>=UPPER+2 && y<=TOP-3) && (Math.abs(z)-2)%7<=2;
+            put(side*HALF,y,z,y<=2?POLISHED_ANDESITE:y==UPPER || y==TOP-1?CHISELED_QUARTZ_BLOCK:window?YELLOW_STAINED_GLASS:BRICKS);
+        }
+        // Projecting columns and capitals divide the glass into bays on both floors.
+        for(int x:new int[]{-19,-13,-7,7,13,19}) {
+            for(int y=1;y<TOP;y++) put(x,y,HALF+1,y<=2?POLISHED_DIORITE:y==UPPER || y==TOP-1?CHISELED_QUARTZ_BLOCK:QUARTZ_PILLAR);
+            for(int dx=-1;dx<=1;dx++) {
+                put(x+dx,UPPER-1,HALF+1,SMOOTH_QUARTZ);
+                put(x+dx,TOP-2,HALF+1,SMOOTH_QUARTZ);
+            }
+        }
+        // Raised entrance portico and second-floor balcony provide depth in front of the main wall.
+        for(int x=-8;x<=8;x++) for(int z=HALF+1;z<=HALF+3;z++) {
+            put(x,UPPER,z,z==HALF+3?CHISELED_QUARTZ_BLOCK:SMOOTH_QUARTZ);
+            if(Math.abs(x)<=6) put(x,UPPER+1,z,YELLOW_CONCRETE);
+        }
+        for(int x:new int[]{-8,8}) for(int z:new int[]{HALF+1,HALF+3}) for(int y=1;y<=UPPER;y++)
+            put(x,y,z,y<=2?POLISHED_DIORITE:QUARTZ_PILLAR);
+        for(int x=-8;x<=8;x++) for(int z=HALF+1;z<=HALF+3;z++) if(Math.abs(x)==8 || z==HALF+3)
+            put(x,UPPER+2,z,DIORITE_WALL);
+        // Layered roofline and lit corner towers break up the square silhouette.
+        for(int x=-HALF;x<=HALF;x++) for(int z:new int[]{-HALF,HALF}) {
+            put(x,TOP,z,SMOOTH_QUARTZ);
+            if(x%3!=0) put(x,TOP+1,z,DIORITE_WALL);
+        }
+        for(int z=-HALF;z<=HALF;z++) for(int x:new int[]{-HALF,HALF}) {
+            put(x,TOP,z,SMOOTH_QUARTZ);
+            if(z%3!=0) put(x,TOP+1,z,DIORITE_WALL);
+        }
+        for(int x:new int[]{-HALF,HALF}) for(int z:new int[]{-HALF,HALF}) {
+            put(x,TOP+1,z,GLOWSTONE);
+            put(x,TOP+2,z,CHISELED_QUARTZ_BLOCK);
+        }
+        for(int x=-17;x<=17;x+=2) put(x,TOP-1,HALF+1,SEA_LANTERN);
+        // A lit block-letter sign rises above the roof instead of relying on tiny wall-sign text.
+        String[][] letters={
+            {"11111","10000","10000","10000","11111"}, // C
+            {"01110","10001","11111","10001","10001"}, // A
+            {"11111","10000","11111","00001","11111"}, // S
+            {"11111","00100","00100","00100","11111"}, // I
+            {"10001","11001","10101","10011","10001"}, // N
+            {"01110","10001","10001","10001","01110"}  // O
+        };
+        for(int x=-18;x<=18;x++) for(int y=TOP+1;y<=TOP+7;y++)
+            put(x,y,HALF,x== -18||x==18||y==TOP+1||y==TOP+7?CHISELED_QUARTZ_BLOCK:RED_TERRACOTTA);
+        for(int letter=0;letter<letters.length;letter++) for(int row=0;row<5;row++) for(int col=0;col<5;col++)
+            if(letters[letter][row].charAt(col)=='1') put(-17+letter*6+col,TOP+6-row,HALF+1,GLOWSTONE);
+    }
+
     void wallLine(int x0,int z0,int x1,int z1,int y0,int y1,int archA,int archB,boolean alongX) {
         for(int x=x0;x<=x1;x++) for(int z=z0;z<=z1;z++) {
             int along=alongX?x:z;
@@ -188,6 +254,15 @@ final class CasinoPiece extends StructurePiece {
         for(int x:new int[]{11,14,17}) station(x,-13,1,CasinoModule.BLACKJACK.get());
         for(int x:new int[]{12,16}) station(x,0,1,CasinoModule.ROULETTE.get());
         for(int x:new int[]{12,16}) station(x,13,1,CasinoModule.BACCARAT.get());
+        // A second bar serves the main floor, beside the south wall.
+        for(int x=10;x<=18;x++) {
+            put(x,1,18,POLISHED_BLACKSTONE_BRICKS);
+            if(x!=14) put(x,2,18,DARK_OAK_SLAB);
+            put(x,4,19,BOOKSHELF);
+        }
+        station(14,18,1,CasinoModule.BAR.get());
+        for(int x=10;x<=18;x+=2) put(x,1,16,DARK_OAK_STAIRS);
+        for(int x:new int[]{11,17}) put(x,4,18,GLOWSTONE);
         // North centre: Diamond Dice.
         for(int x:new int[]{-3,3}) station(x,-13,1,CasinoModule.DICE.get());
         // Lobby: cashier windows either side of the entrance hall.
@@ -224,6 +299,26 @@ final class CasinoPiece extends StructurePiece {
         // Lounge seating near the wheels.
         for(int z:new int[]{9,13}) put(-8,y,z,RED_WOOL);
         vipLounge(y);
+        bar(y);
+    }
+
+    /** Upstairs bar with a purchasable-drink station, counter, shelving and seating. */
+    void bar(int y) {
+        for(int x=-18;x<=-8;x++) {
+            put(x,y,15,POLISHED_BLACKSTONE_BRICKS);
+            if(x!=-12) put(x,y+1,15,DARK_OAK_SLAB);
+            put(x,y+4,19,BOOKSHELF);
+        }
+        station(-12,15,y,CasinoModule.BAR.get());
+        for(int x=-17;x<=-9;x+=2) {
+            put(x,y,12,DARK_OAK_STAIRS);
+            put(x,y+3,18,GLOWSTONE);
+        }
+        for(int x:new int[]{-17,-10}) for(int z:new int[]{8,10}) {
+            put(x,y,z,DARK_OAK_FENCE);
+            put(x,y+1,z,DARK_OAK_PRESSURE_PLATE);
+        }
+        for(int z=8;z<=18;z++) put(-19,y+2,z,z%2==0?RED_TERRACOTTA:BRICKS);
     }
 
     void fountain() {
@@ -243,7 +338,7 @@ final class CasinoPiece extends StructurePiece {
     void stairs() {
         // Seven quartz steps rising west from the lobby to the mezzanine.
         for(int k=0;k<UPPER;k++) {
-            int x=5-k;
+            int x=7-k;
             for(int z=5;z<=6;z++) {
                 set(x,k+1,z,QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING,Direction.WEST).setValue(StairBlock.HALF,Half.BOTTOM));
                 for(int y=1;y<=k;y++) put(x,y,z,SMOOTH_QUARTZ);
@@ -256,7 +351,7 @@ final class CasinoPiece extends StructurePiece {
         // Lit marquee over the entrance and the house sign.
         for(int x=-6;x<=6;x++) { put(x,6,HALF+1,YELLOW_CONCRETE); put(x,7,HALF+1,(x&1)==0?SEA_LANTERN:GLOWSTONE); }
         for(int s:new int[]{-1,1}) for(int y=1;y<=6;y++) put(s*6,y,HALF+1,QUARTZ_PILLAR);
-        String[][] lines={{"","REMY'S","BIG SLOT",""},{"","HOUSE","",""},{"","OPEN","24/7",""}};
+        String[][] lines={{"","REMY'S","BIG SLOT",""},{"","CASINO","",""},{"","OPEN","24/7",""}};
         for(int x=-1;x<=1;x++) put(x,5,HALF+1,YELLOW_CONCRETE);   // backing for the wall signs
         for(int i=0;i<3;i++) {
             int x=i-1;

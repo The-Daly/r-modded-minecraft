@@ -43,7 +43,9 @@ public final class CasinoClient {
             this.model=switch(staff.role()) {
                 case HOSTESS -> hostess;
                 case DANCER -> dancers[staff.variant()];
-                case CARD_HOST, SINGER -> cardHost;
+                case CARD_HOST, SINGER, ROULETTE_HOST -> cardHost;
+                case BLACKJACK_DEALER -> hostess;
+                case BAR_ATTENDANT -> dancers[staff.variant()];
                 default -> bouncer;
             };
             super.render(staff,yaw,partialTicks,pose,buffer,light);
@@ -53,6 +55,9 @@ public final class CasinoClient {
         }
         @Override public ResourceLocation getTextureLocation(Staff staff) {
             if(staff.role()==Staff.Role.DANCER) return RModded.id("textures/entity/casino_dancer_"+(staff.variant()+1)+".png");
+            if(staff.role()==Staff.Role.BAR_ATTENDANT) return RModded.id("textures/entity/casino_dancer_"+(staff.variant()+1)+".png");
+            if(staff.role()==Staff.Role.BLACKJACK_DEALER) return RModded.id("textures/entity/casino_hostess.png");
+            if(staff.role()==Staff.Role.ROULETTE_HOST) return RModded.id("textures/entity/casino_card_host.png");
             return RModded.id("textures/entity/casino_"+staff.role().name().toLowerCase(java.util.Locale.ROOT)+".png");
         }
     }
@@ -88,8 +93,8 @@ public final class CasinoClient {
         }
         var torso=root.addOrReplaceChild("torso",torsoShape,PartPose.ZERO);
         if(performer) {
-            torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-2));
-            torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-2));
+            torso.addOrReplaceChild("chest_left",CubeListBuilder.create(),PartPose.offset(-2F,3.8F,-1.2F));
+            torso.addOrReplaceChild("chest_right",CubeListBuilder.create(),PartPose.offset(2F,3.8F,-1.2F));
         }
         for(boolean left:new boolean[]{false,true}) {
             float side=left?1:-1;
@@ -174,7 +179,7 @@ public final class CasinoClient {
         private void chestVertex(PoseStack pose,VertexConsumer vertices,int light,int overlay,int color,
                                  int atlasU,float u,float v) {
             float dx=u*2-1,dy=v*2-1;
-            float round=Mth.sqrt(Math.max(0,1-dx*dx-dy*dy));
+            float round=(float)Math.pow(Math.max(0,1-dx*dx-dy*dy),1.1);
             float z=-chestDepth*round*(0.58F+v*0.72F);
             float nx=dx*0.65F,ny=dy*0.55F,nz=-Math.max(0.12F,round);
             float length=Mth.sqrt(nx*nx+ny*ny+nz*nz);
