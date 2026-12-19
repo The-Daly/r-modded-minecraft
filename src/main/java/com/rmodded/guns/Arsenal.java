@@ -55,6 +55,10 @@ public final class Arsenal {
         return ITEMS.register(id,()->new Gun(range,power,delay,pellets));
     }
     public static final class Gun extends Item {
+        public static boolean scoped(LivingEntity user,ItemStack stack) {
+            return user.isShiftKeyDown() && (stack.is(SNIPER.get()) || stack.is(M14.get()));
+        }
+
         public final int range,power,delay,pellets;
         private final DeferredItem<Item> ammo;
         Gun(int range,int power,int delay,int pellets) { this(range,power,delay,pellets,0,ROUND); }
